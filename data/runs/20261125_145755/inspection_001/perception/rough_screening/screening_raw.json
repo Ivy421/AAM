@@ -1,0 +1,3 @@
+[
+    "[\n  {\n    \"id\": 1,\n    \"object_name\": \"wooden board\",\n    \"segmentation_text_prompt\": {\n      \"long_defect_prompt\": \"light-colored rectangular wooden board on green table with a missing corner chunk on the front right edge\",\n      \"short_object_prompt\": \"wooden board\",\n      \"balanced_prompt\": \"wooden board with damaged front-right corner\"\n    },\n    \"description\": \"A light wood board resting on a workbench has a visible irregular break or missing volume at the front-right corner, suitable for repair with a custom 3D printed filler block.\",\n    \"confidence\": 9\n  }\n]"
+]

@@ -2,6 +2,10 @@ import pyrealsense2 as rs
 import numpy as np
 import cv2, os, time, json
 import matplotlib.pyplot as plt
+import sys, os,json
+
+PROJECT_ROOT = os.getenv('/home/smmg/AAM')
+sys.path.append('/home/smmg/AAM')
 
 COLOR_WIDTH, COLOR_HEIGHT = 640, 480
 DEPTH_WIDTH, DEPTH_HEIGHT = 640, 480
@@ -41,7 +45,7 @@ def capture(img_save_path, save_file_name="image", AUTO_SAVE_INTERVAL=2.0, MAX_S
             laser_range = depth_sensor.get_option_range(rs.option.laser_power)
             laser_power = laser_range.min + 0.8 * (laser_range.max - laser_range.min)
             depth_sensor.set_option(rs.option.laser_power, laser_power)
-            print(f"Laser power: {laser_power:.1f}")
+            #print(f"Laser power: {laser_power:.1f}")
 
         spatial, temporal = None, None
         if post_process == 1:
@@ -62,7 +66,7 @@ def capture(img_save_path, save_file_name="image", AUTO_SAVE_INTERVAL=2.0, MAX_S
             save_config(camera_depth_intrinsics, camera_color_intrinsics, camera_depth_to_color_extrinsics, depth_scale, img_save_path)
 
         align = rs.align(rs.stream.color)
-        print("开始相机 warmup ...")
+        print("camera warmup ...")
 
         for _ in range(WARMUP_FRAMES):
             aligned_frames = align.process(pipeline.wait_for_frames())
@@ -71,8 +75,8 @@ def capture(img_save_path, save_file_name="image", AUTO_SAVE_INTERVAL=2.0, MAX_S
                 if depth_frame:
                     depth_frame = temporal.process(spatial.process(depth_frame))
 
-        print(f"Warmup 完成：已丢弃 {WARMUP_FRAMES} 帧")
-        print("开始正式拍摄")
+        #print(f"Warmup 完成：已丢弃 {WARMUP_FRAMES} 帧")
+        print("start capturing \n ......")
 
         aligned_frames = align.process(pipeline.wait_for_frames())
         depth_frame, color_frame = aligned_frames.get_depth_frame(), aligned_frames.get_color_frame()
@@ -94,14 +98,14 @@ def capture(img_save_path, save_file_name="image", AUTO_SAVE_INTERVAL=2.0, MAX_S
         save_frames(img_save_path, save_file_name, color_image, depth_data)
 
         valid_ratio = float(np.count_nonzero(depth_data > 0) / depth_data.size)
-        print(f"保存完成: {save_file_name}.png / {save_file_name}.npy")
-        print(f"Valid depth ratio: {valid_ratio:.4f}")
+        #print(f"保存完成: {save_file_name}.png / {save_file_name}.npy")
+        #print(f"Valid depth ratio: {valid_ratio:.4f}")
 
     finally:
         if cfg is not None:
             pipeline.stop()
         cv2.destroyAllWindows()
-        print("\n拍摄完成！")
+        print("\n Capturing done!")
 
 def image_visualization(image_path, depth_path):
     image = cv2.imread(image_path)
@@ -153,6 +157,6 @@ def synchron_piper(arm_name="r_piper", save_path=None):
         piper.disconnect()
 
 if __name__ == "__main__":
-    save_path = "E:/HKUSTGZ/temp/"
-    save_name = "test_fx"
-    capture(save_path, save_name, 2, 1, 1, 0, False)
+    save_path = "/home/smmg/AAM/data/alignment_GT/3cm_20261103_132501/"
+    save_name = "10"
+    capture(save_path, save_name, 2, 1, 1, 0, True)

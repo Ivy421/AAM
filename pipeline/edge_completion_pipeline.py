@@ -1,0 +1,369 @@
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+
+# ============================================================
+# Project paths
+# ============================================================
+
+PROJECT_ROOT = Path(os.getenv("AAM_PROJECT_ROOT", Path(__file__).resolve().parents[1]))
+DEFAULT_RUNS_DIR = PROJECT_ROOT / "data" / "runs"
+COMPLETION_CODE_DIR = PROJECT_ROOT / "completion"
+
+SCRIPTS = {
+    "step1_topframe": COMPLETION_CODE_DIR / "step1_topframe.py",
+    "step2_geometry": COMPLETION_CODE_DIR / "step2_select_geometry.py",
+    "step2_5_center": COMPLETION_CODE_DIR / "step2.5_center_offset.py",
+    "step3_gt": COMPLETION_CODE_DIR / "step3_stage1_GT_generation.py",
+    "step3_skeleton": COMPLETION_CODE_DIR / "step3_stage2_skeleton_filling.py",
+    "step3_raycast": COMPLETION_CODE_DIR / "step3_stage3_raycast.py",
+    "step4_mesh": COMPLETION_CODE_DIR / "step4_alphaShape_mesh.py",
+    "step5_contact": COMPLETION_CODE_DIR / "step5_glue_contact_boundary.py",
+    "mark1_close_to_defect": COMPLETION_CODE_DIR / "mark1_close_to_defect.py",
+    "glue_applicate_path": COMPLETION_CODE_DIR / "depression_glue_applicate_path_brush_adaptive.py",
+}
+
+
+# ============================================================
+# Pipeline utilities
+# ============================================================
+
+def run_script(script_path, *args, dry_run=False):
+    script_path = Path(script_path)
+    if not script_path.exists():
+        raise FileNotFoundError(f"Pipeline script not found: {script_path}")
+
+    command = [sys.executable, str(script_path), *map(str, args)]
+    print("\nRUN:", " ".join(command))
+
+    if dry_run:
+        return
+
+    subprocess.run(
+        command,
+        cwd=str(PROJECT_ROOT),
+        check=True,
+    )
+
+
+def require_files(paths, stage_name, dry_run=False):
+    if dry_run:
+        return
+
+    missing = [Path(path) for path in paths if not Path(path).is_file()]
+    if missing:
+        details = "\n".join(f"  - {path}" for path in missing)
+        raise FileNotFoundError(
+            f"{stage_name} did not produce the expected files:\n{details}"
+        )
+
+
+def load_defect_type(confirmation_json):
+    with open(confirmation_json, "r", encoding="utf-8") as file:
+        data = json.load(file)
+    return str(data.get("defect_type", "")).strip().lower()
+
+
+# ============================================================
+# Edge completion
+# ============================================================
+
+def run_edge_completion(run_dir, dry_run=False):
+    run_dir = Path(run_dir).expanduser().resolve()
+
+    # The user-confirmed layout: no extra "edge" subdirectory.
+    completion_dir = run_dir / "completion"
+    completion_dir.mkdir(parents=True, exist_ok=True)
+
+    fine_scan_dir = run_dir / "construction" / "fine_scan"
+    fine_pcd = fine_scan_dir / "fine_fuse.pcd"
+    fine_result = fine_scan_dir / "fine_point_result.npz"
+
+    # Stage directories.
+    step1_dir = completion_dir / "step1"
+    step2_dir = completion_dir / "step2"
+    step3_dir = completion_dir / "step3"
+    step3_skeleton_dir = (
+        step3_dir / "stage2_skeleton_filling"
+    )
+    step4_dir = completion_dir / "step4"
+
+    # Shared intermediate files.
+    top_result = step1_dir / "part2_top_plane_result.npz"
+    frame_result = step1_dir / "stage1_plane_rest_result.npz"
+    rest_pcd = step1_dir / "rest.pcd"
+    geometry_result = step2_dir / "step2_geometry_result.npz"
+    center_result = step2_dir / "step2_5_center_offset_result.npz"
+
+    synthetic_gt = step3_dir / "synthetic_GT.pcd"
+
+    # Actual output name in the current skeleton-filling script.
+    # This is passed explicitly to raycasting instead of relying on its
+    # stale default path "step3/stage2_skeleton_filling/pre_raycast_fusion.pcd".
+    pre_raycast_fusion = (
+        step3_skeleton_dir / "pre_raycast_fusion.pcd"
+    )
+
+    total_fuse = step3_dir / "total_fuse.pcd"
+    fine_hit_points = step3_dir / "fine_hit_points.pcd"
+    repair_mesh = step4_dir / "repair_block_raw.ply"
+
+    fix_points_curve = completion_dir / "fix_points_curve.pcd"
+    fix_points_curve_motion = (
+        completion_dir / "fix_points_curve_motion.pcd"
+    )
+
+    print("\n========== EDGE COMPLETION PIPELINE ==========")
+    print(f"Run directory       : {run_dir}")
+    print(f"Completion directory: {completion_dir}")
+    print(f"Fine Fuse           : {fine_pcd}")
+    print(f"Fine Result         : {fine_result}")
+
+    require_files(
+        [fine_pcd, fine_result],
+        "Input validation",
+        dry_run=dry_run,
+    )
+
+    # --------------------------------------------------------
+    # Step 1: Top plane extraction and rest-cloud separation
+    # --------------------------------------------------------
+    run_script(
+        SCRIPTS["step1_topframe"],
+        "--pcd", fine_pcd,
+        "--fine-result", fine_result,
+        "--output-dir", step1_dir,
+        dry_run=dry_run,
+    )
+    require_files(
+        [top_result, frame_result, rest_pcd, step1_dir / "top_plane.pcd"],
+        "Step 1 - Top Plane Extraction",
+        dry_run=dry_run,
+    )
+
+    # --------------------------------------------------------
+    # Step 2: Primitive geometry fitting
+    # --------------------------------------------------------
+    run_script(
+        SCRIPTS["step2_geometry"],
+        "--input-npz", top_result,
+        "--output-dir", step2_dir,
+        dry_run=dry_run,
+    )
+    require_files(
+        [geometry_result],
+        "Step 2 - Geometry Fitting",
+        dry_run=dry_run,
+    )
+
+    # --------------------------------------------------------
+    # Step 2.5: Defect center offset and ray-origin calculation
+    # --------------------------------------------------------
+    run_script(
+        SCRIPTS["step2_5_center"],
+        "--top-result", top_result,
+        "--frame-result", frame_result,
+        "--geometry-result", geometry_result,
+        "--pcd", fine_pcd,
+        "--output-dir", completion_dir,
+        dry_run=dry_run,
+    )
+    require_files(
+        [center_result],
+        "Step 2.5 - Center Offset",
+        dry_run=dry_run,
+    )
+
+    # --------------------------------------------------------
+    # Step 3.1: Synthetic GT generation
+    # --------------------------------------------------------
+    run_script(
+        SCRIPTS["step3_gt"],
+        "--frame-result", frame_result,
+        "--geometry-result", geometry_result,
+        "--pcd", fine_pcd,
+        "--output-dir", completion_dir,
+        dry_run=dry_run,
+    )
+    require_files(
+        [synthetic_gt],
+        "Step 3.1 - Synthetic GT Generation",
+        dry_run=dry_run,
+    )
+
+    # --------------------------------------------------------
+    # Step 3.2: Skeleton-guided defect-point filling
+    # --------------------------------------------------------
+    run_script(
+        SCRIPTS["step3_skeleton"],
+        "--frame-result", frame_result,
+        "--center-result", center_result,
+        "--pcd", fine_pcd,
+        "--rest-pcd", rest_pcd,
+        "--output-dir", completion_dir,
+        dry_run=dry_run,
+    )
+    require_files(
+        [
+            step3_skeleton_dir / "merged_defect_surface.pcd",
+            pre_raycast_fusion,
+        ],
+        "Step 3.2 - Skeleton Filling",
+        dry_run=dry_run, )
+
+    # --------------------------------------------------------
+    # Step 3.3: Raycasting
+    # --------------------------------------------------------
+    run_script(
+        SCRIPTS["step3_raycast"],
+        "--frame-result", frame_result,
+        "--center-result", center_result,
+        "--synthetic-gt", synthetic_gt,
+        "--fine-pcd", pre_raycast_fusion,
+        "--output-dir", completion_dir,
+        dry_run=dry_run,
+    )
+    require_files(
+        [
+            fine_hit_points,
+            step3_dir / "fine_first_hit_points.pcd",
+            step3_dir / "boundary_hit_points_merged.pcd",
+            total_fuse,
+        ],
+        "Step 3.3 - Raycasting",
+        dry_run=dry_run,
+    )
+
+    # --------------------------------------------------------
+    # Step 4: Alpha Shape mesh generation
+    # --------------------------------------------------------
+    run_script(
+        SCRIPTS["step4_mesh"],
+        "--boundary-pcd", total_fuse,
+        "--output-dir", completion_dir,
+        dry_run=dry_run,
+    )
+    require_files(
+        [repair_mesh],
+        "Step 4 - Alpha Shape Mesh",
+        dry_run=dry_run,
+    )
+
+    # --------------------------------------------------------
+    # Step 5: Glue contact-surface extraction
+    # --------------------------------------------------------
+    # The updated Step 5 script is expected to use fine_hit_points.pcd,
+    # total_fuse.pcd, and step4/repair_block_raw.ply internally.
+    run_script(
+        SCRIPTS["step5_contact"],
+        "--completion-dir", completion_dir,
+        dry_run=dry_run,
+    )
+    require_files(
+        [fix_points_curve],
+        "Step 5 - Glue Contact Boundary",
+        dry_run=dry_run,
+    )
+
+    # --------------------------------------------------------
+    # Mark1 base-position adjustment
+    # --------------------------------------------------------
+    run_script(
+        SCRIPTS["mark1_close_to_defect"],
+        "--run-dir", run_dir,
+        "--completion-dir", completion_dir,
+        "--fix-points-curve", fix_points_curve,
+        dry_run=dry_run,
+    )
+    require_files(
+        [fix_points_curve_motion],
+        "Mark1 Position Adjustment",
+        dry_run=dry_run,
+    )
+
+    # --------------------------------------------------------
+    # Glue trajectory generation
+    # --------------------------------------------------------
+    run_script(
+        SCRIPTS["glue_applicate_path"],
+        "--fix-points", fix_points_curve_motion,
+        "--out-dir", completion_dir,
+        dry_run=dry_run,
+    )
+
+    require_files(
+        [
+            completion_dir / "glue_brush_continue_trajectory.json",
+            completion_dir / "glue_brush_continue_trajectory.npz",
+            completion_dir / "glue_brush_continue_trajectory.pcd",
+        ],
+        "Glue Trajectory Generation",
+        dry_run=dry_run,
+    )
+
+    print("\nEDGE COMPLETION + GLUE PLANNING COMPLETE")
+
+
+# ============================================================
+# Main pipeline dispatch
+# ============================================================
+
+def run_pipeline(run_dir, dry_run=False):
+    run_dir = Path(run_dir).expanduser().resolve()
+
+    confirmation_json = (
+        run_dir
+        / "perception"
+        / "confirmation"
+        / "multiview_confirmation.json"
+    )
+    if not confirmation_json.is_file():
+        raise FileNotFoundError(
+            f"Missing confirmation JSON: {confirmation_json}"
+        )
+
+    defect_type = load_defect_type(confirmation_json)
+    print(f"defect_type: {defect_type}")
+
+    # The current project configuration maps "depression" to this
+    # Edge Completion workflow, as explicitly confirmed by the user.
+    if defect_type == "depression":
+        run_edge_completion(run_dir, dry_run=dry_run)
+    else:
+        raise ValueError(
+            f"Unsupported defect_type for this pipeline: {defect_type!r}. "
+            "This pipeline currently handles 'depression'."
+        )
+
+    print("\nCOMPLETION PIPELINE COMPLETE")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Run the Edge Completion pipeline and glue planning."
+    )
+    parser.add_argument(
+        "--run-dir",
+        type=Path,
+        required=True,
+        help="Run directory: data/runs/xxxxxxxx",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print commands without executing them.",
+    )
+    args = parser.parse_args()
+
+    run_pipeline(
+        run_dir=args.run_dir,
+        dry_run=args.dry_run,
+    )
+
+
+if __name__ == "__main__":
+    main()

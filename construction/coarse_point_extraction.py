@@ -589,9 +589,9 @@ def extract_coarse_points():
     valid_png_names = []
     debug_records = []
 
-    print("========== First-frame object prior ==========")
-    print(f"object_center_base_m: {object_center}")
-    print(f"object_size_base_m:   {object_size}")
+    print("========== Coarse scan frame point extraction ==========")
+    print(f"object_center: {object_center}")
+    print(f"object_size:   {object_size}")
     print(f"coarse frames: {len(png_names)}")
 
     for name in png_names:
@@ -621,14 +621,14 @@ def extract_coarse_points():
         points_collection.append(points_base_h)
         bcT_collection.append(T_base_cam)
         valid_png_names.append(name)
-
+        
         print(
             f"  success={debug['success']}, "
-            f"mode={debug['segmentation_mode']}, "
             f"raw={debug['raw_points_count']}, "
             f"filtered={debug['filtered_points_count']}, "
-            f"prompts={debug['point_prompts_xy']}"
+            f"prompt={debug['point_prompts_xy']}"
         )
+
 
     points_collection_obj = np.empty(len(points_collection), dtype=object)
     for i, pts in enumerate(points_collection):
@@ -648,10 +648,8 @@ def extract_coarse_points():
         "records": debug_records,
     })
 
-    print("\n========== Coarse point extraction result ==========")
-    print(f"Saved point cloud npz: {OUTPUT_POINT_FILE}")
-    print(f"Saved png sequence:    {OUTPUT_SEQ_FILE}")
-    print(f"Saved debug json:      {OUTPUT_DEBUG_FILE}")
+
+    print("\n========== RESULT ==========")
     print(f"Valid frames: {len(valid_png_names)} / {len(png_names)}")
 
 

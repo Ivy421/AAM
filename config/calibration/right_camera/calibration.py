@@ -23,13 +23,13 @@ from scipy.spatial.transform import Rotation as R
 # 0. User settings
 # ============================================================
 
-data_dir = "/home/smmg/AAM/config/calibration/right_camera/data/image_20260813"
+data_dir = "/home/smmg/AAM/config/calibration/right_camera/data"
 camera_config_path = "/home/smmg/AAM/config/calibration/right_camera/camera_config.npy"
 
-output_ecT_csv = os.path.join(data_dir, "ecT_20260813.csv")
-output_ecT_npy = os.path.join(data_dir, "ecT_20260813.npy")
+output_ecT_csv = os.path.join(data_dir, "ecT_20261102.csv")
+output_ecT_npy = os.path.join(data_dir, "ecT_20261102.npy")
 
-PATTERN_SIZE = (  10 , 7  )       # chessboard inner corners: (cols, rows)
+PATTERN_SIZE = (  10, 7  )       # chessboard inner corners: (cols, rows)
 SQUARE_SIZE_M = 0.015     # square size in meter
 
 POS_SCALE = 1e-6            # x/y/z: 10^-6 m -> m
@@ -37,7 +37,7 @@ ANGLE_SCALE = 1e-3          # rx/ry/rz: 0.001 deg -> deg
 FROM_EULER_ANGLE = "xyz"
 
 PNP_MEAN_TH_PX = 0.5
-PNP_MAX_TH_PX = 1.
+PNP_MAX_TH_PX = 1
 
 
 # ============================================================

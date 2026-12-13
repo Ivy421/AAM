@@ -5,7 +5,7 @@ the stage scripts own their camera, SAM, IK, and Piper lifecycles.
 """
 
 import argparse
-import json
+import json, time
 import math
 import os
 import shlex
@@ -27,6 +27,7 @@ HAND_EYE_PATH = (
 URDF_PATH = PROJECT_ROOT / "config" / "piper" / "piper_description.urdf"
 
 SCRIPTS = {
+    "alignment_viewpoint": GLUE_DIR / 'fuse_alignment_viewpoint.py',
     "alignment": GLUE_DIR / "fuse_alignment.py",
     "brush_pick": GLUE_DIR / "glue_servopick_endpose_brush.py",
     "glue_execute": GLUE_DIR / "glue_applicate_endpose_brush_execute_sweep.py",
@@ -257,12 +258,12 @@ def run_pipeline(args):
     repair_endpose_json = pickplace_dir / "pick_place_endpose.json"
     status_path = pickplace_dir / "glue_pipeline_status.json"
 
-    print(f"\nRUN_DIR: {run_dir}")
-    print("MODE:", "dry-run" if args.dry_run else "plan-only" if args.plan_only else "execute")
+    for i in range (20):
+        print('cooling down ...')
+        time.sleep(3)
+    print(' ################# \n COOLING COMPLETE \n ################# \n ADHESIVE APPLICATION START \n ################# ')
 
     if not args.dry_run:
-        if not run_dir.is_dir():
-            raise FileNotFoundError(f"Run directory does not exist: {run_dir}")
         pickplace_dir.mkdir(parents=True, exist_ok=True)
         require_file(fine_fuse_motion, "Mark1-transformed fine fuse point cloud")
         require_file(segments_json, "adaptive glue-brush segments")
@@ -295,6 +296,11 @@ def run_pipeline(args):
         current_stage = "alignment"
         if not args.dry_run:
             set_stage_status(status_path, status, current_stage, "running")
+        run_script(
+            SCRIPTS['alignment_viewpoint'],
+            "--run-dir", run_dir,
+        )
+            
         run_script(
             SCRIPTS[current_stage],
             "--run-dir", run_dir,

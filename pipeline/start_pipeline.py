@@ -5,6 +5,7 @@ import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+import time
 
 PROJECT_ROOT = Path(os.getenv("AAM_PROJECT_ROOT", Path(__file__).resolve().parents[1]))
 sys.path.append(str(PROJECT_ROOT))
@@ -32,7 +33,7 @@ def capture_initial_frame(run_dir, dry_run=False):
     depth_path = run_dir / f"{INITIAL_STEM}.npy"
     endpose_path = run_dir / f"{INITIAL_STEM}.json"
     config_path = run_dir / "camera_config.npy"
-    print(f"\nCAPTURE initial scene: {image_path}")
+    print(f"\n initial scene: {image_path}")
     if not dry_run:
         run_dir.mkdir(parents=True, exist_ok=True)
         camera_functions.camera_syn_endpose_path = str(endpose_path)
@@ -79,15 +80,16 @@ def run_patrol_pipeline(run_dir, waypoints_path, inspection_joints, run_fine=Fal
         cmd.append("--printing")
     if dry_run:
         cmd.append("--dry-run")
-    print("\nRUN:", " ".join(cmd), flush=True)
+        
     subprocess.run(cmd, cwd=str(PROJECT_ROOT), check=True)
 
 
 def main():
+    time.sleep(5)
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-id", default=None, help="Patrol run ID; default is timestamp.")
     parser.add_argument("--waypoints", type=Path, default=PROJECT_ROOT / "config" / "patrol" / "waypoints.json")
-    parser.add_argument("--inspection-joints", type=float, nargs=6, default= [ -90, 40, -30, 0, 20, 0 ])
+    parser.add_argument("--inspection-joints", type=float, nargs=6, default= [ -0, 30,-40, 0, 30, 0 ])
     parser.add_argument("--run-fine", action="store_true", help="Enable fine scan after confirmed coarse scan.")
     parser.add_argument("--printing", action="store_true", help="Enable printing in completion pipeline.")
     parser.add_argument("--dry-run", action="store_true", help="Preview the patrol without robot/camera motion.")
@@ -100,7 +102,6 @@ def main():
     run_id = args.run_id or make_run_id()
     run_dir = create_run_dirs(run_id)
     meta_path = write_run_meta(run_dir, run_id, waypoints_path, args.inspection_joints)
-    print(f"\nRUN_DIR: {run_dir}\nRUN META: {meta_path}")
 
     # Patrol owns arm positioning and RGB-D acquisition at EACH waypoint.
     # Its set_inspection_arm() restores the fixed pose before any base motion.

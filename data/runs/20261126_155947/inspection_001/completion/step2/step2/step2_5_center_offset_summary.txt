@@ -1,0 +1,12 @@
+Step 2.5 - Defect Center Offset
+Selected primitive: rectangle
+UV inward offset (mm): 10.000
+Normal inward offset (mm): 10.000
+Original projected center (m): [0.5843737895671516, -0.01816295290559592, 0.08210861278078817]
+Original center UV (m): [0.1330626249438968, 0.016405714188221183]
+Nearest primitive boundary UV (m): [0.13699632838345044, 0.016335530728171045]
+Distance to primitive boundary (mm): 3.934
+Inward direction UV: [-0.999840877111159, 0.017838734753012845]
+Inward defect center UV (m): [0.13502947666367363, 0.01637062245819612]
+Inward defect center world (m): [0.582498427646489, -0.018756736786731846, 0.08209536566273548]
+Final ray origin world (m): [0.5825990479860331, -0.018851453102203312, 0.07209632048997755]

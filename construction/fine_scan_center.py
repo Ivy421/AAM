@@ -177,7 +177,7 @@ def load_defect_corner_pixel():
         raise KeyError(f"Label {label} not found in {CORNER_LABEL_MAPPING_FILE}")
 
     info = label_mapping[label]
-    pixel = info.get("corner_pixel", info.get("pixel", None))
+    pixel = info.get("center_pixel", info.get("pixel", None))
     if pixel is None:
         raise KeyError(f"Label {label} has no corner_pixel / pixel field.")
 
@@ -187,7 +187,8 @@ def load_defect_corner_pixel():
     LABEL_BORDER = 120.0
 
     pixel_label_img = np.asarray(pixel, dtype=float)
-    pixel_raw_img = (pixel_label_img - LABEL_BORDER) / LABEL_VIS_SCALE
+    #pixel_raw_img = (pixel_label_img - LABEL_BORDER) / LABEL_VIS_SCALE
+    pixel_raw_img = np.asarray(  pixel, dtype=float)
 
     return label, pixel_raw_img, corner_result, info
 
@@ -317,15 +318,6 @@ def nearest_object_points_to_corner(points_base, T_base_cam, image_path, corner_
     cx, cy = [int(round(v)) for v in corner_pixel]
     cv2.circle(vis, (cx, cy), 9, (0, 0, 255), -1)
     cv2.circle(vis, (cx, cy), 13, (255, 255, 255), 2)
-    cv2.putText(
-        vis,
-        "C corner",
-        (cx + 12, cy - 12),
-        cv2.FONT_HERSHEY_SIMPLEX,
-        0.7,
-        (0, 0, 255),
-        2,
-    )
 
     # 2. 可视化 nearest_uv, 蓝色
     for i, (u, v) in enumerate(nearest_uv):
@@ -459,7 +451,6 @@ def main():
     sequence_names = load_sequence_names()
     target_index, target_name = resolve_target_frame(icp_result, sequence_names)
     target_image_path = DATA_DIR / f"{target_name}.png"
-    print('11111::::   ', target_image_path)
     label, corner_pixel, corner_result, label_info = load_defect_corner_pixel()
     intrinsic = load_camera_intrinsic(CAMERA_CONFIG_PATH)
 
@@ -507,15 +498,10 @@ def main():
     save_json(OUTPUT_ROI_JSON, result)
 
     print("========== Defect ROI result ==========")
-    print(f"target_index: {target_index}")
-    print(f"target_name:  {target_name}")
+    print(f"marked image:  {target_name}")
     print(f"label:        {label}")
     print(f"corner_pixel: {corner_pixel.tolist()}")
-    print(f"nearest_k:    {len(nearest_points)}")
-    print(f"ROI center [m]: {roi_center}")
-    print("ROI cube corners [m]:")
-    print(cube_corners)
-    print(f"Saved result: {OUTPUT_ROI_JSON}")
+    print(f"ROI center: {roi_center}")
 
     if VISUALIZE:
         geoms = []

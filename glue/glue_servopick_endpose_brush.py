@@ -19,7 +19,7 @@ import camera.camera_functions as camera_functions
 from Piper.piper_ctrl import connect_right
 
 
-BRUSH_GRASP_POINT_TAG_MM = np.array([-50, 0, -20], dtype=float)
+BRUSH_GRASP_POINT_TAG_MM = np.array([-50, 0, -13], dtype=float)
 BRUSH_TAG_FAMILY = "tag36h11"
 BRUSH_TAG_X_FROM_DETECTED_AXIS = "+y"
 

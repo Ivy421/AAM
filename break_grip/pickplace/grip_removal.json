@@ -1,0 +1,8 @@
+{
+  "installation_odom": {
+    "x": 0.0,
+    "y": 0.0,
+    "yaw": 0.0
+  },
+  "grip_removal_status": "pending"
+}

@@ -22,7 +22,7 @@ from Piper.piper_ctrl import connect_right
 
 DEFAULT_URDF = Path("/home/smmg/AAM/config/piper/piper_description.urdf")
 
-TAG_P_BRUSH_CENTER_M = np.array([0.0, 0.0, -0.086], dtype=float)
+TAG_P_BRUSH_CENTER_M = np.array([0.0, 0.0, -0.06], dtype=float)  #-0.086
 BRUSH_RADIUS_M = 0.017
 PRESS_DEPTH_M = 0.0
 

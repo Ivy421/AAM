@@ -1,0 +1,101 @@
+{
+  "description": "Compensated Piper hold/grip pose; calculation only, no robot motion.",
+  "source_files": {
+    "pick_place_endpose_json": "/home/smmg/AAM/break_grip/pickplace/pick_place_endpose.json",
+    "grip_removal_json": "/home/smmg/AAM/break_grip/pickplace/grip_removal.json",
+    "return_error_json": "/home/smmg/AAM/break_grip/pickplace/return_to_installation_error.json",
+    "urdf": "/home/smmg/AAM/config/piper/piper_description.urdf"
+  },
+  "coordinate_convention": {
+    "odom": "world/odom frame; x/y in metres, yaw in radians",
+    "arm_endpose": "Piper arm base_link frame; xyz in mm, rpy in degrees",
+    "joint_degrees": "six Piper arm joints in degrees",
+    "chassis_origin_in_arm_base_m": [
+      -0.23,
+      0.21,
+      0.0
+    ],
+    "fixed_rotation_assumption": "Identity rotation between chassis and arm base, as used in 1_1_move_to_defects.py"
+  },
+  "reference_pose": {
+    "fix_joint_degrees": [
+      4.045,
+      98.162,
+      -62.564,
+      -0.205,
+      61.036,
+      36.74
+    ],
+    "fk_fix_endpose": [
+      301.89453800768354,
+      21.06308405041768,
+      197.3926731778769,
+      -178.8808878346627,
+      -1.20390136064627,
+      147.39507573831057
+    ],
+    "recorded_fix_endpose": [
+      301.8938555089543,
+      21.0653006674744,
+      197.3907644416472,
+      -178.88063416235963,
+      -1.2047019911734935,
+      147.3955068669826
+    ]
+  },
+  "compensated_pose": {
+    "joint_degrees": [
+      0.46295291634806224,
+      98.66090705818593,
+      -63.237452977510074,
+      -0.3669647937372051,
+      61.18895097163839,
+      31.802409665078514
+    ],
+    "endpose": [
+      305.37090902913314,
+      1.956509253747186,
+      197.39267317787687,
+      -178.88088783466273,
+      -1.2039013606462574,
+      148.83016165167618
+    ],
+    "target_endpose": [
+      305.37090902913326,
+      1.956509253747185,
+      197.3926731778769,
+      -178.8808878346627,
+      -1.20390136064627,
+      148.8301616516762
+    ]
+  },
+  "ik_validation": {
+    "achieved_endpose": [
+      305.37090902913314,
+      1.956509253747186,
+      197.39267317787687,
+      -178.88088783466273,
+      -1.2039013606462574,
+      148.83016165167618
+    ],
+    "position_error_mm": 1.1444245688649702e-13,
+    "rotation_error_deg": 1.631798442581071e-14,
+    "optimizer_success": true,
+    "optimizer_message": "`gtol` termination condition is satisfied.",
+    "seed_joint_degrees": [
+      4.045,
+      98.162,
+      -62.564,
+      -0.205,
+      61.036,
+      36.74
+    ]
+  },
+  "base_return_error": {
+    "x_m": -0.0019018680454846166,
+    "y_m": -0.03244933941173487,
+    "yaw_rad": 0.02504697423722052,
+    "yaw_deg": 1.4350859133656402,
+    "position_error_norm_m": 0.03250502623165232
+  }
+}

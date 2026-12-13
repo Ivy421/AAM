@@ -53,17 +53,15 @@ from Piper.endpose_reachability_safe import (
 
 ARM_GRIPPER_LENGTH_Z_MM = 147  # 142.5
 
-PRINTER_CENTER_BASE_MM = np.array(
-    [-284.753, 202.862, 55.8],
-    dtype=float,
-)
+PRINTER_CENTER_BASE_MM = np.array( [-263.374, 166.14,  60.8],  dtype=float ) 
 
 PRINT_YAW_DEG = 90.0
 
 UNIT_SCALE = 1000.0
 
-FIX_X_OFFSET = 0.0  # mm
-FIX_Y_OFFSET = 0.0  # mm
+FIX_X_OFFSET = 0.00  # mm
+FIX_Y_OFFSET = 0.00  # mm
+fix_z_offset = 0.012  # mm
 
 
 # ============================================================
@@ -71,19 +69,25 @@ FIX_Y_OFFSET = 0.0  # mm
 # ============================================================
 
 def normalize_angle_deg(angle):
-    return (float(angle) + 180.0) % 360.0 - 180.0
+    angle = (float(angle) + 180.0) % 360.0 - 180.0
+    if np.isclose(angle, -180.0):
+        return 180.0
+    return angle
 
 
 def normalize_endpose(endpose):
+    if endpose is False or endpose is None:
+        return endpose
     endpose = np.asarray(endpose, dtype=float).reshape(6).copy()
-    endpose[3] = normalize_angle_deg(endpose[3])
-    endpose[4] = normalize_angle_deg(endpose[4])
-    endpose[5] = normalize_angle_deg(endpose[5])
+    endpose[3:] = [normalize_angle_deg(value) for value in endpose[3:]]
     return endpose
 
 
 def endpose_to_transform(endpose):
-    endpose = normalize_endpose(endpose)
+    endpose = np.asarray(
+        endpose,
+        dtype=float,
+    ).reshape(6)
 
     transform = np.eye(
         4,
@@ -128,7 +132,9 @@ def transform_to_endpose(transform):
         ]
     )
 
-    return normalize_endpose(endpose)
+    return normalize_endpose(
+        endpose
+    )
 
 
 def load_delta_T_base(alignment_path):
@@ -382,13 +388,14 @@ def generate_grab_yaw_candidates(
         ):
             continue
 
-        yaw_deg = normalize_angle_deg(
+        yaw_deg = float(
             np.degrees(
                 np.arctan2(
                     pose.rotation[1, 0],
                     pose.rotation[0, 0],
                 )
             )
+            % 360.0
         )
 
         joint_margin = float(
@@ -679,7 +686,9 @@ def find_pre_fix(
         * normal
     )
 
-    fix_endpose = normalize_endpose(fix_endpose)
+    fix_endpose = normalize_endpose(
+        fix_endpose
+    )
 
     box_min_xy = (
         first_corner_m[:2]
@@ -933,7 +942,7 @@ def find_pre_fix(
 
     if best is not None:
 
-        pre_fix_endpose = normalize_endpose(
+        pre_fix_endpose = (
             fix_endpose.copy()
         )
 
@@ -1280,8 +1289,7 @@ def calculate_pick_and_fix(
     mark1_motion_path,
     segments_path,
     fix_points_path,
-    alignment_path,
-):
+    alignment_path, ):
 
     # ========================================================
     # Load metadata
@@ -1325,15 +1333,7 @@ def calculate_pick_and_fix(
     ) * UNIT_SCALE
 
     grip_height_total = float(
-        gripper_meta[
-            "grip_body_height"
-        ]
-        + gripper_meta[
-            "base_height"
-        ]
-        + gripper_meta[
-            "v_neck_height"
-        ]
+        gripper_meta[ "grip_body_height"] + gripper_meta["neck_height"]
     ) * UNIT_SCALE
 
     # ========================================================
@@ -1466,47 +1466,33 @@ def calculate_pick_and_fix(
         3,
     ] *= UNIT_SCALE
 
-    base_T_object_fix[
-        0,
-        3,
-    ] += FIX_X_OFFSET
-
-    base_T_object_fix[
-        1,
-        3,
-    ] += FIX_Y_OFFSET
-
+    base_T_object_fix[ 0,3 ] += FIX_X_OFFSET
+    base_T_object_fix[ 1,3 ] += FIX_Y_OFFSET
+    base_T_object_fix[ 2, 3] += fix_z_offset
     # ========================================================
     # Jointly reachable Grab + Fix
     # ========================================================
 
     selected = None
-    yaw_candidates = generate_grab_yaw_candidates(
-        grab_position
-    )
-    failed_grab_yaws = []
-    failed_fix_yaws = []
 
-    for candidate in yaw_candidates:
-
-        grab_endpose = np.array(
-            [
-                grab_position[0],
-                grab_position[1],
-                grab_position[2],
-
-                180.0,
-                0.0,
-
-                candidate[
-                    "yaw_deg"
-                ],
-            ],
-            dtype=float,
-        )
+    for candidate in (generate_grab_yaw_candidates(grab_position)):
 
         grab_endpose = normalize_endpose(
-            grab_endpose
+            np.array(
+                [
+                    grab_position[0],
+                    grab_position[1],
+                    grab_position[2],
+
+                    180.0,
+                    0.0,
+
+                    candidate[
+                        "yaw_deg"
+                    ],
+                ],
+                dtype=float,
+            )
         )
 
         grab_reachability = (
@@ -1518,11 +1504,10 @@ def calculate_pick_and_fix(
         if not grab_reachability[
             "reachable"
         ]:
-            failed_grab_yaws.append(
-                float(grab_endpose[5])
-            )
+            print('!!!!!!!!!grab poss not reachable!!!!!!!!!!')
             continue
-
+        
+        print(grab_endpose)
         # ----------------------------------------------------
         # EE pose at printer grab position
         # ----------------------------------------------------
@@ -1566,10 +1551,7 @@ def calculate_pick_and_fix(
                 base_T_end_fix
             )
         )
-
-        fix_endpose = normalize_endpose(
-            fix_endpose
-        )
+        print('理想的fix endpose:',fix_endpose)
 
         fix_reachability = (
             reachability_test(
@@ -1580,35 +1562,11 @@ def calculate_pick_and_fix(
         if not fix_reachability[
             "reachable"
         ]:
-            failed_fix_yaws.append(
-                float(grab_endpose[5])
-            )
+            print('!!!!!!!!! FIX pose not reachable!!!!!!!!!!')
             continue
 
-        selected = (
-            grab_endpose,
-            grab_reachability,
-            fix_endpose,
-            fix_reachability,
-        )
-
-        print(
-            "Selected first jointly reachable yaw: "
-            f"{grab_endpose[5]:.3f} deg"
-        )
-
+        selected = (grab_endpose,grab_reachability,fix_endpose,fix_reachability,)
         break
-
-    if selected is None:
-        raise RuntimeError(
-            "No jointly reachable grab/fix yaw candidate found. "
-            f"grab_position_mm={np.round(grab_position, 3).tolist()}, "
-            f"yaw_candidate_count={len(yaw_candidates)}, "
-            f"grab_failed_count={len(failed_grab_yaws)}, "
-            f"fix_failed_count={len(failed_fix_yaws)}, "
-            f"failed_grab_yaws_deg={np.round(failed_grab_yaws[:10], 3).tolist()}, "
-            f"failed_fix_yaws_deg={np.round(failed_fix_yaws[:10], 3).tolist()}"
-        )
 
     (
         grab_endpose,
@@ -1616,6 +1574,14 @@ def calculate_pick_and_fix(
         fix_endpose,
         fix_reachability,
     ) = selected
+
+    grab_endpose = normalize_endpose(
+        grab_endpose
+    )
+
+    fix_endpose = normalize_endpose(
+        fix_endpose
+    )
 
     # ========================================================
     # Pre-grab

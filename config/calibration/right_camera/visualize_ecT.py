@@ -47,12 +47,12 @@ def set_axes_equal(ax, lim=1.2):
     ax.set_ylabel("Y_A")
     ax.set_zlabel("Z_A")
 
-ecT_old = np.load('/home/smmg/AAM/config/calibration/right_camera/ecT_20260727.npy')
+ecT_old = np.load('/home/smmg/AAM/config/calibration/right_camera/data/ecT_20261102.npy')
 # =========================
 # 你的两个旋转矩阵
 # =========================
 
-ecT = np.load('/home/smmg/AAM/config/calibration/right_camera/data/image_20260812/ecT_20260812.npy')
+ecT = np.load('/home/smmg/AAM/config/calibration/right_camera/data1/ecT_20261030.npy')
 
 R_old = ecT_old[:3,:3]
 R_new = ecT[:3,:3]

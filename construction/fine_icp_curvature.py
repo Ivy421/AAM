@@ -210,12 +210,6 @@ def main():
     fine_order = list(range(len(coarse_items), len(items)))
     process_order = coarse_order + fine_order
     print("========== Fine ICP Curvature ==========")
-    print("coarse point file:", base.COARSE_POINT_FILE)
-    print("fine point file:", base.FINE_POINT_FILE)
-    print("coarse frames:", len(coarse_items))
-    print("fine frames:", len(fine_items))
-    print("target:", items[target_idx]["global_name"])
-    print("target selection:", target_selection)
     print("processing order:", [items[i]["global_name"] for i in process_order])
     for i in process_order:
         source = processed[i]
@@ -258,12 +252,11 @@ def main():
     o3d.io.write_point_cloud(str(OUTPUT_FUSED_PCD), fused)
     np.savez(OUTPUT_TRANSFORM_NPZ, transforms=np.asarray(transforms), names=np.asarray([x["global_name"] for x in items], dtype=object))
     save_json(OUTPUT_RESULT_JSON, {"mode": "additive_global_icp_curvature", "target": items[target_idx]["global_name"], "target_selection": target_selection, "coarse_point_file": str(base.COARSE_POINT_FILE), "fine_point_file": str(base.FINE_POINT_FILE), "coarse_frames": len(coarse_items), "fine_frames": len(fine_items), "processing_order": [items[i]["global_name"] for i in process_order], "fused_points": len(fused.points), "records": records})
-    print("\nsaved:", OUTPUT_FUSED_PCD)
     print("fused points:", len(fused.points))
-    if base.VISUALIZE:
-        vis = base.copy_pcd(fused)
-        vis.paint_uniform_color([0.2, 0.7, 1.0])
-        o3d.visualization.draw_geometries([vis], window_name="fine_icp_curvature")
+
+    vis = base.copy_pcd(fused)
+    vis.paint_uniform_color([0.2, 0.7, 1.0])
+    o3d.visualization.draw_geometries([vis], window_name="fine_icp_curvature")
 
 
 if __name__ == "__main__":

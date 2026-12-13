@@ -65,14 +65,14 @@ HAND_EYE_PATH = PROJECT_ROOT / "config" / "calibration" / "right_camera" / "ecT.
 OUTPUT_PATH = DATA_DIR / "fine_scan" / "fine_scanpose.json"
 
 # Fine scan geometry
-CAMERA_WORK_DISTANCE = 0.30   # dc [m], fixed fine-scan radius
+CAMERA_WORK_DISTANCE = 0.20   # dc [m], fixed fine-scan radius
 VIEW_SPACING_M = 0.20         # target arc spacing on each latitude
 ELEVATION_DEG = [5.0, 25.0, 45.0, 65.0]
 YAW_MIN_DEG = -90.0
 YAW_MAX_DEG = 90.0
 
 # Local surface-normal estimation around defect center
-NORMAL_NEIGHBOR_RADIUS_M = 0.03
+NORMAL_NEIGHBOR_RADIUS_M = 0.1
 NORMAL_MIN_POINTS = 20
 
 # Keep the original fixed 60 mm IK-search cube
@@ -748,6 +748,64 @@ def optimize_one_cube(
     return best
 
 
+
+def endpose_yz(record):
+    endpose = np.asarray(record["endpose"], dtype=float)
+    return float(endpose[1]), float(endpose[2])
+
+
+def estimate_y_column_count(records):
+    counts = {}
+    for rec in records:
+        elev = round(float(rec.get("elevation_deg", 0.0)), 3)
+        counts[elev] = counts.get(elev, 0) + 1
+    return max(counts.values()) if counts else 1
+
+
+def cluster_records_by_y(records, n_columns):
+    if not records:
+        return []
+    n_columns = max(1, min(int(n_columns), len(records)))
+    ys = np.asarray([endpose_yz(rec)[0] for rec in records], dtype=float)
+    if n_columns == 1 or float(np.max(ys) - np.min(ys)) < 1e-9:
+        return [list(records)]
+    centers = np.linspace(float(np.min(ys)), float(np.max(ys)), n_columns)
+    labels = np.zeros(len(records), dtype=int)
+    for _ in range(50):
+        labels = np.argmin(np.abs(ys[:, None] - centers[None, :]), axis=1)
+        new_centers = centers.copy()
+        for j in range(n_columns):
+            if np.any(labels == j):
+                new_centers[j] = float(np.mean(ys[labels == j]))
+        if np.allclose(new_centers, centers):
+            centers = new_centers
+            break
+        centers = new_centers
+    groups = []
+    for j in np.argsort(centers):
+        group = [records[i] for i in range(len(records)) if labels[i] == j]
+        if group:
+            groups.append(group)
+    return groups
+
+
+def snake_sort_records(records, n_columns):
+    groups = cluster_records_by_y(records, n_columns)
+    ordered = []
+    for column_idx, group in enumerate(groups):
+        group.sort(key=lambda rec: endpose_yz(rec)[1], reverse=(column_idx % 2 == 0))
+        ordered.extend(group)
+    return ordered
+
+
+def sort_fine_scan_records(records):
+    successful = [rec for rec in records if rec.get("success", False)]
+    failed = [rec for rec in records if not rec.get("success", False)]
+    ordered = snake_sort_records(successful, estimate_y_column_count(successful)) + failed
+    for idx, rec in enumerate(ordered):
+        rec["idx"] = idx
+    return ordered
+
 # =========================
 # Main
 # =========================
@@ -826,27 +884,6 @@ def main():
         target_camera_position=target_camera_position,
     )
 
-    print(
-        "\n========== Defect local frame =========="
-    )
-    print(
-        f"Target frame: {target_name}"
-    )
-    print(
-        f"Neighbor points: "
-        f"{local_frame['neighbor_count']}"
-    )
-    print(
-        f"Local X / outward normal: "
-        f"{local_frame['x']}"
-    )
-    print(
-        f"Local Y: {local_frame['y']}"
-    )
-    print(
-        f"Local Z / tangent up: "
-        f"{local_frame['z']}"
-    )
 
     # 4. Fixed fine-scan radius = camera working distance
     fine_radius = CAMERA_WORK_DISTANCE
@@ -956,8 +993,6 @@ def main():
             seed_qs=seed_qs,
         )
 
-        rec["idx"] = i
-
         rec[
             "defect_center_base_m"
         ] = [
@@ -1033,10 +1068,23 @@ def main():
             f"{rec['cube_outside_err_mm']} mm"
         )
 
+    records = sort_fine_scan_records(records)
+
     save_json(
         OUTPUT_PATH,
         records,
     )
+
+    print(
+        "\n========== Fine scan execution order =========="
+    )
+    for rec in records:
+        y, z = endpose_yz(rec)
+        print(
+            f"{rec['idx']:02d}: {rec['cube_name']}, "
+            f"y={y:.2f} mm, z={z:.2f} mm, "
+            f"success={rec['success']}"
+        )
 
     success_count = sum(
         int(rec["success"])
@@ -1046,35 +1094,18 @@ def main():
     print(
         "\n========== Fine scan result =========="
     )
+
     print(
-        f"Defect center [m]: "
-        f"{defect_center}"
-    )
-    print(
-        f"Fine radius = dc [m]: "
+        f"radius: "
         f"{fine_radius:.4f}"
     )
-    print(
-        f"View spacing target [m]: "
-        f"{VIEW_SPACING_M:.3f}"
-    )
-    print(
-        f"Fine cube size [m]: "
-        f"{CUBE_SIZE_M}"
-    )
-    print(
-        f"Candidate cubes: "
-        f"{len(records)}"
-    )
+
     print(
         f"Reachable cubes: "
         f"{success_count}/"
         f"{len(records)}"
     )
-    print(
-        f"Saved result to "
-        f"{OUTPUT_PATH}"
-    )
+
 
 
 if __name__ == "__main__":

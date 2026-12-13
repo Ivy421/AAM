@@ -327,6 +327,7 @@ def mark1_ctrl(vx=0.0, vy=0.0, wz=0.0, duration=2.0, rate_hz=20):
 
     finally:
         base.stop()
+        print(f'current odom: \n x = {base.x:.2f}, y = {base.y:.2f}, yaw={base.yaw:.2f}')
         executor.shutdown()
         spin_thread.join(timeout=1.0)
         base.destroy_node()
@@ -334,7 +335,7 @@ def mark1_ctrl(vx=0.0, vy=0.0, wz=0.0, duration=2.0, rate_hz=20):
 
 
 def main():
-    mark1_ctrl(vx=-0.05, vy=-0.0  , wz=-0.0, duration=1, rate_hz=20)
+    mark1_ctrl(vx=-0.13, vy=-0.0 , wz=0., duration=2 , rate_hz=20)
 
 
 if __name__ == '__main__':

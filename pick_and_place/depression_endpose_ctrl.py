@@ -1,6 +1,7 @@
 """Execute repair-block pick and fix after glue-brush task."""
 
 import argparse, json, sys, time
+from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
 
@@ -12,6 +13,66 @@ import pinocchio as pin
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 from Piper.endpose_reachability_safe import reachability_test, load_arm_model, frame_pose, get_safe_bounds, DEFAULT_EE_FRAME
+
+
+def read_odom_once(timeout=5.0):
+    import rclpy
+    from nav_msgs.msg import Odometry
+
+    rclpy.init(args=None)
+    node = rclpy.create_node("installation_odom_snapshot")
+    latest = {}
+
+    def callback(msg):
+        p = msg.pose.pose.position
+        q = msg.pose.pose.orientation
+        yaw = Rotation.from_quat([q.x, q.y, q.z, q.w]).as_euler("xyz")[2]
+        latest.update(x=float(p.x), y=float(p.y), yaw=float(yaw))
+
+    node.create_subscription(Odometry, "/odom", callback, 10)
+    deadline = time.monotonic() + timeout
+    try:
+        while not latest and time.monotonic() < deadline:
+            rclpy.spin_once(node, timeout_sec=0.1)
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
+
+    if not latest:
+        raise TimeoutError("No odometry received from /odom.")
+    return latest
+
+
+def actual_endpose_from_joint_degrees(joint_degrees):
+    model = load_arm_model()
+    data = model.createData()
+    frame_id = model.getFrameId(DEFAULT_EE_FRAME)
+    q = np.deg2rad(np.asarray(joint_degrees, dtype=float).reshape(6))
+    pose = frame_pose(model, data, q, frame_id)
+    position_mm = pose.translation * 1000.0
+    rpy_deg = Rotation.from_matrix(pose.rotation).as_euler("xyz", degrees=True)
+    return np.r_[position_mm, rpy_deg].tolist()
+
+
+def save_installation_reference(pickplace_dir, piper):
+    # Capture the robot's measured joint state at the installed pose.
+    joint_degrees = np.asarray(piper.get_joint(), dtype=float).reshape(6).tolist()
+    endpose = actual_endpose_from_joint_degrees(joint_degrees)
+    odom = read_odom_once()
+
+    reference = {
+        "timestamp": datetime.now().astimezone().isoformat(timespec="milliseconds"),
+        "installation_odom": odom,
+        "installation_joint_degrees": joint_degrees,
+        "installation_endpose": endpose,
+        "odom_frame": "odom",
+        "joint_unit": "degree",
+        "endpose_unit": ["mm", "mm", "mm", "degree", "degree", "degree"],
+        "grip_removal_status": "pending",
+    }
+    output_path = pickplace_dir / "grip_removal_reference.json"
+    output_path.write_text(json.dumps(reference, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Saved installation reference: {output_path}")
 
 
 TRAVEL_SPEED = 15
@@ -71,7 +132,11 @@ def main():
     brush_clearance[0] = 85.0
     brush_clearance[1] = 70.0
 
-    fix_clearance = list(pre_fix_joint)
+    fix_clearance1 = brush_clearance
+    fix_clearance1[0] = 45
+
+
+    fix_clearance = list(fix_joint)
     fix_clearance[1] = 80.0
     fix_clearance[2] = -40.0
 
@@ -103,32 +168,26 @@ def main():
 
         print("Move to brush clearance")
         move_joint(piper, current_joint, TRAVEL_SPEED)  #brush_clearance
-        time.sleep(4)
+        time.sleep(3)
+
 
         print("Move to fix clearance")
+        move_joint(piper, fix_clearance1, TRAVEL_SPEED)
+        time.sleep(2)
         move_joint(piper, fix_clearance, TRAVEL_SPEED)
-        time.sleep(4)
+        time.sleep(3)
 
         print("Move to pre-fix")
         move_joint(piper, pre_fix_joint, APPROACH_SPEED)
-        time.sleep(4)
+        time.sleep(3)
 
         print("Install repair model")
         #move_joint(piper, fix_joint, FIX_SPEED)
-        move_line(piper,fix_endpose, FIX_SPEED)
+        move_line(piper, fix_endpose, FIX_SPEED)
         time.sleep(5)
 
-        print("Release repair model")
-        piper.move_gripper(GRIPPER_OPEN_MM, force=GRIPPER_FORCE)
-        time.sleep(2)
-
-        print("Retreat to pre-fix")
-        move_joint(piper, pre_fix_joint, RETREAT_SPEED)
-        time.sleep(1)
-
-        print("Retreat to fix clearance")
-        move_joint(piper, fix_clearance, TRAVEL_SPEED)
-        time.sleep(1)
+        print("Save installation odom, actual joint degrees, and endpose")
+        save_installation_reference(pickplace_dir, piper)
 
         print("Repair pick-and-fix complete")
 

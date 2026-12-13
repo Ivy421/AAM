@@ -1,0 +1,257 @@
+{
+  "defect_roi_center_world_m": [
+    0.610215,
+    -0.107265,
+    0.060373
+  ],
+  "object_center_world_m": [
+    0.705573,
+    0.001365,
+    0.049742
+  ],
+  "safe_prompt_world_m": [
+    0.657894,
+    -0.05295,
+    0.055057
+  ],
+  "safe_prompt_alpha": 0.5,
+  "prompt_source": "object_center",
+  "valid_png_names": [
+    "fine_scan_1",
+    "fine_scan_2",
+    "fine_scan_3",
+    "fine_scan_4",
+    "fine_scan_5",
+    "fine_scan_6",
+    "fine_scan_9"
+  ],
+  "records": [
+    {
+      "name": "fine_scan_1",
+      "success": true,
+      "segmentation_mode": "point",
+      "cube_name": "",
+      "is_dev_view": false,
+      "prompt_point_base_m": [
+        0.705573,
+        0.001365,
+        0.049742
+      ],
+      "text_prompt": "a black rectangular-shaped wooden block",
+      "point_prompts_xy": [
+        [
+          431.86,
+          394.44
+        ]
+      ],
+      "selected_mask_idx": 2,
+      "selected_score": 0.9609,
+      "selected_box_xyxy": [
+        231.0,
+        190.0,
+        527.0,
+        479.0
+      ],
+      "raw_points_count": 17894,
+      "filtered_points_count": 4433
+    },
+    {
+      "name": "fine_scan_2",
+      "success": true,
+      "segmentation_mode": "point",
+      "cube_name": "",
+      "is_dev_view": false,
+      "prompt_point_base_m": [
+        0.705573,
+        0.001365,
+        0.049742
+      ],
+      "text_prompt": "a black rectangular-shaped wooden block",
+      "point_prompts_xy": [
+        [
+          200.88,
+          394.33
+        ]
+      ],
+      "selected_mask_idx": 2,
+      "selected_score": 0.9844,
+      "selected_box_xyxy": [
+        69.0,
+        115.0,
+        347.0,
+        479.0
+      ],
+      "raw_points_count": 35579,
+      "filtered_points_count": 18458
+    },
+    {
+      "name": "fine_scan_3",
+      "success": true,
+      "segmentation_mode": "point",
+      "cube_name": "",
+      "is_dev_view": false,
+      "prompt_point_base_m": [
+        0.705573,
+        0.001365,
+        0.049742
+      ],
+      "text_prompt": "a black rectangular-shaped wooden block",
+      "point_prompts_xy": [
+        [
+          119.64,
+          124.02
+        ]
+      ],
+      "selected_mask_idx": 2,
+      "selected_score": 0.9883,
+      "selected_box_xyxy": [
+        0.0,
+        0.0,
+        412.0,
+        315.0
+      ],
+      "raw_points_count": 102864,
+      "filtered_points_count": 40238
+    },
+    {
+      "name": "fine_scan_4",
+      "success": true,
+      "segmentation_mode": "point",
+      "cube_name": "",
+      "is_dev_view": false,
+      "prompt_point_base_m": [
+        0.705573,
+        0.001365,
+        0.049742
+      ],
+      "text_prompt": "a black rectangular-shaped wooden block",
+      "point_prompts_xy": [
+        [
+          241.53,
+          364.42
+        ]
+      ],
+      "selected_mask_idx": 2,
+      "selected_score": 0.9883,
+      "selected_box_xyxy": [
+        139.0,
+        71.0,
+        392.0,
+        479.0
+      ],
+      "raw_points_count": 54597,
+      "filtered_points_count": 27154
+    },
+    {
+      "name": "fine_scan_5",
+      "success": true,
+      "segmentation_mode": "point",
+      "cube_name": "",
+      "is_dev_view": false,
+      "prompt_point_base_m": [
+        0.705573,
+        0.001365,
+        0.049742
+      ],
+      "text_prompt": "a black rectangular-shaped wooden block",
+      "point_prompts_xy": [
+        [
+          292.91,
+          300.44
+        ]
+      ],
+      "selected_mask_idx": 1,
+      "selected_score": 0.9766,
+      "selected_box_xyxy": [
+        108.0,
+        44.0,
+        412.0,
+        451.0
+      ],
+      "raw_points_count": 21044,
+      "filtered_points_count": 6282
+    },
+    {
+      "name": "fine_scan_6",
+      "success": true,
+      "segmentation_mode": "point",
+      "cube_name": "",
+      "is_dev_view": false,
+      "prompt_point_base_m": [
+        0.705573,
+        0.001365,
+        0.049742
+      ],
+      "text_prompt": "a black rectangular-shaped wooden block",
+      "point_prompts_xy": [
+        [
+          247.97,
+          352.67
+        ]
+      ],
+      "selected_mask_idx": 2,
+      "selected_score": 0.9766,
+      "selected_box_xyxy": [
+        155.0,
+        74.0,
+        380.0,
+        479.0
+      ],
+      "raw_points_count": 15479,
+      "filtered_points_count": 3345
+    },
+    {
+      "name": "fine_scan_7",
+      "success": false,
+      "reason": "defect center projected outside image",
+      "cube_name": "",
+      "is_dev_view": false,
+      "prompt_point_base_m": [
+        0.705573,
+        0.001365,
+        0.049742
+      ]
+    },
+    {
+      "name": "fine_scan_8",
+      "success": false,
+      "reason": "defect center projected outside image",
+      "cube_name": "",
+      "is_dev_view": false,
+      "prompt_point_base_m": [
+        0.705573,
+        0.001365,
+        0.049742
+      ]
+    },
+    {
+      "name": "fine_scan_9",
+      "success": true,
+      "segmentation_mode": "point",
+      "cube_name": "",
+      "is_dev_view": false,
+      "prompt_point_base_m": [
+        0.705573,
+        0.001365,
+        0.049742
+      ],
+      "text_prompt": "a black rectangular-shaped wooden block",
+      "point_prompts_xy": [
+        [
+          164.71,
+          5.11
+        ]
+      ],
+      "selected_mask_idx": 1,
+      "selected_score": 0.9844,
+      "selected_box_xyxy": [
+        0.0,
+        0.0,
+        460.0,
+        477.0
+      ],
+      "raw_points_count": 55626,
+      "filtered_points_count": 16235
+    }
+  ]
+}

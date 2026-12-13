@@ -112,7 +112,6 @@ def build_plane_basis(points, normal):
     # 和你原代码保持一致：控制 u_axis 方向
     world_x = np.array([1, 0, 0])
     if np.dot(world_x, u_axis) > 0:
-        print("change side of u")
         u_axis = -u_axis
 
     v_axis = normalize(np.cross(n_axis, u_axis))
@@ -388,7 +387,6 @@ def save_corner_mapping(mapping_path, corner_names, corner_uv, corner_pixels, co
     with open(mapping_path, "w", encoding="utf-8") as f:
         json.dump(mapping, f, indent=2, ensure_ascii=False)
 
-    print("Saved corner label mapping:", mapping_path)
     return mapping
 
 
@@ -397,6 +395,7 @@ def save_corner_mapping(mapping_path, corner_names, corner_uv, corner_pixels, co
 # ============================================================
 
 def main():
+    print(' \n -------- \n Draw corner mark \n -------- \n')
     with open(IMG_SEQ,'r', encoding='utf-8') as f:
         png_seq = json.load(f)
     with open(TARGET_IDX,'r', encoding='utf-8') as f:
@@ -448,7 +447,7 @@ def main():
     # 和你现有代码保持一致：让 n 朝木板内部
     inward_vec = np.array([0, 0, 1])
     if np.dot(n, inward_vec) > 0:
-        print("change side of n")
+
         n = -n
 
     top_points = np.asarray(plane1_pcd.points)
@@ -458,9 +457,6 @@ def main():
 
     u_min, v_min = uv.min(axis=0)
     u_max, v_max = uv.max(axis=0)
-
-    print("u range:", u_min, u_max)
-    print("v range:", v_min, v_max)
 
     corner_uv = {
         "min_u_min_v": np.array([u_min, v_min]),
@@ -565,40 +561,15 @@ def main():
         corner_valid=corner_valid,
         label_draw_infos=label_draw_infos,
     )
-
-    # ----------------------------
-    # 8. 画 +u / +v 箭头
-    # ----------------------------
-    #if np.all(arrow_valid):
-    #    draw_arrow(
-    #        img,
-    #        arrow_pixels[0],
-    #        arrow_pixels[1],
-    #        color=(0, 0, 255),   # 红色 +u
-    #        text="+u"
-    #    )
-#
-    #    draw_arrow(
-    #        img,
-    #        arrow_pixels[0],
-    #        arrow_pixels[2],
-    #        color=(255, 0, 0),   # 蓝色 +v
-    #        text="+v"
-    #    )
-    #else:
-    #    print("警告：u/v 箭头投影无效")
-
-    # ----------------------------
-    # 9. 保存结果
-    # ----------------------------
     cv2.imwrite(OUT_PATH, img)
-    print("Saved annotated RGB:", OUT_PATH)
+ 
 
     # 注意：SSH/Jupyter/超算节点通常没有 GUI，不要用 cv2.imshow，容易导致 kernel died。
     # 如需查看结果，直接打开 OUT_PATH 保存的图片。
 
     ######################### inference ######################### 
     messages = build_defect_corner_prompt(RGB_PATH, OUT_PATH, TEXT_PROMPT )
+    print (' \n -------- \n inference defect corner mark \n -------- \n')
     raw_response = qwen3_inference(messages, model_name ='qwen3.7-plus' )
     corner_letter = parse_corner_letter(raw_response)
     corner_mode = LETTER_TO_CORNER[corner_letter]
@@ -611,9 +582,9 @@ def main():
     with open(INFERENCE_RESULT_PATH, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
 #
-    print("raw_response:", raw_response)
-    print("corner_letter:", corner_letter)
-    print("corner_mode:", corner_mode)
+    print(' \n -------- \n corner mapping result \n -------- \n ')
+    print("corner mark:", corner_letter)
+    print("corner mode:", corner_mode)
     #print("Saved inference result:", INFERENCE_RESULT_PATH)
 
 

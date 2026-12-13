@@ -445,6 +445,80 @@ def optimize_one_cube(cube_name, cube_center, object_center, model, frame_id, T_
     return best
 
 
+
+def endpose_yz(record):
+    endpose = np.asarray(record["endpose"], dtype=float)
+    return float(endpose[1]), float(endpose[2])
+
+
+def estimate_y_column_count(records):
+    counts = {}
+    for rec in records:
+        elev = round(float(rec.get("elevation_deg", 0.0)), 3)
+        counts[elev] = counts.get(elev, 0) + 1
+    return max(counts.values()) if counts else 1
+
+
+def cluster_records_by_y(records, n_columns):
+    if not records:
+        return []
+    n_columns = max(1, min(int(n_columns), len(records)))
+    ys = np.asarray([endpose_yz(rec)[0] for rec in records], dtype=float)
+    if n_columns == 1 or float(np.max(ys) - np.min(ys)) < 1e-9:
+        return [list(records)]
+    centers = np.linspace(float(np.min(ys)), float(np.max(ys)), n_columns)
+    labels = np.zeros(len(records), dtype=int)
+    for _ in range(50):
+        labels = np.argmin(np.abs(ys[:, None] - centers[None, :]), axis=1)
+        new_centers = centers.copy()
+        for j in range(n_columns):
+            if np.any(labels == j):
+                new_centers[j] = float(np.mean(ys[labels == j]))
+        if np.allclose(new_centers, centers):
+            centers = new_centers
+            break
+        centers = new_centers
+    groups = []
+    for j in np.argsort(centers):
+        group = [records[i] for i in range(len(records)) if labels[i] == j]
+        if group:
+            groups.append(group)
+    return groups
+
+
+def snake_sort_records(records, n_columns):
+    groups = cluster_records_by_y(records, n_columns)
+    ordered = []
+    for column_idx, group in enumerate(groups):
+        group.sort(key=lambda rec: endpose_yz(rec)[1], reverse=(column_idx % 2 == 0))
+        ordered.extend(group)
+    return ordered
+
+
+def select_confirmation_records(records):
+    targets = [("top", 0.0, 45.0), ("left45", 45.0, 45.0), ("right45", -45.0, 45.0)]
+    available = list(records)
+    selected = []
+    for role, target_yaw, target_elev in targets:
+        if not available:
+            break
+        rec = min(available, key=lambda x: (float(x["yaw_deg"]) - target_yaw) ** 2 + (float(x["elevation_deg"]) - target_elev) ** 2)
+        rec["confirmation_role"] = role
+        selected.append(rec)
+        available.remove(rec)
+    return selected, available
+
+
+def sort_coarse_scan_records(records):
+    successful = [rec for rec in records if rec.get("success", False)]
+    failed = [rec for rec in records if not rec.get("success", False)]
+    n_columns = estimate_y_column_count(successful)
+    confirmation, remaining = select_confirmation_records(successful)
+    ordered = confirmation + snake_sort_records(remaining, n_columns) + failed
+    for idx, rec in enumerate(ordered):
+        rec["idx"] = idx
+    return ordered
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-dir", type=Path, default=None)
@@ -516,7 +590,6 @@ def main():
             seed_qs=seed_qs,
         )
 
-        rec["idx"] = len(scan_records)
         rec["yaw_deg"] = round(yaw_deg, 4)
         rec["elevation_deg"] = round(elev_deg, 4)
         rec["radius"] = round(radius, 4)
@@ -532,9 +605,15 @@ def main():
             f"cube_err={rec['cube_outside_err_mm']} mm"
         )
 
+    scan_records = sort_coarse_scan_records(scan_records)
     save_json(OUTPUT_PATH, scan_records)
 
     success_count = sum(int(rec["success"]) for rec in scan_records)
+    print("\n========== Coarse scan execution order ==========")
+    for rec in scan_records:
+        y, z = endpose_yz(rec)
+        role = rec.get("confirmation_role", "")
+        print(f"{rec['idx']:02d}: {rec['cube_name']}, role={role}, y={y:.2f} mm, z={z:.2f} mm, success={rec['success']}")
 
     print("\n========== Coarse scan result ==========")
     print(f"Object center [m]: {object_center}")

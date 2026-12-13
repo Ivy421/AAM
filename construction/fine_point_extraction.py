@@ -644,9 +644,6 @@ def extract_fine_points():
     })
 
     print("\n========== Fine point extraction result ==========")
-    print(f"Saved point cloud npz: {OUTPUT_POINT_FILE}")
-    print(f"Saved png sequence:    {OUTPUT_SEQ_FILE}")
-    print(f"Saved debug json:      {OUTPUT_DEBUG_FILE}")
     print(f"Valid frames: {len(valid_png_names)} / {len(png_names)}")
 
 

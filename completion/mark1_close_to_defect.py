@@ -22,8 +22,8 @@ if str(AAM_ROOT) not in sys.path:
     sys.path.insert(0, str(AAM_ROOT))
 
 
-CONTACT_X_TARGET_M = 0.400
-MARK1_X_STEP_M = 0.100
+CONTACT_X_TARGET_M = 0.38
+MARK1_X_STEP_M = 0.1
 MARK1_X_SPEED = 0.10
 
 
@@ -179,7 +179,7 @@ def main():
     should_move = initial_max_x > CONTACT_X_TARGET_M
 
     if should_move:
-        planned_dx = MARK1_X_STEP_M
+        planned_dx = initial_max_x - CONTACT_X_TARGET_M
         final_delta, execution = execute_mark1(planned_dx)
     else:
         planned_dx = 0.0

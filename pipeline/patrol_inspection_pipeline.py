@@ -17,6 +17,7 @@ from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
+import numpy as np
 
 ROOT = Path(os.getenv('AAM_PROJECT_ROOT', Path(__file__).resolve().parents[1]))
 sys.path.append(str(ROOT))
@@ -121,6 +122,7 @@ def move_to_pose(pose, dry_run=False):
 
         move_axis('x')
         move_axis('y')
+        time.sleep(3)
 
         print(f'ARRIVED pose: ({base.x:.4f}, {base.y:.4f}, {base.yaw:.4f})', flush=True)
 
@@ -130,6 +132,88 @@ def move_to_pose(pose, dry_run=False):
         thread.join(timeout=1.0)
         base.destroy_node()
         rclpy.shutdown()
+
+
+
+class BaseMotionError(RuntimeError):
+    pass
+
+
+def rotate_mark1(delta_yaw, speed=0.5, tolerance=math.radians(3)):
+    """Rotate only; odom feedback and bounded execution, with an explicit stop."""
+    import rclpy
+    import threading
+    from rclpy.executors import MultiThreadedExecutor
+    from Mark1.motion_ctrl import Mark1BaseController
+
+    rclpy.init()
+    base = Mark1BaseController()
+    executor = MultiThreadedExecutor()
+    executor.add_node(base)
+    thread = threading.Thread(target=executor.spin, daemon=True)
+    thread.start()
+    try:
+        base.wait_for_odom()
+        before = np.array([base.x, base.y, base.yaw], dtype=float)
+        target_yaw = before[2] + delta_yaw
+        deadline = time.monotonic() + abs(delta_yaw) / speed * 2.0 + 4.0
+        print(f'BASE ROTATE: initial={math.degrees(before[2]):.2f} deg, delta={math.degrees(delta_yaw):.2f} deg', flush=True)
+        while time.monotonic() < deadline:
+            error = angle_diff(target_yaw, base.yaw)
+            if abs(error) <= tolerance:
+                break
+            base.send_cmd(vx=0.0, vy=0.0, wz=math.copysign(speed, error))
+            time.sleep(0.05)
+        else:
+            raise BaseMotionError('Mark1 yaw rotation timeout')
+        base.stop()
+        time.sleep(0.3)
+        after = np.array([base.x, base.y, base.yaw], dtype=float)
+        print(f'BASE ROTATED: current=({after[0]:.4f}, {after[1]:.4f}, {math.degrees(after[2]):.2f} deg)', flush=True)
+        return before, after
+    finally:
+        base.stop()
+        executor.shutdown()
+        thread.join(timeout=1.0)
+        base.destroy_node()
+        rclpy.shutdown()
+
+
+def approach_side_view(command, inspection_joints):
+    """Rotate first, recompute defect in the actual post-rotation base frame, then translate."""
+    try:
+        before, after = rotate_mark1(float(command['base_yaw_delta_rad']))
+    except Exception as exc:
+        raise BaseMotionError(f'Mark1 rotation failed: {exc}') from exc
+    yaw_change = angle_diff(after[2], before[2])
+    c, s = math.cos(yaw_change), math.sin(yaw_change)
+    R_back = np.array([[c, s], [-s, c]])
+    c0, s0 = math.cos(before[2]), math.sin(before[2])
+    odom_shift_local = np.array([[c0, s0], [-s0, c0]]) @ (after[:2] - before[:2])
+    point = command['object_center_coordinate']['mark1_chassis_origin']
+    point = np.array([point['x'], point['y'], point['z']], dtype=float)
+    point[:2] = R_back @ (point[:2] - odom_shift_local)
+
+    center = np.asarray(command['target_camera_center_chassis'], dtype=float)
+    axis = np.asarray(command['target_camera_optical_axis_chassis'], dtype=float)
+    axis = axis / np.linalg.norm(axis)
+    distance = ((point[2] - center[2]) / axis[2]) if abs(axis[2]) > 1e-6 else np.dot(point - center, axis)
+    aligned = center + distance * axis
+    move_xy = point[:2] - aligned[:2]
+    #print(f'RECOMPUTED XY after rotation: dx={move_xy[0]:.4f}, dy={move_xy[1]:.4f}', flush=True)
+
+    max_vx, max_vy = 0.08, 0.06
+    #if np.any(np.abs(move_xy) > 0.40):
+    #    raise BaseMotionError(f'Approach translation exceeds 0.40 m axis limit: {move_xy}')
+    duration = max(abs(move_xy[0]) / max_vx, abs(move_xy[1]) / max_vy, 0.5)
+    if np.linalg.norm(move_xy) > 0.01:
+        try:
+            mark1_ctrl(vx=float(move_xy[0] / duration), vy=float(move_xy[1] / duration), wz=0.0, duration=duration, rate_hz=20)
+        except Exception as exc:
+            raise BaseMotionError(f'Mark1 translation failed: {exc}') from exc
+    target_joints = list(map(float, inspection_joints))
+    target_joints[0] = 0.0
+    set_inspection_arm(target_joints)
 
 def set_inspection_arm(joints, dry_run=False):
     if dry_run:
@@ -185,7 +269,7 @@ def capture_first_three(coarse_dir, scanpose_path, dry_run=False):
     piper = connect_right(with_gripper=False)
     try:
         piper.enable()
-        piper.set_speed(10)
+        piper.set_speed(20)
         for i, record in enumerate(records[:3], start=1):
             joints = record['joint_degrees']
             if len(joints) != 6:
@@ -197,7 +281,7 @@ def capture_first_three(coarse_dir, scanpose_path, dry_run=False):
         piper.disconnect()
 
 
-def inspect_one(trial, dry_run=False):
+def inspect_one(trial, inspection_joints, dry_run=False):
     """Return (flag, reason). flag=True means three perception stages succeeded."""
     rough_dir = trial / 'perception' / 'rough_screening'
     conf_dir = trial / 'perception' / 'confirmation'
@@ -210,7 +294,7 @@ def inspect_one(trial, dry_run=False):
         call_script(SCRIPTS['rough'], '--image-path', trial / 'start.png', '--depth-path', trial / 'start.npy', '--output-csv', rough_csv, '--raw-output', rough_dir / 'screening_raw.json', '--mask-dir', rough_dir, dry_run=dry_run)
         if not dry_run and not valid_rough_csv(rough_csv):
             return False, 'no_suspect'
-        call_script(SCRIPTS['approach'], '--rough-csv', rough_csv, '--depth-path', trial / 'start.npy', '--camera-config', trial / 'camera_config.npy', '--capture-pose', trial / 'start.json', '--output-json', plan_path, dry_run=dry_run)
+        call_script(SCRIPTS['approach'], '--rough-csv', rough_csv, '--depth-path', trial / 'start.npy', '--camera-config', trial / 'camera_config.npy', '--capture-pose', trial / 'start.json', '--inspection-j1', float(inspection_joints[0]), '--output-json', plan_path, dry_run=dry_run)
         commands = [{'id': 1, 'move_control_from_previous_target': {'vx': 0, 'vy': 0, 'wz': 0, 'duration': 0.5, 'rate_hz': 20}}] if dry_run else json.loads(plan_path.read_text(encoding='utf-8')).get('commands', [])
         if not commands:
             return False, 'no_approach_command'
@@ -219,7 +303,9 @@ def inspect_one(trial, dry_run=False):
         motion = command.get('move_control_from_initial') or command.get('move_control_from_previous_target')
         if not motion:
             return False, 'invalid_approach_command'
-        if not dry_run:
+        if not dry_run and command.get('alignment_mode') == 'yaw_then_xy':
+            approach_side_view(command, inspection_joints)
+        elif not dry_run:
             mark1_ctrl(vx=float(motion['vx']), vy=float(motion['vy']), wz=float(motion['wz']), duration=float(motion['duration']), rate_hz=int(motion['rate_hz']))
             time.sleep(5)
         capture_frame(rough_dir, 'front', False, dry_run)
@@ -231,6 +317,8 @@ def inspect_one(trial, dry_run=False):
         if str(result.get('is_defect', '')).strip().lower() != 'yes':
             return False, 'not_confirmed'
         return True, 'confirmed'
+    except BaseMotionError:
+        raise
     except Exception as e:
         return False, f'{type(e).__name__}: {e}'
 
@@ -257,11 +345,18 @@ def run_patrol(waypoints, run_dir, inspection_joints, run_fine=False, printing=F
             print('move to next waypoint')
             move_to_pose(pose, dry_run)
             create_inspection_dir(run_dir, f'{index:03d}')
-            success, reason = inspect_one(trial, dry_run)
+            success, reason = inspect_one(trial, inspection_joints, dry_run)
             record['success'], record['reason'] = success, reason
+        except BaseMotionError as exc:
+            record['status'] = 'recovery_required'
+            record['reason'] = f'{type(exc).__name__}: {exc}'
+            entries.append(record)
+            write_log(log_path, entries)
+            print(f'STOP: base motion failed: {exc}', flush=True)
+            return 'recovery_required'
         except Exception as exc:
             success = False
-            record['reason'] = f'{type(exc).__name__}: {exc}'
+            record['reason'] = f'{type(exc).__name__}: {exc}' 
 
         if success:
             record['status'] = 'defect_confirmed'
@@ -316,7 +411,7 @@ def main():
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
     status = run_patrol(args.waypoints, args.run_dir, args.inspection_joints, args.run_fine, args.printing, args.dry_run)
-    print('PATROL RESULT:', status, flush=True)
+
     if status in ('reconstruction_failed', 'recovery_required'):
         sys.exit(1)
 

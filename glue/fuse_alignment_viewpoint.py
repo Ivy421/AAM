@@ -1,11 +1,12 @@
 """
 fuse_alignment_viewpoint.py
 
-1. Load completion Part-1 top/rest point clouds.
-2. Continuously optimize viewpoint direction with J_area + J_obs.
-3. Build a 10 x 10 x 10 mm cube around the optimal camera position.
-4. Search Piper joint space for a reachable camera pose inside the cube.
-5. If no reachable solution exists, use fixed fallback joint degrees.
+1. Load Part-1 top/rest geometry and Part-2 defect surface.
+2. Estimate defect surface center and outward normal by PCA.
+3. Optimize J_area + J_obs inside a 45-degree spherical cap around the defect normal.
+4. Build a 10 x 10 x 10 mm cube around the theoretical optimal camera position.
+5. Search Piper joint space for a reachable camera pose inside the cube.
+6. If no reachable solution exists, use fixed fallback joint degrees.
 """
 
 import argparse
@@ -30,10 +31,7 @@ HAND_EYE_PATH = PROJECT_ROOT / "config" / "calibration" / "right_camera" / "ecT.
 OUTPUT_NAME = "fuse_alignment_viewpoint.json"
 
 CAMERA_WORK_DISTANCE_M = 0.25
-RADIUS_MIN_M = 0.25
-RADIUS_MAX_M = 0.45
-ELEVATION_MIN_DEG = 10.0
-ELEVATION_MAX_DEG = 70.0
+SPHERICAL_CAP_MAX_ANGLE_DEG = 20
 FOV_MARGIN_PX = 20
 MIN_DEPTH_M = 0.05
 
@@ -89,10 +87,27 @@ def load_points(path):
     return np.asarray(o3d.io.read_point_cloud(str(path)).points, dtype=float)
 
 
-def radial_direction(azimuth_deg, elevation_deg):
+
+def estimate_defect_surface_frame(defect_points, inward_normal):
+    center = defect_points.mean(axis=0)
+    centered = defect_points - center
+    cov = np.cov(centered.T)
+    eigvals, eigvecs = np.linalg.eigh(cov)
+    normal = normalize(eigvecs[:, np.argmin(eigvals)])
+    if np.dot(normal, inward_normal) > 0:
+        normal = -normal
+    return center, normal
+
+
+def spherical_cap_direction(normal, azimuth_deg, deviation_deg):
+    normal = normalize(normal)
+    ref = BASE_Z if abs(float(np.dot(normal, BASE_Z))) < 0.95 else BASE_Y
+    tangent_x = normalize(np.cross(normal, ref))
+    tangent_y = normalize(np.cross(normal, tangent_x))
     az = np.deg2rad(azimuth_deg)
-    el = np.deg2rad(elevation_deg)
-    return normalize(np.array([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)], dtype=float))
+    dev = np.deg2rad(deviation_deg)
+    tangent = np.cos(az) * tangent_x + np.sin(az) * tangent_y
+    return normalize(np.cos(dev) * normal + np.sin(dev) * tangent)
 
 
 def look_at_camera_pose(camera_position, target):
@@ -191,28 +206,33 @@ def observability_score(top_points, side_points, center, T_base_cam, intr, nomin
     return float(np.prod(values) ** 0.25)
 
 
-def viewpoint_score(angles, top_points, side_points, center, radius, intr):
-    radial = radial_direction(angles[0], angles[1])
-    camera_position = center + radius * radial
-    T_base_cam = look_at_camera_pose(camera_position, center)
+def viewpoint_score(params, top_points, side_points, object_center, defect_center, defect_normal, radius, intr):
+    radial = spherical_cap_direction(defect_normal, params[0], params[1])
+    camera_position = defect_center + radius * radial
+    T_base_cam = look_at_camera_pose(camera_position, object_center)
     nominal = render_points(top_points, side_points, T_base_cam, intr, check_fov=True)
     if nominal is None:
         return -1e6
     top_area = nominal["top_area"] / max(len(top_points), 1)
     side_area = nominal["side_area"] / max(len(side_points), 1)
     j_area = W_TOP * top_area + W_SIDE * side_area
-    j_obs = observability_score(top_points, side_points, center, T_base_cam, intr, nominal)
+    j_obs = observability_score(top_points, side_points, object_center, T_base_cam, intr, nominal)
     return float(LAMBDA_AREA * j_area + LAMBDA_OBS * j_obs)
 
 
-def optimize_viewpoint(top_points, side_points, center, radius, intr):
-    objective = lambda x: -viewpoint_score(x, top_points, side_points, center, radius, intr)
-    result = differential_evolution(objective, [(-180.0, 180.0), (ELEVATION_MIN_DEG, ELEVATION_MAX_DEG)], maxiter=VIEW_OPT_MAXITER, popsize=VIEW_OPT_POPSIZE, seed=VIEW_OPT_SEED, polish=True, workers=1)
+def optimize_viewpoint(top_points, side_points, object_center, defect_center, defect_normal, radius, intr):
+    objective = lambda x: -viewpoint_score(x, top_points, side_points, object_center, defect_center, defect_normal, radius, intr)
+    bounds = [(-180.0, 180.0), (0.0, SPHERICAL_CAP_MAX_ANGLE_DEG)]
+    result = differential_evolution(objective, bounds, maxiter=VIEW_OPT_MAXITER, popsize=VIEW_OPT_POPSIZE, seed=VIEW_OPT_SEED, polish=True, workers=1)
     azimuth_deg = float(result.x[0])
-    elevation_deg = float(result.x[1])
-    radial = radial_direction(azimuth_deg, elevation_deg)
-    camera_position = center + radius * radial
-    T_base_cam = look_at_camera_pose(camera_position, center)
+    deviation_deg = float(result.x[1])
+    radial = spherical_cap_direction(defect_normal, azimuth_deg, deviation_deg)
+    camera_position = defect_center + radius * radial
+    T_base_cam = look_at_camera_pose(camera_position, object_center)
+    print("Defect center [m]:", np.round(defect_center, 6).tolist())
+    print("Defect outward normal:", np.round(defect_normal, 6).tolist())
+    print(f"Best cap azimuth [deg]: {azimuth_deg:.2f}")
+    print(f"Best normal deviation [deg]: {deviation_deg:.2f}")
     return T_base_cam
 
 
@@ -290,19 +310,23 @@ def main():
     run_dir = args.run_dir.expanduser().resolve()
     completion_dir = run_dir / "completion" / "depression"
     output_dir = run_dir / "pickplace"
-    plane_path = completion_dir / "_part1_plane.pcd"
-    rest_path = completion_dir / "_part1_rest.pcd"
+    plane_path = completion_dir / "_part1_plane_motion.pcd"
+    rest_path = completion_dir / "_part1_rest_motion.pcd"
+    defect_surface_path = completion_dir / "fix_points_curve_motion.pcd"
     output_path = args.output_json or output_dir / OUTPUT_NAME
+
     top_points = load_points(plane_path)
     side_points = load_points(rest_path)
-    all_points = np.vstack([top_points, side_points])
-    center = all_points.mean(axis=0)
-    bbox_diag = float(np.linalg.norm(all_points.max(axis=0) - all_points.min(axis=0)))
-    radius = float(np.clip(CAMERA_WORK_DISTANCE_M + 0.5 * bbox_diag, RADIUS_MIN_M, RADIUS_MAX_M))
+    defect_points = load_points(defect_surface_path)
+    object_center = np.vstack([top_points, side_points]).mean(axis=0)
+    inward_normal= np.array([1.0, 0.0, 0], dtype=float)  # Assuming the inward normal is along negative Z-axis
+    defect_center, defect_normal = estimate_defect_surface_frame(defect_points, inward_normal)
+
     intr = load_camera_intrinsic(args.camera_config)
     T_ee_cam = load_matrix(args.hand_eye)
-    best_T_base_cam = optimize_viewpoint(top_points, side_points, center, radius, intr)
-    found, T_base_ee, joint_degrees = search_reachable_pose(best_T_base_cam, center, T_ee_cam)
+    best_T_base_cam = optimize_viewpoint(top_points, side_points, object_center, defect_center, defect_normal, CAMERA_WORK_DISTANCE_M, intr)
+    found, T_base_ee, joint_degrees = search_reachable_pose(best_T_base_cam, object_center, T_ee_cam)
+
     result = {"best viewpoint exist": "yes" if found else "no", "endpose": matrix_to_endpose_mm_deg(T_base_ee), "joint degrees": [round(float(v), 2) for v in joint_degrees]}
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(result, indent=2), encoding="utf-8")

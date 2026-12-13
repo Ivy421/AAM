@@ -22,6 +22,7 @@ DEFAULT_EE_FRAME = "link6"   # If you use TCP/gripper frame later, change this.
 # IK judgement thresholds
 POS_TOL_MM = 1.0
 ROT_TOL_DEG = 1.0
+SAFE_MARGIN_DEG = 1.0
 
 # IK search config
 N_RANDOM_INIT = 100
@@ -128,7 +129,7 @@ def print_model_info():
     for i, frame in enumerate(model.frames):
         print(f"{i:3d}: {frame.name}")
 
-SAFE_MARGIN_DEG = 2.0
+
 
 def get_safe_bounds(model, margin_deg=SAFE_MARGIN_DEG):
     lb, ub = get_clean_bounds(model)

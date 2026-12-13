@@ -13,7 +13,7 @@ COMPLETION_CODE_DIR = PROJECT_ROOT / "completion"
 SCRIPTS = {
     "deviation": COMPLETION_CODE_DIR / "depression_completion_deviation.py",
     "twoFit": COMPLETION_CODE_DIR / "depression_completion_twoFit.py",
-    "part1":COMPLETION_CODE_DIR / "depression_completion_part1.py",
+    "part1":COMPLETION_CODE_DIR / "depression_completion_part1_lineuv.py",
     "part2":COMPLETION_CODE_DIR / "depression_completion_part2.py",
     "part3":COMPLETION_CODE_DIR / "depression_completion_part3.py",
 

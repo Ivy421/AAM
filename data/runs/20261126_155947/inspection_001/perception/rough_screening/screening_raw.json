@@ -1,0 +1,3 @@
+[
+    "[\n  {\n    \"id\": 1,\n    \"object_name\": \"black rectangular block\",\n    \"segmentation_text_prompt\": {\n      \"long_defect_prompt\": \"black rectangular block with a chipped corner and irregular edge resting on white paper on the green desk\",\n      \"short_object_prompt\": \"black rectangular block\",\n      \"balanced_prompt\": \"black block with damaged corner edge\"\n    },\n    \"description\": \"A black rectangular object, likely a prototype or part, sitting on a piece of white paper. It exhibits a visible defect where one corner appears broken, chipped, or incompletely formed, creating an irregular geometry suitable for repair via additive manufacturing.\",\n    \"confidence\": 9\n  }\n]"
+]

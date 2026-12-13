@@ -15,13 +15,11 @@ DEFAULT_RUNS_DIR = PROJECT_ROOT / "data" / "runs"
 CONSTRUCTION_DIR = PROJECT_ROOT / "construction"
 SCRIPTS = {
     "coarse_point_extraction": CONSTRUCTION_DIR / "coarse_point_extraction.py",
-    "coarse_icp": CONSTRUCTION_DIR / "coarse_icp_add.py",
     "coarse_icp_curvature": CONSTRUCTION_DIR / "coarse_icp_curvature.py",
-    "corner_mode_mapping": CONSTRUCTION_DIR / "Depression_corner_mode_mapping.py",
+    "corner_mode_mapping": CONSTRUCTION_DIR / "contour_mode_mapping.py",
     "fine_scan_center": CONSTRUCTION_DIR / "fine_scan_center.py",
     "fine_scan": CONSTRUCTION_DIR / "fine_scan.py",
     "fine_point_extraction": CONSTRUCTION_DIR / "fine_point_extraction.py",
-    "fine_icp": CONSTRUCTION_DIR / "fine_icp_add.py",
     "fine_icp_curvature": CONSTRUCTION_DIR / "fine_icp_curvature.py",
     "completion": PROJECT_ROOT / "pipeline" / "completion_pipeline.py",
 }
@@ -42,7 +40,6 @@ def configure_run_paths(run_dir):
 
 def run_script(script_path, *args, dry_run=False):
     cmd = [sys.executable, str(script_path), *map(str, args)]
-    print("\nRUN:", " ".join(cmd), flush=True)
     if not dry_run:
         subprocess.run(cmd, cwd=str(PROJECT_ROOT), check=True)
 
@@ -86,7 +83,7 @@ def capture_scan_views(scanpose_json, view_mode, dry_run=False):
     piper = connect_right(with_gripper=False)
     try:
         piper.enable()
-        piper.set_speed(10)
+        piper.set_speed(20)
         camera_functions.json = json
         for offset, record in enumerate(selected_records):
             joint_degrees = record.get("joint_degrees")
@@ -95,7 +92,7 @@ def capture_scan_views(scanpose_json, view_mode, dry_run=False):
 
             frame_index = start_index + offset
             save_file_name = f"{file_prefix}_{frame_index}"
-            print(f"\nPiper move_joint for {save_file_name}: {joint_degrees}", flush=True)
+            print(f"\Arm working for {save_file_name}: {joint_degrees}", flush=True)
             piper.move_joint(*[float(v) for v in joint_degrees])
             time.sleep(12)
 
@@ -113,6 +110,8 @@ def capture_scan_views(scanpose_json, view_mode, dry_run=False):
                 if not (output_dir / f"{save_file_name}{extension}").exists():
                     raise RuntimeError(f"Missing captured frame: {save_file_name}{extension}")
     finally:
+        piper.move_joint( 0,40,-30,0,20,0  )
+        time.sleep(3)
         piper.disconnect()
 
 
@@ -139,7 +138,6 @@ def validate_confirmed_input(dry_run=False):
 
 def run_coarse_reconstruction(dry_run=False):
     run_script(SCRIPTS["coarse_point_extraction"], "--run-dir", RUN_DIR, dry_run=dry_run)
-    run_script(SCRIPTS["coarse_icp"], "--run-dir", RUN_DIR, dry_run=dry_run)
     run_script(SCRIPTS["coarse_icp_curvature"], "--run-dir", RUN_DIR, dry_run=dry_run)
     run_script(SCRIPTS["corner_mode_mapping"], "--run-dir", RUN_DIR, dry_run=dry_run)
     run_script(SCRIPTS["fine_scan_center"], "--run-dir", RUN_DIR, dry_run=dry_run)
@@ -148,8 +146,8 @@ def run_coarse_reconstruction(dry_run=False):
 def run_fine_reconstruction(dry_run=False):
     run_script(SCRIPTS["fine_scan"], "--run-dir", RUN_DIR, dry_run=dry_run)
     capture_scan_views(FINE_SCAN_DIR / "fine_scanpose.json", "fine_all", dry_run=dry_run)
+    
     run_script(SCRIPTS["fine_point_extraction"], "--run-dir", RUN_DIR, dry_run=dry_run)
-    run_script(SCRIPTS["fine_icp"], "--run-dir", RUN_DIR, dry_run=dry_run)
     run_script(SCRIPTS["fine_icp_curvature"], "--run-dir", RUN_DIR, dry_run=dry_run)
 
 
@@ -157,7 +155,6 @@ def run_pipeline(run_fine=False, printing=False, dry_run=False, run_dir=None):
     if run_dir is None:
         raise ValueError("Reconstruction requires --run-dir from patrol_inspection_pipeline.py")
     configure_run_paths(run_dir)
-    print(f"\nRECONSTRUCTION RUN_DIR: {RUN_DIR}", flush=True)
     validate_confirmed_input(dry_run=dry_run)
     capture_scan_views(COARSE_SCAN_DIR / "coarse_scanpose.json", "coarse_remaining", dry_run=dry_run)
     run_coarse_reconstruction(dry_run=dry_run)
@@ -166,10 +163,10 @@ def run_pipeline(run_fine=False, printing=False, dry_run=False, run_dir=None):
         completion_args = ["--run-dir", RUN_DIR]
         if printing:
             completion_args.append("--printing")
-        run_script(SCRIPTS["completion"], *completion_args, dry_run=dry_run)
+        #run_script(SCRIPTS["completion"], *completion_args, dry_run=dry_run)
     else:
         print("\nSKIP completion: run_fine is False, fine_fuse.pcd is not available.")
-    print("\nRECONSTRUCTION PIPELINE COMPLETE")
+    print("\n ------- \n RECONSTRUCTION PIPELINE COMPLETEd \n ------- \n")
 
 
 def main():

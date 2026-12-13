@@ -7,7 +7,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import pinocchio as pin
 from scipy.spatial.transform import Rotation as R
 
 PROJECT_ROOT = Path(os.getenv("AAM_PROJECT_ROOT", Path(__file__).resolve().parents[1]))
@@ -17,12 +16,6 @@ sys.path.append(str(PROJECT_ROOT))
 ROOT_DIR = PROJECT_ROOT / "perception" / "data" / "rough_screening"
 OUTPUT_PATH = ROOT_DIR / "mark1_ctrl.json"
 ECT_PATH = PROJECT_ROOT / "config" / "calibration" / "right_camera" / "ecT.npy"
-URDF_PATH = PROJECT_ROOT / "config" / "piper" / "piper_description.urdf"
-EE_FRAME = "link6"
-
-# Desired arm pose for final visual alignment.
-DESIRED_JOINT_DEG = np.array([ 0, 35, -30, 0, 25, 0], dtype=float)  # 0.0, 40.0, -25.0, 0.0, 10, 0.0
-
 MAX_VX = 0.08
 MAX_VY = 0.06
 RATE_HZ = 20
@@ -35,6 +28,10 @@ DEPTH_SCALE = 0.001
 # x forward, y left. The chassis origin is 23 cm behind and 21 cm left of base_link.
 CHASSIS_ORIGIN_IN_ARM_BASE = np.array([-0.23, 0.21, 0.0], dtype=float)
 CAMERA_OPTICAL_AXIS = np.array([0.0, 0.0, 1.0], dtype=float)
+
+def rotz(angle):
+    c, s = math.cos(angle), math.sin(angle)
+    return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]], dtype=float)
 
 
 def latest_csv(root_dir):
@@ -62,35 +59,6 @@ def piper_endpose_json_to_T(json_path):
     T = np.eye(4)
     T[:3, :3] = R.from_euler("xyz", rpy_deg, degrees=True).as_matrix()
     T[:3, 3] = xyz_m
-    return T
-
-
-def reduce_to_arm_only(model):
-    q_ref = pin.neutral(model)
-    lock_ids = []
-    for joint_name in ["joint7", "joint8"]:
-        if model.existJointName(joint_name):
-            lock_ids.append(model.getJointId(joint_name))
-    if not lock_ids:
-        return model
-    return pin.buildReducedModel(model, lock_ids, q_ref)
-
-
-def fixed_joint_ee_T():
-    model = pin.buildModelFromUrdf(str(URDF_PATH))
-    model = reduce_to_arm_only(model)
-    data = model.createData()
-
-    q = np.deg2rad(DESIRED_JOINT_DEG)
-    pin.forwardKinematics(model, data, q)
-    pin.updateFramePlacements(model, data)
-
-    frame_id = model.getFrameId(EE_FRAME)
-    ee_pose = data.oMf[frame_id]
-
-    T = np.eye(4)
-    T[:3, :3] = ee_pose.rotation
-    T[:3, 3] = ee_pose.translation
     return T
 
 
@@ -171,6 +139,7 @@ def parse_args():
     parser.add_argument("--depth-path", type=Path, default=None)
     parser.add_argument("--camera-config", type=Path, default=None)
     parser.add_argument("--capture-pose", type=Path, default=None)
+    parser.add_argument("--inspection-j1", type=float, default=0.0)
     parser.add_argument("--output-json", type=Path, default=OUTPUT_PATH)
     return parser.parse_args()
 
@@ -202,7 +171,15 @@ def build_control_plan(args):
     ecT = np.load(ECT_PATH)
     capture_ee_T = piper_endpose_json_to_T(capture_pose_path)
     capture_camera_T = capture_ee_T @ ecT
-    desired_camera_T = fixed_joint_ee_T() @ ecT
+    j1 = float(args.inspection_j1)
+    side_view = abs(abs(j1) - 90.0) < abs(j1)
+    desired_camera_T = capture_camera_T.copy()
+    if side_view:
+        # Approximate J1=0 endpose by undoing the measured initial J1 rotation about arm-base Z.
+        # The remaining joints and the camera-to-end-effector calibration stay unchanged.
+        desired_camera_T[:3, :3] = rotz(math.radians(-j1)) @ capture_camera_T[:3, :3]
+        desired_camera_T[:3, 3] = rotz(math.radians(-j1)) @ capture_camera_T[:3, 3]
+    alignment_mode = 'yaw_then_xy' if side_view else 'xy_only' 
 
     plans = []
     previous_target_translation = np.zeros(3, dtype=float)
@@ -225,6 +202,9 @@ def build_control_plan(args):
             point_arm_base,
             desired_camera_T,
         )
+        # Side view: the initial XY estimate is invalid until base rotation is measured.
+        if side_view:
+            move_xy = np.zeros(3, dtype=float)
         target_translation_from_initial = move_xy
         delta_from_previous_target = target_translation_from_initial - previous_target_translation
         command_from_initial = make_move_command(target_translation_from_initial)
@@ -235,6 +215,11 @@ def build_control_plan(args):
         plans.append(
             {
                 "id": defect_id,
+                "alignment_mode": alignment_mode,
+                "initial_j1_deg": j1,
+                "base_yaw_delta_rad": math.radians(j1) if side_view else 0.0,
+                "target_camera_center_chassis": (desired_camera_T[:3, 3] - CHASSIS_ORIGIN_IN_ARM_BASE).astype(float).tolist(),
+                "target_camera_optical_axis_chassis": optical_axis.astype(float).tolist(),
                 "object_center_coordinate": {
                     "arm_base_link": {
                         "x": float(point_arm_base[0]),
@@ -250,7 +235,7 @@ def build_control_plan(args):
                     },
                 },
                 "desired_camera_alignment": {
-                    "joint_degrees": DESIRED_JOINT_DEG.tolist(),
+                    "capture_endpose_path": str(capture_pose_path),
                     "camera_center_in_arm_base": desired_camera_T[:3, 3].astype(float).tolist(),
                     "camera_optical_axis_in_arm_base": optical_axis.astype(float).tolist(),
                     "object_point_on_optical_axis_before_base_motion": desired_object_on_axis.astype(float).tolist(),
@@ -270,8 +255,9 @@ def build_control_plan(args):
     output = {
         "source_csv": str(csv_path),
         "ecT_path": str(ECT_PATH),
-        "urdf_path": str(URDF_PATH),
-        "ee_frame": EE_FRAME,
+        "desired_camera_pose_source": str(capture_pose_path),
+        "inspection_j1_deg": j1,
+        "alignment_mode": alignment_mode,
         "chassis_origin_in_arm_base": {
             "x": float(CHASSIS_ORIGIN_IN_ARM_BASE[0]),
             "y": float(CHASSIS_ORIGIN_IN_ARM_BASE[1]),
@@ -291,7 +277,6 @@ def build_control_plan(args):
 def main():
     args = parse_args()
     plan = build_control_plan(args)
-    print(json.dumps(plan, ensure_ascii=False, indent=4))
 
 
 if __name__ == "__main__":

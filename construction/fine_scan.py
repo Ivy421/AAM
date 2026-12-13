@@ -60,7 +60,7 @@ CUBE_SIZE_M = np.array([0.06, 0.06, 0.06])
 CUBE_TOL_M = 0.03
 
 # Camera-to-defect distance for fine scan.
-FINE_RADIUS_SCALE = 1.0
+FINE_RADIUS_SCALE = 1.2
 FINE_RADIUS_MIN = 0.12
 FINE_RADIUS_MAX = 0.28
 DEV_LOOK_OFFSET_M = 0.05
@@ -211,21 +211,21 @@ def build_fine_cube_centers(defect_center, target_camera_position, radius):
 
     views = [
         # name, yaw_deg, elevation_deg, radius_scale
-        ("front_low",       0.0,    0.0,    0.9),
-        ("front_mid",       0.0,    25.0,   0.9),
-        ("front_up",        0.0,    50.0,   0.9),
+        ("front_low",       0.0,    0.0,    1),
+        ("front_mid",       0.0,    25.0,   1),
+        ("front_up",        0.0,    50.0,   1),
 
-        ("left_front_up",   45.0,   30.0,   0.9),
-        ("left_front_side", 60.0,   0.0,    0.9),
-        ("left_side_mid",   90.0,   10.0,    1.0),
-        ("left_side_dev",  90.0,   20.0,    1.0),
-        ("left_side_up_dev",  90.0,   30,    1.0),
+        ("left_front_up",   45.0,   30.0,   1),
+        ("left_front_side", 60.0,   10.0,    1),
+        #("left_side_mid",   90.0,   10.0,    1.0),
+        #("left_side_dev",  90.0,   20.0,    1.0),
+        ("left_side_up_dev",  90.0,   30,    1.1),
 
-        ("right_front_up",  -45.0,  30.0,   0.9 ),
-        ("right_front_side",-60.0,  0.0,    0.9 ),
-        ("right_side_mid",  -90.0,  10.0,   1.0 ),
-        ("right_side_dev", -90.0,  20.0,    1.0 ),
-        ("right_side_up_dev", -90.0,  30,   1.0 ),        
+        ("right_front_up",  -45.0,  30.0,   1 ),
+        ("right_front_side",-60.0,  10.0,    1 ),
+        #("right_side_mid",  -90.0,  10.0,   1.0 ),
+        #("right_side_dev", -90.0,  20.0,    1.0 ),
+        ("right_side_up_dev", -90.0,  30,   1.1 ),        
 
 
     ]

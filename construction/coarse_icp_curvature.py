@@ -55,9 +55,6 @@ def load_points_from_npz(path):
 
 def load_dataset(point_file,seq_file,prefix="coarse"):
     plist=load_points_from_npz(point_file); seq=load_json(seq_file)
-    if len(seq)!=len(plist):
-        print(f"[WARNING] sequence length {len(seq)} != point-cloud length {len(plist)}")
-        seq=[f"{prefix}_{i}" for i in range(len(plist))]
     return [{"index":i,"dataset":prefix,"name":Path(str(seq[i])).stem,"global_name":f"{prefix}:{Path(str(seq[i])).stem}","points":p} for i,p in enumerate(plist)]
 
 def normalize_cube_name(name): return str(name).strip().lower().replace("-","_").replace(" ","_")
@@ -170,7 +167,7 @@ def curvature_similarity_icp(source_global,target):
     for iteration in range(REFINE_MAX_ITER):
         source_points=np.asarray(source_work.points); source_normals_now=np.asarray(source_work.normals)
         src_ids,tgt_ids,weights,sims=build_correspondences(source_points,source_normals_now,source_desc,source_high,target_points,target_normals,target_desc,target_tree)
-        if len(src_ids)<6:
+        if len(src_ids)<3:
             print(f"iter={iteration+1:02d} insufficient correspondences: {len(src_ids)}"); break
         src=source_points[src_ids]; tgt=target_points[tgt_ids]; nrm=target_normals[tgt_ids]
         delta=solve_weighted_point_to_plane(src,tgt,nrm,weights); source_work.transform(delta); T_total=delta@T_total
@@ -196,10 +193,7 @@ def main():
     transforms=[np.eye(4) for _ in items]; 
     kept=np.zeros(len(items),bool); kept[target_idx]=True; records=[]
     o3d.io.write_point_cloud(str(DEBUG_DIR/f"scan_{target_num}_transformed.pcd"),current_target)
-    print("========== Curvature coarse ICP target =========="); 
-    print("target:",items[target_idx]["global_name"]); 
-    print("target selection:",target_selection); 
-    print("processing order:",processing_order)
+    print("==========  Coarse Scan Curvature ICP  =========="); 
 
     for step,source_idx in enumerate(source_indices,start=1):
         item=items[source_idx]; name=item["name"]; source=copy_pcd(clouds[source_idx]); target_points_before=len(current_target.points)
@@ -239,7 +233,11 @@ def main():
     np.savez(OUTPUT_TRANSFORM_NPZ,names=np.asarray([x["global_name"] for x in items],dtype=object),frame_names=np.asarray([x["name"] for x in items],dtype=object),transforms=np.asarray(transforms,float),kept=kept,target_index=np.asarray(target_idx,int))
     result={"mode":"sequential_cumulative_curvature_icp","coarse_point_file":str(COARSE_POINT_FILE),"coarse_seq_file":str(COARSE_SEQ_FILE),"coarse_scanpose_file":str(COARSE_SCANPOSE_FILE),"output_fused_pcd":str(OUTPUT_FUSED_PCD),"output_transforms_npz":str(OUTPUT_TRANSFORM_NPZ),"debug_dir":str(DEBUG_DIR),"target_index":target_idx,"target_name":target_name,"target_global_name":items[target_idx]["global_name"],"target_selection":target_selection,"processing_order":processing_order,"accepted_frames":accepted,"rejected_frames":rejected,"final_fused_points":len(current_target.points),"filter_rule":{"max_final_translation_mm":MAX_FINAL_TRANSLATION_MM,"max_final_rotation_deg":MAX_FINAL_ROTATION_DEG,"max_final_rmse_mm":MAX_FINAL_RMSE_MM,"overlap_distance_threshold_m":OVERLAP_DISTANCE_THRESHOLD,"note":"overlap is diagnostic only"},"algorithm_parameters":{"global_dist_m":GLOBAL_DIST,"normal_radius_m":NORMAL_RADIUS,"normal_max_nn":NORMAL_MAX_NN,"curv_k":CURV_K,"curv_percentile":CURV_PERCENTILE,"curv_similarity_threshold":CURV_SIM_THRESHOLD,"candidate_k":CANDIDATE_K,"refine_dist_m":REFINE_DIST,"refine_max_iter":REFINE_MAX_ITER,"feature_weight":FEATURE_WEIGHT,"plane_weight":PLANE_WEIGHT,"plane_sample_step":PLANE_SAMPLE_STEP},"records":records}
     save_json(OUTPUT_RESULT_JSON,result)
-    print("\nCurvature coarse ICP finished"); print("Accepted:",accepted); print("Rejected:",rejected); print("Fused:",OUTPUT_FUSED_PCD); print("Result:",OUTPUT_RESULT_JSON); print("Transforms:",OUTPUT_TRANSFORM_NPZ); print("Debug:",DEBUG_DIR)
+    print("\n ------- \n Curvature coarse ICP DONE! \n ------- \n")
+    print("Accepted:",accepted)
+    print("Rejected:",rejected)
+
+
     if VISUALIZE:
         vis=copy_pcd(current_target); vis.paint_uniform_color([0.2,0.7,1.0]); o3d.visualization.draw_geometries([vis],window_name="Curvature coarse ICP fused point cloud")
 
