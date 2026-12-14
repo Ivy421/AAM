@@ -46,7 +46,11 @@ GT_SUPPLEMENTARY_RAYS_PER_HIT = 20
 # Second-round recentered raycasting. Keep the same ray count and all
 # first-round sampling parameters.
 RECENTERED_NUM_RAYS = NUM_RAYS
-FINAL_DEDUP_VOXEL_SIZE = 0.0002  # 0.5 mm
+FINAL_DEDUP_VOXEL_SIZE = 0.0002  # 0.2 mm
+
+# Metadata generation.
+TOP_PLANE_DISTANCE_THRESHOLD = 0.0005  # 0.5 mm
+REPAIR_CENTER_VOXEL_SIZE = 0.003       # 3 mm
 
 # Optional interior sampling along valid Stage 2 rays.
 inner_filling = 1
@@ -69,6 +73,7 @@ SHOW_FINAL_BOUNDARY = True
 
 # Output files. Existing Stage 1 files in step3 are not modified.
 GT_HITS_PCD = os.path.join(OUTPUT_DIR, "gt_hit_points.pcd")
+GT_TOP_HITS_PCD = os.path.join(OUTPUT_DIR, "gt_top_hit_points.pcd")
 FINE_HITS_PCD = os.path.join(OUTPUT_DIR, "fine_hit_points.pcd")
 FINE_FIRST_HITS_PCD = os.path.join(OUTPUT_DIR, "fine_first_hit_points.pcd")
 MERGED_HITS_PCD = os.path.join(OUTPUT_DIR, "boundary_hit_points_merged.pcd")
@@ -90,7 +95,7 @@ def parse_args(argv=None):
 def configure_paths(args):
     global DATA_DIR, STEP1_DIR, STEP3_DIR, OUTPUT_DIR
     global STEP1_FRAME_NPZ, STEP2_5_NPZ, SYNTHETIC_GT_PCD, FINE_FUSE_PCD
-    global GT_HITS_PCD, FINE_HITS_PCD, FINE_FIRST_HITS_PCD, MERGED_HITS_PCD
+    global GT_HITS_PCD, GT_TOP_HITS_PCD, FINE_HITS_PCD, FINE_FIRST_HITS_PCD, MERGED_HITS_PCD
     global INNER_FILLING_PCD, VOLUME_FILLED_PCD, RESULT_NPZ
 
     if args.output_dir is not None:
@@ -105,6 +110,7 @@ def configure_paths(args):
             STEP3_DIR, "stage2_skeleton_filling", "pre_raycast_fusion.pcd"
         )
         GT_HITS_PCD = os.path.join(OUTPUT_DIR, "gt_hit_points.pcd")
+        GT_TOP_HITS_PCD = os.path.join(OUTPUT_DIR, "gt_top_hit_points.pcd")
         FINE_HITS_PCD = os.path.join(OUTPUT_DIR, "fine_hit_points.pcd")
         FINE_FIRST_HITS_PCD = os.path.join(OUTPUT_DIR, "fine_first_hit_points.pcd")
         MERGED_HITS_PCD = os.path.join(OUTPUT_DIR, "boundary_hit_points_merged.pcd")
@@ -672,6 +678,23 @@ def estimate_recentered_origin(gt_first_hits, fine_first_hits):
     return np.mean(np.asarray(centers), axis=0)
 
 
+def points_on_plane(points, plane_model, distance_threshold=TOP_PLANE_DISTANCE_THRESHOLD):
+    """Select points whose absolute distance to the plane is within the threshold."""
+    points = np.asarray(points, dtype=float).reshape(-1, 3)
+    normal = np.asarray(plane_model[:3], dtype=float)
+    normal /= np.linalg.norm(normal)
+    d = float(plane_model[3])
+    distances = np.abs(points @ normal + d)
+    return points[distances <= distance_threshold]
+
+
+def calculate_centroid(points, name):
+    points = np.asarray(points, dtype=float).reshape(-1, 3)
+    if len(points) == 0:
+        raise RuntimeError(f"Cannot calculate {name}: point cloud is empty.")
+    return np.mean(points, axis=0)
+
+
 def save_results(
     gt_hits, fine_first_hits, fine_tube_points, fine_tube_indices,
     merged_points, fine_tube_points_raw, roi_center, roi_height,
@@ -684,9 +707,11 @@ def save_results(
     stage2_initial_ray_count, stage2_adaptive_parent_indices,
     stage2_adaptive_angles, stage1_gt_hits, stage1_fine_first_hits,
     stage1_fine_tube_points, stage2_gt_hits, stage2_fine_first_hits,
-    stage2_fine_tube_points,
+    stage2_fine_tube_points, gt_top_hits, top_plane_center,
+    repair_point_center, top_plane_model, u_axis, v_axis, n_axis,
 ):
     save_point_cloud(gt_hits, GT_HITS_PCD, [0.10, 0.75, 0.25])
+    save_point_cloud(gt_top_hits, GT_TOP_HITS_PCD, [0.10, 0.75, 0.25])
     save_point_cloud(fine_first_hits, FINE_FIRST_HITS_PCD, [0.10, 0.35, 1.00])
     save_point_cloud(fine_tube_points, FINE_HITS_PCD, [0.10, 0.35, 1.00])
     save_point_cloud(merged_points, MERGED_HITS_PCD, [0.75, 0.05, 0.85])
@@ -695,6 +720,7 @@ def save_results(
         RESULT_NPZ,
         # Final combined outputs.
         gt_hit_points=gt_hits,
+        gt_top_hit_points=gt_top_hits,
         fine_first_hit_points=fine_first_hits,
         fine_tube_points=fine_tube_points,
         fine_tube_points_before_dedup=fine_tube_points_raw,
@@ -703,6 +729,13 @@ def save_results(
         roi_center_world=roi_center,
         roi_radius_m=np.asarray(ROI_RADIUS),
         roi_height_m=np.asarray(roi_height),
+        # Geometry metadata for downstream depression grip.
+        top_plane_center=top_plane_center,
+        repair_point_center=repair_point_center,
+        top_plane_model=top_plane_model,
+        u_axis=u_axis,
+        v_axis=v_axis,
+        n_axis=n_axis,
         # Stage-specific origins and raw ray results.
         stage1_ray_origin_world=stage1_origin,
         stage2_ray_origin_world=stage2_origin,
@@ -936,6 +969,34 @@ def main():
             np.vstack((merged_hits, inner_filling_points))
         )
 
+    # ========================================================
+    # Geometry metadata and top-surface GT hits.
+    # ========================================================
+    top_plane_model = np.concatenate((
+        n_axis,
+        np.asarray([-np.dot(n_axis, plane_origin)], dtype=float)
+    ))
+
+    gt_top_points = points_on_plane(
+        gt_points, top_plane_model, TOP_PLANE_DISTANCE_THRESHOLD
+    )
+    gt_top_hits = points_on_plane(
+        all_gt_hits, top_plane_model, TOP_PLANE_DISTANCE_THRESHOLD
+    )
+
+    top_plane_center = calculate_centroid(
+        gt_top_points, "top_plane_center"
+    )
+
+    repair_center_pcd = o3d.geometry.PointCloud()
+    repair_center_pcd.points = o3d.utility.Vector3dVector(volume_filled_points)
+    repair_center_pcd = repair_center_pcd.voxel_down_sample(
+        REPAIR_CENTER_VOXEL_SIZE
+    )
+    repair_point_center = calculate_centroid(
+        np.asarray(repair_center_pcd.points), "repair_point_center"
+    )
+
     print("\n========== TWO-STAGE RAYCAST RESULT ==========")
     print(f"Stage 1 rays               : {len(stage1_directions)}")
     print(f"Stage 1 GT hits            : {len(stage1_gt_hits)}")
@@ -955,6 +1016,10 @@ def main():
         print(f"Boundary + filling points  : {len(volume_filled_points)}")
     print(f"Dedup voxel size           : {FINAL_DEDUP_VOXEL_SIZE * 1000:.2f} mm")
 
+    print(f"Top plane center         : {top_plane_center}")
+    print(f"Repair point center      : {repair_point_center}")
+    print(f"GT top hit points        : {len(gt_top_hits)}")
+
     save_results(
         all_gt_hits, all_fine_first_hits, all_fine_tube_points,
         all_fine_tube_indices, merged_hits, all_fine_tube_points_raw, roi_center, roi_height,
@@ -968,6 +1033,8 @@ def main():
         stage2_adaptive_angles,
         stage1_gt_hits, stage1_fine_first_hits, stage1_fine_tube_points,
         stage2_gt_hits, stage2_fine_first_hits, stage2_fine_tube_points,
+        gt_top_hits, top_plane_center, repair_point_center,
+        top_plane_model, u_axis, v_axis, n_axis,
     )
 
     # Save per-stage point clouds for direct comparison.
@@ -986,6 +1053,7 @@ def main():
 
     print("\nSaved outputs:")
     print(f"  {GT_HITS_PCD}")
+    print(f"  {GT_TOP_HITS_PCD}")
     print(f"  {FINE_FIRST_HITS_PCD}")
     print(f"  {FINE_HITS_PCD}")
     print(f"  {MERGED_HITS_PCD}")

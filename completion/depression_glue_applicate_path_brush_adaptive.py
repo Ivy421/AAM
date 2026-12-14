@@ -1,4 +1,4 @@
-"""Adaptive sponge-brush segmentation from a curved fix-surface point cloud."""
+"""Adaptive sponge-brush segmentation from the post-Mark1 glue-contact surface."""
 
 import argparse
 import json
@@ -16,22 +16,21 @@ VOXEL_SIZE = 0.0008
 NORMAL_RADII = np.arange(0.008, 0.041, 0.004)
 MIN_NORMAL_NEIGHBORS = 10
 
-POINT_CONNECT_RADIUS = 0.0050  # 0.003
-REGION_NEIGHBOR_ANGLE_DEG = 20.0 # 10
-REGION_CURVATURE_JUMP = 0.03 # 0.015
-MAX_REGION_NORMAL_SPAN_DEG = 25.0 # 16
-MAX_REGION_PLANE_RESIDUAL_M = 0.003 # 0.0018
+POINT_CONNECT_RADIUS = 0.0050
+REGION_NEIGHBOR_ANGLE_DEG = 20.0
+REGION_CURVATURE_JUMP = 0.03
+MAX_REGION_NORMAL_SPAN_DEG = 25.0
+MAX_REGION_PLANE_RESIDUAL_M = 0.003
 
-MERGE_DISTANCE_M = 0.008  # 0.0045
-MERGE_NORMAL_ANGLE_DEG = 20.0  #7
-MERGE_CURVATURE_JUMP = 0.025 # 0.010 
+MERGE_DISTANCE_M = 0.008
+MERGE_NORMAL_ANGLE_DEG = 20.0
+MERGE_CURVATURE_JUMP = 0.025
 MIN_SEGMENT_POINTS = 20
 DOT_SPACING = 0.025
 
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
-    #parser.add_argument("--fix-mask", type=Path, required=True)
     parser.add_argument("--fix-points", type=Path, required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
     return parser.parse_args()
@@ -57,7 +56,11 @@ def preprocess_points(points):
             nb_neighbors=20,
             std_ratio=2.0,
         )
-    return np.asarray(cloud.points, dtype=float)
+
+    points = np.asarray(cloud.points, dtype=float)
+    if len(points) == 0:
+        raise RuntimeError("No points remain after contact-surface preprocessing.")
+    return points
 
 
 def pca_features(local_points):
@@ -85,13 +88,12 @@ def estimate_local_features(points, tree):
     normals = np.zeros((point_count, 3), dtype=float)
     curvatures = np.zeros(point_count, dtype=float)
     residuals = np.zeros(point_count, dtype=float)
-    neighbor_counts = np.zeros(point_count, dtype=int)
     local_radii = np.zeros(point_count, dtype=float)
     local_neighbor_ids = []
 
     for index, point in enumerate(points):
         neighbor_ids = []
-        used_radius = NORMAL_RADII[-1]
+        used_radius = float(NORMAL_RADII[-1])
 
         for radius in NORMAL_RADII:
             neighbor_ids = tree.query_ball_point(point, float(radius))
@@ -111,7 +113,6 @@ def estimate_local_features(points, tree):
         normals[index] = normal
         curvatures[index] = curvature
         residuals[index] = residual
-        neighbor_counts[index] = len(neighbor_ids)
         local_radii[index] = used_radius
         local_neighbor_ids.append(np.asarray(neighbor_ids, dtype=int))
 
@@ -119,7 +120,6 @@ def estimate_local_features(points, tree):
         "normals": normals,
         "curvatures": curvatures,
         "residuals": residuals,
-        "neighbor_counts": neighbor_counts,
         "local_radii": local_radii,
         "neighbor_ids": local_neighbor_ids,
     }
@@ -167,19 +167,15 @@ def candidate_is_compatible(candidate, region_indices, points, features):
         features["normals"],
     )
 
-    if (
-        angle_deg(
-            features["normals"][candidate],
-            current["inward_normal"],
-        )
-        > REGION_NEIGHBOR_ANGLE_DEG
-    ):
+    if angle_deg(
+        features["normals"][candidate],
+        current["inward_normal"],
+    ) > REGION_NEIGHBOR_ANGLE_DEG:
         return False
 
-    if (
-        abs(features["curvatures"][candidate] - current["curvature"])
-        > REGION_CURVATURE_JUMP
-    ):
+    if abs(
+        features["curvatures"][candidate] - current["curvature"]
+    ) > REGION_CURVATURE_JUMP:
         return False
 
     proposed = region_metrics(
@@ -189,8 +185,7 @@ def candidate_is_compatible(candidate, region_indices, points, features):
     )
     return (
         proposed["normal_span_deg"] <= MAX_REGION_NORMAL_SPAN_DEG
-        and proposed["plane_residual_p95_m"]
-        <= MAX_REGION_PLANE_RESIDUAL_M
+        and proposed["plane_residual_p95_m"] <= MAX_REGION_PLANE_RESIDUAL_M
     )
 
 
@@ -260,30 +255,16 @@ def regions_are_adjacent(region_a, region_b, points):
 
 
 def can_merge(region_a, region_b, points, features):
-    metrics_a = region_metrics(
-        region_a,
-        points,
-        features["normals"],
-    )
-    metrics_b = region_metrics(
-        region_b,
-        points,
-        features["normals"],
-    )
+    metrics_a = region_metrics(region_a, points, features["normals"])
+    metrics_b = region_metrics(region_b, points, features["normals"])
 
-    if (
-        angle_deg(
-            metrics_a["inward_normal"],
-            metrics_b["inward_normal"],
-        )
-        > MERGE_NORMAL_ANGLE_DEG
-    ):
+    if angle_deg(
+        metrics_a["inward_normal"],
+        metrics_b["inward_normal"],
+    ) > MERGE_NORMAL_ANGLE_DEG:
         return False
 
-    if (
-        abs(metrics_a["curvature"] - metrics_b["curvature"])
-        > MERGE_CURVATURE_JUMP
-    ):
+    if abs(metrics_a["curvature"] - metrics_b["curvature"]) > MERGE_CURVATURE_JUMP:
         return False
 
     combined = region_metrics(
@@ -293,8 +274,7 @@ def can_merge(region_a, region_b, points, features):
     )
     return (
         combined["normal_span_deg"] <= MAX_REGION_NORMAL_SPAN_DEG
-        and combined["plane_residual_p95_m"]
-        <= MAX_REGION_PLANE_RESIDUAL_M
+        and combined["plane_residual_p95_m"] <= MAX_REGION_PLANE_RESIDUAL_M
     )
 
 
@@ -307,18 +287,9 @@ def merge_regions(regions, points, features):
 
         for i in range(len(regions)):
             for j in range(i + 1, len(regions)):
-                if not regions_are_adjacent(
-                    regions[i],
-                    regions[j],
-                    points,
-                ):
+                if not regions_are_adjacent(regions[i], regions[j], points):
                     continue
-                if not can_merge(
-                    regions[i],
-                    regions[j],
-                    points,
-                    features,
-                ):
+                if not can_merge(regions[i], regions[j], points, features):
                     continue
 
                 regions[i] = sorted(set(regions[i] + regions[j]))
@@ -344,6 +315,7 @@ def xoy_tangent_and_length(points):
     main_axis = eigenvectors[:, -1]
     if float(np.dot(main_axis, np.array([1.0, 0.0]))) < 0.0:
         main_axis = -main_axis
+
     coordinates = centered @ main_axis
     tangent = np.array([main_axis[0], main_axis[1], 0.0], dtype=float)
     return normalize(tangent), float(coordinates.max() - coordinates.min())
@@ -356,11 +328,7 @@ def build_segments(regions, points, features):
         if len(region) < MIN_SEGMENT_POINTS:
             continue
 
-        metrics = region_metrics(
-            region,
-            points,
-            features["normals"],
-        )
+        metrics = region_metrics(region, points, features["normals"])
         tangent, length = xoy_tangent_and_length(points[region])
 
         segments.append(
@@ -368,10 +336,7 @@ def build_segments(regions, points, features):
                 "id": len(segments),
                 "coordinate_frame": "base",
                 "point_count": metrics["point_count"],
-                "center_point_base_m": np.round(
-                    metrics["center"],
-                    9,
-                ).tolist(),
+                "center_point_base_m": np.round(metrics["center"], 9).tolist(),
                 "center_point_base_mm": np.round(
                     metrics["center"] * 1000.0,
                     3,
@@ -403,73 +368,7 @@ def build_segments(regions, points, features):
     return segments
 
 
-def order_segment_indices_by_nearest_neighbor(segments):
-    centers = np.asarray(
-        [segment["center_point_base_m"][:2] for segment in segments],
-        dtype=float,
-    )
-    if len(centers) <= 1:
-        return np.arange(len(centers), dtype=int)
-
-    start = int(np.argmin(centers[:, 0] + centers[:, 1]))
-    ordered = [start]
-    remaining = np.ones(len(centers), dtype=bool)
-    remaining[start] = False
-    current = centers[start]
-
-    for _ in range(len(centers) - 1):
-        ids = np.where(remaining)[0]
-        next_id = ids[int(np.argmin(np.linalg.norm(centers[ids] - current, axis=1)))]
-        ordered.append(int(next_id))
-        remaining[next_id] = False
-        current = centers[next_id]
-
-    return np.asarray(ordered, dtype=int)
-
-
-def filter_segments_by_arc_spacing(segments, spacing):
-    if len(segments) <= 1 or spacing <= 0.0:
-        return segments
-
-    order = order_segment_indices_by_nearest_neighbor(segments)
-    centers = np.asarray(
-        [segments[idx]["center_point_base_m"][:2] for idx in order],
-        dtype=float,
-    )
-    step = np.linalg.norm(np.diff(centers, axis=0), axis=1)
-    arc = np.concatenate([[0.0], np.cumsum(step)])
-
-    bin_ids = np.floor(arc / spacing).astype(int)
-    selected = []
-    for bin_id in np.unique(bin_ids):
-        local = np.where(bin_ids == bin_id)[0]
-        if len(local) == 0:
-            continue
-
-        point_counts = np.asarray(
-            [segments[order[i]]["point_count"] for i in local],
-            dtype=int,
-        )
-        max_count = point_counts.max()
-        candidates = local[point_counts == max_count]
-        if len(candidates) > 1:
-            center_s = (bin_id + 0.5) * spacing
-            best_local = candidates[int(np.argmin(np.abs(arc[candidates] - center_s)))]
-        else:
-            best_local = candidates[0]
-        selected.append(int(order[best_local]))
-
-    filtered = []
-    for new_id, old_id in enumerate(selected):
-        item = dict(segments[old_id])
-        item["id"] = int(new_id)
-        item["source_segment_id"] = int(segments[old_id]["id"])
-        item["arc_spacing_m"] = float(spacing)
-        filtered.append(item)
-    return filtered
-
-
-def save_outputs(out_dir, source_paths, points, segments, runtime_seconds):
+def save_outputs(out_dir, source_path, points, segments, runtime_seconds):
     out_dir.mkdir(parents=True, exist_ok=True)
 
     json_path = out_dir / "glue_brush_adaptive_segments.json"
@@ -479,8 +378,9 @@ def save_outputs(out_dir, source_paths, points, segments, runtime_seconds):
     payload = {
         "coordinate_frame": "base",
         "position_unit": "m",
+        "source_fix_points": str(source_path),
         "normal_definition": (
-            "PCA inward normal has dot(normal, world_x) > 0; "
+            "PCA inward normal is oriented to have dot(normal, world_x) > 0; "
             "outward_normal_unit is its opposite."
         ),
         "runtime_seconds": round(runtime_seconds, 6),
@@ -511,11 +411,11 @@ def save_outputs(out_dir, source_paths, points, segments, runtime_seconds):
     centers = np.asarray(
         [segment["center_point_base_m"] for segment in segments],
         dtype=float,
-    )
+    ).reshape(-1, 3)
     outward_normals = np.asarray(
         [segment["outward_normal_unit"] for segment in segments],
         dtype=float,
-    )
+    ).reshape(-1, 3)
     xoy_lengths = np.asarray(
         [segment["xoy_length"] for segment in segments],
         dtype=float,
@@ -532,34 +432,52 @@ def save_outputs(out_dir, source_paths, points, segments, runtime_seconds):
     center_cloud = o3d.geometry.PointCloud()
     center_cloud.points = o3d.utility.Vector3dVector(centers)
     center_cloud.normals = o3d.utility.Vector3dVector(outward_normals)
-    o3d.io.write_point_cloud(str(centers_path), center_cloud)
+    if not o3d.io.write_point_cloud(str(centers_path), center_cloud):
+        raise RuntimeError(f"Failed to save glue segment centers: {centers_path}")
 
     return json_path, npz_path, centers_path
 
 
 def main():
     args = parse_args()
+    fix_points_path = args.fix_points.expanduser().resolve()
+    out_dir = args.out_dir.expanduser().resolve()
+
+    if not fix_points_path.is_file():
+        raise FileNotFoundError(f"Missing Mark1-adjusted contact surface: {fix_points_path}")
+
     start_time = time.perf_counter()
 
-    source_cloud = o3d.io.read_point_cloud(str(args.fix_points))
+    source_cloud = o3d.io.read_point_cloud(str(fix_points_path))
     source_points = np.asarray(source_cloud.points, dtype=float)
-    points = preprocess_points(source_points)
+    if len(source_points) == 0:
+        raise RuntimeError(f"Empty contact-surface point cloud: {fix_points_path}")
+    if not np.isfinite(source_points).all():
+        raise RuntimeError(f"Non-finite contact-surface points: {fix_points_path}")
 
+    points = preprocess_points(source_points)
     tree = cKDTree(points)
     features = estimate_local_features(points, tree)
 
     regions = build_initial_regions(points, tree, features)
     regions = merge_regions(regions, points, features)
-    raw_segments = build_segments(regions, points, features)
-    #segments = filter_segments_by_arc_spacing(raw_segments, DOT_SPACING)
+    segments = build_segments(regions, points, features)
 
     runtime_seconds = time.perf_counter() - start_time
-    paths = save_outputs(args.out_dir,{"fix_points": args.fix_points,}, points, raw_segments, runtime_seconds,)
+    output_paths = save_outputs(
+        out_dir,
+        fix_points_path,
+        points,
+        segments,
+        runtime_seconds,
+    )
 
-    print(f"Adaptive regions: {len(regions)}")
-    print(f"Adaptive segments before arc filter: {len(raw_segments)}")
-    #print(f"Adaptive segments after arc filter: {len(segments)}")
-
+    print(f"Input points                 : {len(source_points)}")
+    print(f"Preprocessed points          : {len(points)}")
+    print(f"Adaptive regions             : {len(regions)}")
+    print(f"Valid glue segments          : {len(segments)}")
+    for path in output_paths:
+        print(f"Saved                        : {path}")
 
 
 if __name__ == "__main__":

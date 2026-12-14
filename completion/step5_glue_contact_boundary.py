@@ -256,22 +256,8 @@ def main():
     if not o3d.io.write_point_cloud(str(output_path), contact_cloud):
         raise RuntimeError(f"Failed to save contact point cloud: {output_path}")
 
-    print("\n========== RESULT ==========")
-    print(f"Mesh samples           : {args.sample_count}")
-    print(f"Contact-surface points : {len(contact_points)}")
-    print(
-        "Mean defect distance  : "
-        f"{np.mean(defect_distances) * 1000:.3f} mm"
-    )
-    print(
-        "P95 defect distance   : "
-        f"{np.percentile(defect_distances, 95) * 1000:.3f} mm"
-    )
-    print(
-        "Mean mesh support dist: "
-        f"{np.mean(support_distances) * 1000:.3f} mm"
-    )
     print(f"Saved                 : {output_path}")
+
 
     if not args.no_vis:
         visualize_result(mesh, defect_points, contact_points)

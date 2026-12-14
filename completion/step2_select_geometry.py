@@ -15,7 +15,7 @@ ROBUST_LOSS = "soft_l1"
 F_SCALE = 0.0015
 N_ELLIPSE_SAMPLES = 1000
 
-SHOW_VISUALIZATION = True
+SHOW_VISUALIZATION = False
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Fit a primitive to the extracted edge contour.")

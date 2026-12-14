@@ -30,15 +30,6 @@ NORMAL_RADIUS = 0.01
 NORMAL_MAX_NN = 40
 NORMAL_ORIENTATION_K = 30
 
-# BPA reconstruction.
-BPA_RADIUS_FACTORS = (1.5, 2.5, 4.0)
-
-# Poisson reconstruction.
-POISSON_DEPTH = 9
-POISSON_WIDTH = 0
-POISSON_SCALE = 1.1
-POISSON_LINEAR_FIT = False
-POISSON_DENSITY_QUANTILE = 0.02
 
 # Alpha Shape reconstruction.
 ALPHA_SHAPE_ALPHA = 0.003
@@ -52,18 +43,21 @@ RAW_PCD_OUT = os.path.join(OUTPUT_DIR, "boundary_input.pcd")
 BPA_MESH_OUT = os.path.join(OUTPUT_DIR, "boundary_bpa.ply")
 POISSON_MESH_OUT = os.path.join(OUTPUT_DIR, "boundary_poisson.ply")
 ALPHA_MESH_OUT = os.path.join(OUTPUT_DIR, "repair_block_raw.ply")
+RAW_STL_OUT = os.path.join(OUTPUT_DIR, "repair_block_raw.stl")
 
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Build a mesh from the completed edge boundary.")
     parser.add_argument("--boundary-pcd", default=None, help="Input completed boundary point cloud.")
     parser.add_argument("--output-dir", default=None, help="Completion output root containing stage subdirectories.")
+    parser.add_argument("--no-vis", action="store_true", help="Disable Open3D mesh visualization.")
     return parser.parse_args(argv)
 
 
 def configure_paths(args):
     global DATA_DIR, STEP3_DIR, OUTPUT_DIR, BOUNDARY_PCD
-    global RAW_PCD_OUT, BPA_MESH_OUT, POISSON_MESH_OUT, ALPHA_MESH_OUT
+    global RAW_PCD_OUT, BPA_MESH_OUT, POISSON_MESH_OUT
+    global ALPHA_MESH_OUT, RAW_STL_OUT
 
     if args.output_dir is not None:
         DATA_DIR = args.output_dir
@@ -74,6 +68,7 @@ def configure_paths(args):
         BPA_MESH_OUT = os.path.join(OUTPUT_DIR, "boundary_bpa.ply")
         POISSON_MESH_OUT = os.path.join(OUTPUT_DIR, "boundary_poisson.ply")
         ALPHA_MESH_OUT = os.path.join(OUTPUT_DIR, "repair_block_raw.ply")
+        RAW_STL_OUT = os.path.join(OUTPUT_DIR, "repair_block_raw.stl")
     if args.boundary_pcd is not None:
         BOUNDARY_PCD = args.boundary_pcd
     os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -123,41 +118,6 @@ def estimate_and_orient_normals(pcd):
     )
     pcd.orient_normals_consistent_tangent_plane(NORMAL_ORIENTATION_K)
     return pcd
-
-
-def reconstruct_bpa(pcd, spacing):
-    radii = [spacing * factor for factor in BPA_RADIUS_FACTORS]
-    mesh = o3d.geometry.TriangleMesh.create_from_point_cloud_ball_pivoting(
-        pcd,
-        o3d.utility.DoubleVector(radii),
-    )
-    mesh.remove_degenerate_triangles()
-    mesh.remove_duplicated_triangles()
-    mesh.remove_duplicated_vertices()
-    mesh.remove_non_manifold_edges()
-    mesh.compute_vertex_normals()
-    return mesh, radii
-
-
-def reconstruct_poisson(pcd):
-    mesh, densities = o3d.geometry.TriangleMesh.create_from_point_cloud_poisson(
-        pcd,
-        depth=POISSON_DEPTH,
-        width=POISSON_WIDTH,
-        scale=POISSON_SCALE,
-        linear_fit=POISSON_LINEAR_FIT,
-    )
-
-    densities = np.asarray(densities)
-    density_threshold = np.quantile(densities, POISSON_DENSITY_QUANTILE)
-    low_density = densities < density_threshold
-    mesh.remove_vertices_by_mask(low_density)
-    mesh.remove_degenerate_triangles()
-    mesh.remove_duplicated_triangles()
-    mesh.remove_duplicated_vertices()
-    mesh.remove_non_manifold_edges()
-    mesh.compute_vertex_normals()
-    return mesh, density_threshold
 
 
 def close_mesh_holes(mesh, max_hole_size):
@@ -288,14 +248,9 @@ def show_mesh(name, source_pcd, mesh):
     mesh_vis.paint_uniform_color([0.72, 0.76, 0.82])
     mesh_vis.compute_vertex_normals()
 
-    #cloud_vis = o3d.geometry.PointCloud(source_pcd)
-    #cloud_vis.paint_uniform_color([0.10, 0.45, 0.95])
-
     o3d.visualization.draw_geometries(
         [mesh_vis, ], #cloud_vis
         window_name=name,
-        width=1500,
-        height=950,
         mesh_show_back_face=True,
     )
 
@@ -304,7 +259,7 @@ def show_mesh(name, source_pcd, mesh):
 # Main
 # ============================================================
 
-def main():
+def main(show_visualization=True):
     print("========== STEP 4: TEST MESH RECONSTRUCTION ==========")
     print(f"Input boundary cloud: {BOUNDARY_PCD}")
 
@@ -313,43 +268,24 @@ def main():
     o3d.io.write_point_cloud(RAW_PCD_OUT, raw_pcd)
 
     surface_pcd = preprocess_cloud(raw_pcd)
-    print(f"Points after SOR    : {len(surface_pcd.points)}")
 
     spacing = estimate_spacing(surface_pcd)
-    print(f"Median point spacing: {spacing * 1000:.3f} mm")
 
     surface_pcd = estimate_and_orient_normals(surface_pcd)
 
-    ## Method A: Ball Pivoting Algorithm.
-    #bpa_mesh, bpa_radii = reconstruct_bpa(surface_pcd, spacing)
-    #print(f"\nBPA radii           : {[round(r * 1000, 3) for r in bpa_radii]} mm")
-    #o3d.io.write_triangle_mesh(BPA_MESH_OUT, bpa_mesh)
-    #validate_mesh("BPA", bpa_mesh, surface_pcd)
-    #show_mesh("Step 4 - Ball Pivoting Reconstruction", surface_pcd, bpa_mesh)
-#
-    ## Method B: Poisson Surface Reconstruction.
-    #poisson_mesh, density_threshold = reconstruct_poisson(surface_pcd)
-    #print(f"\nPoisson density threshold: {density_threshold:.6f}")
-    #o3d.io.write_triangle_mesh(POISSON_MESH_OUT, poisson_mesh)
-    #validate_mesh("Poisson", poisson_mesh, surface_pcd)
-    #show_mesh("Step 4 - Poisson Reconstruction", surface_pcd, poisson_mesh)
-
-    # Method C: Alpha Shape + Taubin smoothing + hole closing.
     alpha_mesh = reconstruct_alpha_shape(surface_pcd)
-    print(f"\nAlpha Shape alpha   : {ALPHA_SHAPE_ALPHA * 1000:.3f} mm")
-    print(f"Alpha smoothing     : {ALPHA_SMOOTH_ITERATIONS} iterations")
-    print(f"Alpha max hole size : {ALPHA_MAX_HOLE_SIZE}")
-    o3d.io.write_triangle_mesh(ALPHA_MESH_OUT, alpha_mesh)
-    validate_mesh("Alpha Shape", alpha_mesh, surface_pcd)
-    show_mesh("Step 4 - Alpha Shape Reconstruction", surface_pcd, alpha_mesh)  #
 
+    o3d.io.write_triangle_mesh(ALPHA_MESH_OUT, alpha_mesh)
+    o3d.io.write_triangle_mesh(RAW_STL_OUT, alpha_mesh)
+    validate_mesh("Alpha Shape", alpha_mesh, surface_pcd)
+    if show_visualization:
+        show_mesh("Step 4 - Alpha Shape Reconstruction", surface_pcd, alpha_mesh)
     print("\nSaved outputs:")
-    print(f"  {RAW_PCD_OUT}")
-    print(f"  {BPA_MESH_OUT}")
-    print(f"  {POISSON_MESH_OUT}")
     print(f"  {ALPHA_MESH_OUT}")
+    print(f"Saved raw STL: {RAW_STL_OUT}")
 
 
 if __name__ == "__main__":
-    configure_paths(parse_args())
-    main()
+    args = parse_args()
+    configure_paths(args)
+    main(show_visualization=not args.no_vis)

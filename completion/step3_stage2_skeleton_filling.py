@@ -48,7 +48,7 @@ SPLINE_SMOOTHING = 0.0000001
 FILLING_POINT_STEP = 0.0005          # 0.5 mm arc-length sampling
 SKELETON_EXISTING_DISTANCE = 0.0005  # exclude samples near original skeleton
 
-SHOW_VISUALIZATION = True
+SHOW_VISUALIZATION = False
 
 
 def parse_args(argv=None):

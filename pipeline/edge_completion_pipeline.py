@@ -22,6 +22,8 @@ SCRIPTS = {
     "step3_skeleton": COMPLETION_CODE_DIR / "step3_stage2_skeleton_filling.py",
     "step3_raycast": COMPLETION_CODE_DIR / "step3_stage3_raycast.py",
     "step4_mesh": COMPLETION_CODE_DIR / "step4_alphaShape_mesh.py",
+    "depression_grip": COMPLETION_CODE_DIR / "Depression_grip.py",
+    "depression_orient": COMPLETION_CODE_DIR / "Depression_model_orient.py",
     "step5_contact": COMPLETION_CODE_DIR / "step5_glue_contact_boundary.py",
     "mark1_close_to_defect": COMPLETION_CODE_DIR / "mark1_close_to_defect.py",
     "glue_applicate_path": COMPLETION_CODE_DIR / "depression_glue_applicate_path_brush_adaptive.py",
@@ -110,7 +112,17 @@ def run_edge_completion(run_dir, dry_run=False):
 
     total_fuse = step3_dir / "total_fuse.pcd"
     fine_hit_points = step3_dir / "fine_hit_points.pcd"
+    raycast_result = step3_dir / "raycast_result.npz"
+    raycast_result_motion = step3_dir / "raycast_result_motion.npz"
+
     repair_mesh = step4_dir / "repair_block_raw.ply"
+    repair_stl = step4_dir / "repair_block_raw.stl"
+
+    model_with_gripper = completion_dir / "model_with_gripper.stl"
+    gripper_only = completion_dir / "gripper_only.stl"
+    gripper_meta = completion_dir / "gripper_meta.npz"
+    model_oriented = completion_dir / "model_oriented.stl"
+    orientation_meta = completion_dir / "orientation_meta.npz"
 
     fix_points_curve = completion_dir / "fix_points_curve.pcd"
     fix_points_curve_motion = (
@@ -228,12 +240,7 @@ def run_edge_completion(run_dir, dry_run=False):
         dry_run=dry_run,
     )
     require_files(
-        [
-            fine_hit_points,
-            step3_dir / "fine_first_hit_points.pcd",
-            step3_dir / "boundary_hit_points_merged.pcd",
-            total_fuse,
-        ],
+        [fine_hit_points, total_fuse, raycast_result],
         "Step 3.3 - Raycasting",
         dry_run=dry_run,
     )
@@ -245,22 +252,70 @@ def run_edge_completion(run_dir, dry_run=False):
         SCRIPTS["step4_mesh"],
         "--boundary-pcd", total_fuse,
         "--output-dir", completion_dir,
+        "--no-vis",
         dry_run=dry_run,
     )
     require_files(
-        [repair_mesh],
+        [repair_mesh, repair_stl],
         "Step 4 - Alpha Shape Mesh",
+        dry_run=dry_run,
+    )
+
+    # --------------------------------------------------------
+    # Step 4.5: Gripper generation
+    # --------------------------------------------------------
+    # The gripper generator consumes the Step 4 STL and Step 3 raycast metadata.
+    # Its output is a separate installable model; Step 5 still uses the raw PLY.
+    run_script(
+        SCRIPTS["depression_grip"],
+        "--completion-dir", completion_dir,
+        "--input-stl", repair_stl,
+        "--raycast-result", raycast_result,
+        "--output-stl", model_with_gripper,
+        "--gripper-only-stl", gripper_only,
+        "--gripper-meta", gripper_meta,
+        dry_run=dry_run,
+    )
+    require_files(
+        [model_with_gripper, gripper_only, gripper_meta],
+        "Step 4.5 - Depression Gripper Generation",
+        dry_run=dry_run,
+    )
+
+    # --------------------------------------------------------
+    # Step 4.6: Orient the complete repair block + gripper model
+    # --------------------------------------------------------
+    # Follow the previous completion_pipeline_modified.py order:
+    # Grip generation -> model orientation -> downstream operations.
+    # The updated orientation script reads the new raycast_result.npz
+    # instead of the obsolete meta.npz / side_n_mark structure.
+    run_script(
+        SCRIPTS["depression_orient"],
+        "--completion-dir", completion_dir,
+        "--input-stl", model_with_gripper,
+        "--output-stl", model_oriented,
+        "--raycast-result", raycast_result,
+        "--gripper-meta", gripper_meta,
+        "--repair-only-geometry", repair_stl,
+        "--repair-only-geometry-type", "stl",
+        dry_run=dry_run,
+    )
+    require_files(
+        [model_oriented, orientation_meta],
+        "Step 4.6 - Depression Model Orientation",
         dry_run=dry_run,
     )
 
     # --------------------------------------------------------
     # Step 5: Glue contact-surface extraction
     # --------------------------------------------------------
-    # The updated Step 5 script is expected to use fine_hit_points.pcd,
-    # total_fuse.pcd, and step4/repair_block_raw.ply internally.
+    # Step 5 reads fine_hit_points.pcd + total_fuse.pcd + raw repair mesh.
+    # Do not pass model_with_gripper.stl here: contact extraction is based on
+    # the original repair-block surface, not the added gripper geometry.
     run_script(
         SCRIPTS["step5_contact"],
         "--completion-dir", completion_dir,
+        "--no-vis",
         dry_run=dry_run,
     )
     require_files(
@@ -277,10 +332,15 @@ def run_edge_completion(run_dir, dry_run=False):
         "--run-dir", run_dir,
         "--completion-dir", completion_dir,
         "--fix-points-curve", fix_points_curve,
+        "--raycast-result", raycast_result,
         dry_run=dry_run,
     )
     require_files(
-        [fix_points_curve_motion],
+        [
+            fix_points_curve_motion,
+            raycast_result_motion,
+            completion_dir / "mark1_motion.json",
+        ],
         "Mark1 Position Adjustment",
         dry_run=dry_run,
     )
@@ -297,15 +357,15 @@ def run_edge_completion(run_dir, dry_run=False):
 
     require_files(
         [
-            completion_dir / "glue_brush_continue_trajectory.json",
-            completion_dir / "glue_brush_continue_trajectory.npz",
-            completion_dir / "glue_brush_continue_trajectory.pcd",
+            completion_dir / "glue_brush_adaptive_segments.json",
+            completion_dir / "glue_brush_adaptive_segments.npz",
+            completion_dir / "glue_brush_adaptive_centers.pcd",
         ],
-        "Glue Trajectory Generation",
+        "Adaptive Glue Contact Segmentation",
         dry_run=dry_run,
     )
 
-    print("\nEDGE COMPLETION + GLUE PLANNING COMPLETE")
+    print("\\nEDGE COMPLETION + GRIPPER + ORIENTATION + GLUE SEGMENTATION COMPLETE")
 
 
 # ============================================================
@@ -344,7 +404,7 @@ def run_pipeline(run_dir, dry_run=False):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Run the Edge Completion pipeline and glue planning."
+        description="Run depression completion, gripper generation, model orientation, and glue planning."
     )
     parser.add_argument(
         "--run-dir",

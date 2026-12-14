@@ -27,8 +27,8 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 SURFACE_SAMPLE_STEP = 0.0005
 
 # Visualization
-SHOW_FINE_FUSE = True
-SHOW_VISUALIZATION = True
+SHOW_FINE_FUSE = False
+SHOW_VISUALIZATION = False
 
 
 def parse_args(argv=None):
