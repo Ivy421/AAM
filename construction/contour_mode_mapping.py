@@ -175,9 +175,54 @@ def circular_runs_from_mask(flags):
     return [order[a:b] for a, b in zip(starts, ends)]
 
 
+def merge_contour_regions(contour, score, regions, threshold_px):
+    """Join adjacent runs along the closed polyline, retaining the best rank."""
+    if not np.isfinite(threshold_px) or threshold_px < 0:
+        raise ValueError("merge distance must be finite and non-negative")
+    n = len(contour)
+    mask = np.zeros(n, dtype=bool)
+    ranks = np.full(n, len(regions), dtype=int)
+    for rank, region in enumerate(regions):
+        mask[region['indices']] = True
+        ranks[region['indices']] = rank
+
+    # Each gap includes both endpoint edges, including the last-to-first seam.
+    edges = np.linalg.norm(np.roll(contour, -1, axis=0) - contour, axis=1)
+    if len(regions) > 1 and threshold_px > 0:
+        gaps = circular_runs_from_mask(~mask)
+        lengths = [float(edges[np.r_[gap[0] - 1, gap]].sum()) for gap in gaps]
+        # Leave one cut so a chain of merges never closes onto itself.
+        longest = int(np.argmax(lengths))
+        for i, (gap, length) in enumerate(zip(gaps, lengths)):
+            if i != longest and length < threshold_px:
+                mask[gap] = True
+
+    merged = []
+    for ids in circular_runs_from_mask(mask):
+        members = np.unique(ranks[ids])
+        members = members[members < len(regions)]
+        best = int(members[0])
+        xy = contour[ids]
+        arc = np.r_[0., np.cumsum(edges[ids[:-1]])]
+        center = [float(np.interp(arc[-1] / 2, arc, coord)) for coord in xy.T]
+        merged.append({
+            'region_id': f'R{best + 1}',
+            'source_region_ids': [f'R{r + 1}' for r in members],
+            'indices': ids.tolist(),
+            'center_pixel': center,
+            'bbox': np.r_[xy.min(axis=0), xy.max(axis=0)].tolist(),
+            'mean_score': float(score[ids].mean()),
+            'max_score': float(score[ids].max()),
+            'segment_length_points': len(ids),
+            'arc_length_px': float(arc[-1]),
+            'region_score': regions[best]['region_score'],
+        })
+    return sorted(merged, key=lambda region: int(region['region_id'][1:]))
+
+
 def detect_contour_anomaly_segments(contour, score, max_regions=5,
-                                    percentile=85, min_points=3, merge_gap=2):
-    n = len(score)
+                                    percentile=85, min_points=3, merge_gap=2,
+                                    merge_arc_px=30.0):
     flags = score >= np.percentile(score, percentile)
     # Close small gaps along the circular contour, without making assumptions
     # about an ideal rectangle or perspective.
@@ -188,23 +233,15 @@ def detect_contour_anomaly_segments(contour, score, max_regions=5,
     for ids in circular_runs_from_mask(flags):
         if len(ids) < min_points:
             continue
-        xy = contour[ids]
         mean = float(score[ids].mean())
         peak = float(score[ids].max())
         region_score = .55 * mean + .45 * peak + .05 * min(len(ids), 15) / 15
         regions.append({
             'indices': ids.astype(int).tolist(),
-            'center_pixel': xy.mean(axis=0).tolist(),
-            'bbox': [float(xy[:, 0].min()), float(xy[:, 1].min()),
-                     float(xy[:, 0].max()), float(xy[:, 1].max())],
-            'mean_score': mean, 'max_score': peak,
-            'segment_length_points': int(len(ids)),
             'region_score': region_score,
         })
     regions.sort(key=lambda x: x['region_score'], reverse=True)
-    for rank, reg in enumerate(regions[:max_regions], start=1):
-        reg['region_id'] = f'R{rank}'
-    return regions[:max_regions]
+    return merge_contour_regions(contour, score, regions, merge_arc_px)[:max_regions]
 
 
 def assign_support_points(regions, contour, index_img, radius=6):
@@ -346,6 +383,8 @@ def main():
     parser.add_argument("--curvature-k", type=int, default=4)
     parser.add_argument("--score-percentile", type=float, default=50)
     parser.add_argument("--max-regions", type=int, default=5)
+    parser.add_argument("--merge-arc-px", type=float, default=30.0,
+                        help="Merge adjacent candidates below this contour arc length in original pixels (0 disables).")
     parser.add_argument("--min-segment-points", type=int, default=3)
     parser.add_argument("--mask-dilation", type=int, default=5)
     parser.add_argument("--mask-closing", type=int, default=9)
@@ -385,7 +424,7 @@ def main():
     )
     regions = detect_contour_anomaly_segments(
         contour, score, args.max_regions,
-        args.score_percentile, args.min_segment_points
+        args.score_percentile, args.min_segment_points, merge_arc_px=args.merge_arc_px
     )
     assign_support_points(regions, contour, point_idx)
     if not regions:
@@ -423,6 +462,7 @@ def main():
             "curvature_k": args.curvature_k,
             "score_percentile": args.score_percentile,
             "max_regions": args.max_regions,
+            "merge_arc_px": args.merge_arc_px,
             "min_segment_points": args.min_segment_points,
         },
     }
@@ -432,6 +472,9 @@ def main():
 
     print(f"RGB: {rgb_path}")
     print(f"Candidates: {candidate_ids}")
+    for region in regions:
+        if len(region["source_region_ids"]) > 1:
+            print("Merged", region["source_region_ids"], "->", region["region_id"])
     print(f"Saved labeled image: {labeled_path}")
     print(f"Saved mapping: {mapping_path}")
 

@@ -83,7 +83,7 @@ def run_edge_completion(run_dir, dry_run=False):
 
     fine_scan_dir = run_dir / "construction" / "fine_scan"
     fine_pcd = fine_scan_dir / "fine_fuse.pcd"
-    fine_result = fine_scan_dir / "fine_point_result.npz"
+    fine_result = fine_scan_dir / "fine_defect_center_result.npz"
 
     # Stage directories.
     step1_dir = completion_dir / "step1"
@@ -144,6 +144,9 @@ def run_edge_completion(run_dir, dry_run=False):
     # --------------------------------------------------------
     # Step 1: Top plane extraction and rest-cloud separation
     # --------------------------------------------------------
+    if not dry_run and fine_result.stat().st_mtime_ns < fine_pcd.stat().st_mtime_ns:
+        raise RuntimeError("Fine fuse changed. Re-run defect_center_estimation.py before completion.")
+
     run_script(
         SCRIPTS["step1_topframe"],
         "--pcd", fine_pcd,
@@ -338,6 +341,8 @@ def run_edge_completion(run_dir, dry_run=False):
     require_files(
         [
             fix_points_curve_motion,
+            step1_dir / "top_plane_motion.pcd",
+            step1_dir / "rest_motion.pcd",
             raycast_result_motion,
             completion_dir / "mark1_motion.json",
         ],

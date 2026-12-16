@@ -20,8 +20,9 @@ SCRIPTS = {
     "fine_scan_center": CONSTRUCTION_DIR / "fine_scan_center.py",
     "fine_scan": CONSTRUCTION_DIR / "fine_scan.py",
     "fine_point_extraction": CONSTRUCTION_DIR / "fine_point_extraction.py",
+    "defect_center_estimation": CONSTRUCTION_DIR / "defect_center_estimation.py",
     "fine_icp_curvature": CONSTRUCTION_DIR / "fine_icp_curvature.py",
-    "completion": PROJECT_ROOT / "pipeline" / "completion_pipeline.py",
+    "completion": PROJECT_ROOT / "pipeline" / "edge_completion_pipeline.py",
 }
 
 RUN_DIR = None
@@ -149,6 +150,7 @@ def run_fine_reconstruction(dry_run=False):
     
     run_script(SCRIPTS["fine_point_extraction"], "--run-dir", RUN_DIR, dry_run=dry_run)
     run_script(SCRIPTS["fine_icp_curvature"], "--run-dir", RUN_DIR, dry_run=dry_run)
+    run_script(SCRIPTS["defect_center_estimation"], "--run-dir", RUN_DIR, dry_run=dry_run)
 
 
 def run_pipeline(run_fine=False, printing=False, dry_run=False, run_dir=None):
@@ -163,7 +165,7 @@ def run_pipeline(run_fine=False, printing=False, dry_run=False, run_dir=None):
         completion_args = ["--run-dir", RUN_DIR]
         if printing:
             completion_args.append("--printing")
-        #run_script(SCRIPTS["completion"], *completion_args, dry_run=dry_run)
+        run_script(SCRIPTS["completion"], *completion_args, dry_run=dry_run)
     else:
         print("\nSKIP completion: run_fine is False, fine_fuse.pcd is not available.")
     print("\n ------- \n RECONSTRUCTION PIPELINE COMPLETEd \n ------- \n")

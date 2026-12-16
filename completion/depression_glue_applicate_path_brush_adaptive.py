@@ -1,6 +1,7 @@
 """Adaptive sponge-brush segmentation from the post-Mark1 glue-contact surface."""
 
 import argparse
+import colorsys
 import json
 import time
 from pathlib import Path
@@ -33,6 +34,8 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fix-points", type=Path, required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
+    parser.add_argument("--visualize", action="store_true",
+                        help="Show colored segments and red center markers after saving.")
     return parser.parse_args()
 
 
@@ -321,7 +324,7 @@ def xoy_tangent_and_length(points):
     return normalize(tangent), float(coordinates.max() - coordinates.min())
 
 
-def build_segments(regions, points, features):
+def build_segments(regions, points, features, labels=None):
     segments = []
 
     for region in regions:
@@ -331,6 +334,8 @@ def build_segments(regions, points, features):
         metrics = region_metrics(region, points, features["normals"])
         tangent, length = xoy_tangent_and_length(points[region])
 
+        if labels is not None:
+            labels[region] = len(segments)
         segments.append(
             {
                 "id": len(segments),
@@ -366,6 +371,32 @@ def build_segments(regions, points, features):
         )
 
     return segments
+
+
+def show_segments(points, labels, segments):
+    if not segments:
+        print("No valid segments to display.")
+        return
+
+    colors = np.full(points.shape, 0.72, dtype=float)
+    cloud = o3d.geometry.PointCloud()
+    cloud.points = o3d.utility.Vector3dVector(points)
+    geometries = [cloud]
+    for segment in segments:
+        index = segment["id"]
+        # Spread consecutive hues apart and reserve red for the centers.
+        hue = 0.08 + 0.80 * ((index * 0.618034) % 1.0)
+        colors[labels == index] = colorsys.hsv_to_rgb(hue, 0.85, 0.9)
+        marker = o3d.geometry.TriangleMesh.create_sphere(radius=0.002, resolution=10)
+        marker.translate(segment["center_point_base_m"])
+        marker.paint_uniform_color([1.0, 0.0, 0.0])
+        marker.compute_vertex_normals()
+        geometries.append(marker)
+
+    cloud.colors = o3d.utility.Vector3dVector(colors)
+    o3d.visualization.draw_geometries(
+        geometries, window_name=f"Defect boundary | {len(segments)} segments"
+    )
 
 
 def save_outputs(out_dir, source_path, points, segments, runtime_seconds):
@@ -461,7 +492,8 @@ def main():
 
     regions = build_initial_regions(points, tree, features)
     regions = merge_regions(regions, points, features)
-    segments = build_segments(regions, points, features)
+    labels = np.full(len(points), -1, dtype=int) if args.visualize else None
+    segments = build_segments(regions, points, features, labels)
 
     runtime_seconds = time.perf_counter() - start_time
     output_paths = save_outputs(
@@ -478,6 +510,9 @@ def main():
     print(f"Valid glue segments          : {len(segments)}")
     for path in output_paths:
         print(f"Saved                        : {path}")
+
+    if args.visualize:
+        show_segments(points, labels, segments)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,11 @@
+{
+    "is_defect": "yes",
+    "defect_type": "depression",
+    "defect_object": "rectangular wooden block with screw holes",
+    "defect_region": "chipped and jagged front corner with missing wood volume and irregular broken edge",
+    "segmentation_text_prompt": {
+        "long_defect_prompt": "light-colored wooden block with a chipped and jagged front corner showing missing material volume",
+        "short_object_prompt": "wooden block",
+        "balanced_prompt": "wooden block with damaged chipped corner"
+    }
+}

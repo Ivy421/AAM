@@ -175,9 +175,9 @@ if __name__ == "__main__":
     
     print(r_piper.get_joint())
     print(r_piper.get_endpose())
-    r_piper.move_gripper(0, 1.5)
+    r_piper.move_gripper(20, 1.5)
     r_piper.move_joint(   
-0,40,-30,0,10,0 
+90,30,-30,0,50,0 
  )  #  0,40,-30,0,20,0   # 0, 30, -40, 0, 40, -10 
 
 

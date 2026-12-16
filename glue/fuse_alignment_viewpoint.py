@@ -22,7 +22,7 @@ from scipy import ndimage
 from scipy.optimize import differential_evolution, least_squares
 from scipy.spatial.transform import Rotation as R
 
-PROJECT_ROOT = Path(os.getenv("AAM_PROJECT_ROOT", "/home/smmg/AAM"))
+PROJECT_ROOT = Path(os.getenv("AAM_PROJECT_ROOT", Path(__file__).resolve().parents[1]))
 sys.path.append(str(PROJECT_ROOT))
 from Piper.endpose_reachability_safe import load_arm_model, get_safe_bounds, frame_pose, DEFAULT_EE_FRAME
 
@@ -84,7 +84,13 @@ def load_camera_intrinsic(path):
 
 
 def load_points(path):
-    return np.asarray(o3d.io.read_point_cloud(str(path)).points, dtype=float)
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing viewpoint input: {path}")
+    cloud = o3d.io.read_point_cloud(str(path))
+    points = np.asarray(cloud.points, dtype=float)
+    if not len(points) or not np.isfinite(points).all():
+        raise ValueError(f"Empty, unreadable or non-finite point cloud: {path}")
+    return points.copy()
 
 
 
@@ -301,6 +307,9 @@ def parse_args():
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--camera-config", type=Path, default=CAMERA_CONFIG_PATH)
     parser.add_argument("--hand-eye", type=Path, default=HAND_EYE_PATH)
+    parser.add_argument("--plane-pcd", type=Path)
+    parser.add_argument("--rest-pcd", type=Path)
+    parser.add_argument("--defect-pcd", type=Path)
     parser.add_argument("--output-json", type=Path, default=None)
     return parser.parse_args()
 
@@ -308,16 +317,18 @@ def parse_args():
 def main():
     args = parse_args()
     run_dir = args.run_dir.expanduser().resolve()
-    completion_dir = run_dir / "completion" / "depression"
+    completion_dir = run_dir / "completion"
     output_dir = run_dir / "pickplace"
-    plane_path = completion_dir / "_part1_plane_motion.pcd"
-    rest_path = completion_dir / "_part1_rest_motion.pcd"
-    defect_surface_path = completion_dir / "fix_points_curve_motion.pcd"
+    plane_path = args.plane_pcd or completion_dir / "step1" / "top_plane_motion.pcd"
+    rest_path = args.rest_pcd or completion_dir / "step1" / "rest_motion.pcd"
+    defect_surface_path = args.defect_pcd or completion_dir / "fix_points_curve_motion.pcd"
     output_path = args.output_json or output_dir / OUTPUT_NAME
 
     top_points = load_points(plane_path)
     side_points = load_points(rest_path)
     defect_points = load_points(defect_surface_path)
+    if len(defect_points) < 3:
+        raise ValueError(f"Need at least three defect points: {defect_surface_path}")
     object_center = np.vstack([top_points, side_points]).mean(axis=0)
     inward_normal= np.array([1.0, 0.0, 0], dtype=float)  # Assuming the inward normal is along negative Z-axis
     defect_center, defect_normal = estimate_defect_surface_frame(defect_points, inward_normal)

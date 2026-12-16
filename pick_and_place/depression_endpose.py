@@ -1,7 +1,7 @@
 """Calculate reachable depression repair-block pick and fix endposes.
 
 Latest data chain:
-    completion/depression/*_motion
+    completion/*_motion
         -> already contains Mark1 motion
         -> fuse alignment delta_T_base
         -> calculate pick / fix / pre-pick / pre-fix endposes
@@ -1014,7 +1014,7 @@ def parse_args():
         type=Path,
         help=(
             "Pipeline run folder: "
-            "read completion/depression "
+            "read completion "
             "and write pickplace."
         ),
     )
@@ -1096,11 +1096,7 @@ def resolve_paths(args):
             .resolve()
         )
 
-        depression_path = (
-            run_dir
-            / "completion"
-            / "depression"
-        )
+        depression_path = run_dir / "completion"
 
         pick_path = (
             args.pick_dir
@@ -1139,10 +1135,8 @@ def resolve_paths(args):
         )
 
         # ----------------------------------------------------
-        # Orientation metadata after Mark1 motion
-        #
-        # base_T_full inside this file must already be in
-        # the new Base frame after Mark1 motion.
+        # Orientation is generated before Mark1 motion.
+        # Apply mark1_motion.json once when composing the fix pose.
         # ----------------------------------------------------
 
         orientation_meta_path = (

@@ -23,7 +23,6 @@ REST_PCD = os.path.join(STEP1_DIR, "rest.pcd")
 TOP_PLANE_PCD = os.path.join(STEP1_DIR, "top_plane.pcd")
 
 OUTPUT_DIR = os.path.join(STEP3_DIR, "stage2_skeleton_filling")
-os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 ROI_RADIUS = 0.075                 # 75 mm
 ROI_HEIGHT_PADDING = 0.010         # 10 mm beyond GT height
@@ -48,7 +47,7 @@ SPLINE_SMOOTHING = 0.0000001
 FILLING_POINT_STEP = 0.0005          # 0.5 mm arc-length sampling
 SKELETON_EXISTING_DISTANCE = 0.0005  # exclude samples near original skeleton
 
-SHOW_VISUALIZATION = False
+SHOW_VISUALIZATION = True
 
 
 def parse_args(argv=None):
@@ -868,11 +867,7 @@ def main():
             center_marker,
         ]
 
-        o3d.visualization.draw_geometries(
-            geometries,
-            window_name="Stage 2 - skeleton extraction and point filling",
-            width=1500, height=950
-        )
+        o3d.visualization.draw_geometries(   geometries, window_name="Stage 2 - skeleton extraction and point filling", )
                 # ========================================================
         # Visualization 2: Original Rest + New Filling Points
         # ========================================================
@@ -881,12 +876,7 @@ def main():
             make_cloud(filling_points_all, [1.0, 0.0, 0.0]),  # Filling: Red
         ]
 
-        o3d.visualization.draw_geometries(
-            rest_filling_geometries,
-            window_name="Original Rest + New Defect Filling Points",
-            width=1500,
-            height=950
-        )
+        #o3d.visualization.draw_geometries( rest_filling_geometries, window_name="Original Rest + New Defect Filling Points"   )
 
         o3d.visualization.draw_geometries([merged_pcd])
 

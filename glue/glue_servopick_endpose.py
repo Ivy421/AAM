@@ -17,9 +17,9 @@ from scipy.spatial.transform import Rotation
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 from Piper import endpose_reachability_safe as ik
-CAMERA_CONFIG = '/home/smmg/AAM/config/calibration/right_camera/camera_config.npy'
-EYE_HAND = '/home/smmg/AAM/config/calibration/right_camera/ecT.npy'
-URDF = '/home/smmg/AAM/config/piper/piper_description.urdf'
+CAMERA_CONFIG = str(PROJECT_ROOT / "config" / "calibration/right_camera/camera_config.npy")
+EYE_HAND = str(PROJECT_ROOT / "config" / "calibration/right_camera/ecT.npy")
+URDF = str(PROJECT_ROOT / "config" / "piper/piper_description.urdf")
 
 # Grasp point expressed in the custom station/tag frame, unit: mm.
 GRASP_POINT_TAG_MM = np.array([35.4, -63.17, 73.899], dtype=float)
@@ -27,7 +27,7 @@ arm_gripper_length_z = 142.5 + 2 # mm 末端Z轴朝前伸出方向
 arm_gripper_width_y = 164 # mm  ## 夹爪开合方向
 arm_gripper_thickness =75 # mm
 arm_flange = 10.5+2 # mm
-PREPICK_MIN_OFFSET_M = 0.04
+PREPICK_MIN_OFFSET_M = 0.02
 
 
 def parse_args():

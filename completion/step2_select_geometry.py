@@ -8,14 +8,13 @@ from scipy.optimize import least_squares
 DATA_DIR = r"E:\HKUSTGZ\AAM\construction\data\completion_result\depression"
 INPUT_NPZ = os.path.join(DATA_DIR, "step1", "part2_top_plane_result.npz")
 OUTPUT_DIR = os.path.join(DATA_DIR, "step2")
-os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 DEFECT_EXCLUSION_RADIUS = 0.030  # m; tune for defect size
 ROBUST_LOSS = "soft_l1"
 F_SCALE = 0.0015
 N_ELLIPSE_SAMPLES = 1000
 
-SHOW_VISUALIZATION = False
+SHOW_VISUALIZATION = True
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Fit a primitive to the extracted edge contour.")
@@ -225,8 +224,8 @@ def visualize_selected_primitive(contour, fit_points, excluded, defect_center, s
     ax.grid(True, alpha=0.2)
     ax.legend(loc="best")
     fig.tight_layout()
-    fig.savefig(os.path.join(OUTPUT_DIR, "step2_selected_primitive_overlay.png"),
-                dpi=220, bbox_inches="tight")
+    #fig.savefig(os.path.join(OUTPUT_DIR, "step2_selected_primitive_overlay.png"),
+    #            dpi=220, bbox_inches="tight")
     return fig
 
 
@@ -314,7 +313,7 @@ def main():
     # Additional window: selected primitive overlaid with the observed contour.
     if SHOW_VISUALIZATION:
         visualize_selected_primitive( contour, fit_points, excluded, defect_center, selected)
-        plt.show()
+        #plt.show()
 
     print(f"\\nSaved results to: {OUTPUT_DIR}")
 

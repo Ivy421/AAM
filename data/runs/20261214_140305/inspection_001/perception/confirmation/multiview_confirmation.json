@@ -1,0 +1,11 @@
+{
+    "is_defect": "yes",
+    "defect_type": "depression",
+    "defect_object": "rectangular wooden board with chamfered corners",
+    "defect_region": "chipped and jagged lower corner edge with missing wood volume and irregular fracture surface",
+    "segmentation_text_prompt": {
+        "long_defect_prompt": "wooden board corner with a chipped off chunk and jagged broken edge",
+        "short_object_prompt": "light colored wooden plank",
+        "balanced_prompt": "damaged corner of a wooden board with missing material"
+    }
+}

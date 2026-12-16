@@ -15,7 +15,6 @@ PCD_PATH = r"E:\HKUSTGZ\AAM\construction\data\fine_scan\fine_fuse.pcd"
 NPZ_PATH = r"E:\HKUSTGZ\AAM\construction\data\fine_scan\fine_point_result.npz"
 
 OUTPUT_DIR = os.path.join(DATA_DIR, "step1")
-os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # RANSAC top-plane extraction
 RANSAC_DISTANCE_THRESHOLD = 0.003   # 1.5 mm

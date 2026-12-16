@@ -161,7 +161,9 @@ def run_printer_control_monitor(args, paths):
         check=False,
     )
     if return_code not in (0, None):
-        print(f"printer_control_monitor exited with code {return_code}; reading result JSON for details.")
+        raise RuntimeError(
+        f"Printer monitor failed with "
+        f"exit code {return_code}."  )
 
 
 def should_continue_to_fix(print_result):

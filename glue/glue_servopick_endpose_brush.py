@@ -119,7 +119,7 @@ def capture_apriltag(args):
     piper = connect_right()
     piper.enable()
     piper.set_speed(20)
-    piper.move_joint(90, 20, -30, 0, 50, 0  )
+    piper.move_joint(90,30,-30,0,50,0   ) # 90, 20, -30, 0, 50, 0 
     time.sleep(5)
     camera_functions.camera_syn_endpose_path = str( pose_path)
     camera_functions.json = json

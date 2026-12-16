@@ -1,0 +1,3 @@
+[
+    "[\n  {\n    \"id\": 1,\n    \"object_name\": \"wooden board\",\n    \"segmentation_text_prompt\": {\n      \"long_defect_prompt\": \"light-colored rectangular wooden board on green table with chipped and irregular corner edges\",\n      \"short_object_prompt\": \"wooden board\",\n      \"balanced_prompt\": \"wooden board with damaged corner edges\"\n    },\n    \"description\": \"A light-colored wooden board resting on a green workbench surface. The corners and edges appear irregular, chipped, or worn, representing a volume loss that could be restored by 3D printing a repair block or filler.\",\n    \"confidence\": 8\n  }\n]"
+]

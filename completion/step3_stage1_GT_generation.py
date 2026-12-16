@@ -21,14 +21,13 @@ STEP2_GEOMETRY_NPZ = os.path.join(STEP2_DIR, "step2_geometry_result.npz")
 FINE_FUSE_PCD = r"E:\HKUSTGZ\AAM\construction\data\fine_scan\fine_fuse.pcd"
 
 OUTPUT_DIR = os.path.join(DATA_DIR, "step3")
-os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # Surface sampling interval (meters).
 SURFACE_SAMPLE_STEP = 0.0005
 
 # Visualization
-SHOW_FINE_FUSE = False
-SHOW_VISUALIZATION = False
+SHOW_FINE_FUSE = True
+SHOW_VISUALIZATION = True
 
 
 def parse_args(argv=None):

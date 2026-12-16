@@ -1,0 +1,3 @@
+[
+    "[\n  {\n    \"id\": 1,\n    \"object_name\": \"black rectangular block\",\n    \"segmentation_text_prompt\": {\n      \"long_defect_prompt\": \"irregular black rectangular block resting on the edge of the green table with a rough uneven surface and chipped corners\",\n      \"short_object_prompt\": \"black rectangular block\",\n      \"balanced_prompt\": \"damaged black rectangular block on table edge\"\n    },\n    \"description\": \"A black rectangular object, possibly a foam block or protective cover, sitting on the table edge. It exhibits significant wear, irregular geometry, and surface degradation, suggesting it is a broken or deformed component that could be replaced or repaired via 3D printing.\",\n    \"confidence\": 8\n  }\n]"
+]

@@ -1,0 +1,92 @@
+{
+    "source_csv": "/home/smmg/AAM/data/runs/20261215_131043/inspection_001/perception/rough_screening/inspection_001_RoughInspection.csv",
+    "ecT_path": "/home/smmg/AAM/config/calibration/right_camera/ecT.npy",
+    "desired_camera_pose_source": "/home/smmg/AAM/data/runs/20261215_131043/inspection_001/start.json",
+    "inspection_j1_deg": 0.0,
+    "alignment_mode": "xy_only",
+    "chassis_origin_in_arm_base": {
+        "x": -0.23,
+        "y": 0.21,
+        "z": 0.0
+    },
+    "multi_defect_execution_note": "Use target_base_translation_from_initial as the absolute target offset from the initial base pose. For sequential inspection, move by delta_from_previous_target or recompute the delta from current odom.",
+    "commands": [
+        {
+            "id": 1,
+            "alignment_mode": "xy_only",
+            "initial_j1_deg": 0.0,
+            "base_yaw_delta_rad": 0.0,
+            "target_camera_center_chassis": [
+                0.39152809505480834,
+                -0.20862887094675991,
+                0.4288010010351521
+            ],
+            "target_camera_optical_axis_chassis": [
+                0.8141804855765342,
+                -0.0010410878994469425,
+                -0.5806109308670865
+            ],
+            "object_center_coordinate": {
+                "arm_base_link": {
+                    "x": 0.9100938410066174,
+                    "y": -0.015212243042012564,
+                    "z": 0.05589187856370509,
+                    "distance": 0.9102209686535173
+                },
+                "mark1_chassis_origin": {
+                    "x": 1.1400938410066175,
+                    "y": -0.22521224304201257,
+                    "z": 0.05589187856370509,
+                    "distance": 1.1621250021909162
+                }
+            },
+            "desired_camera_alignment": {
+                "capture_endpose_path": "/home/smmg/AAM/data/runs/20261215_131043/inspection_001/start.json",
+                "camera_center_in_arm_base": [
+                    0.16152809505480836,
+                    0.0013711290532400816,
+                    0.4288010010351521
+                ],
+                "camera_optical_axis_in_arm_base": [
+                    0.8141804855765342,
+                    -0.0010410878994469425,
+                    -0.5806109308670865
+                ],
+                "object_point_on_optical_axis_before_base_motion": [
+                    0.6844519917101844,
+                    0.0007024692772027694,
+                    0.05589187856370509
+                ],
+                "required_base_translation": {
+                    "x": 0.22564184929643294,
+                    "y": -0.015914712319215332,
+                    "z": 0.0
+                }
+            },
+            "target_base_translation_from_initial": {
+                "x": 0.22564184929643294,
+                "y": -0.015914712319215332,
+                "z": 0.0
+            },
+            "delta_from_previous_target": {
+                "x": 0.22564184929643294,
+                "y": -0.015914712319215332,
+                "z": 0.0
+            },
+            "move_control_from_initial": {
+                "vx": 0.08,
+                "vy": -0.0056424683165249775,
+                "wz": 0.0,
+                "duration": 2.8205231162054116,
+                "rate_hz": 20
+            },
+            "move_control_from_previous_target": {
+                "vx": 0.08,
+                "vy": -0.0056424683165249775,
+                "wz": 0.0,
+                "duration": 2.8205231162054116,
+                "rate_hz": 20
+            }
+        }
+    ]
+}

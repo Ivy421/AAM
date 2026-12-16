@@ -254,10 +254,12 @@ def main():
     contact_cloud = make_cloud(contact_points, [1.0, 0.10, 0.05])
     output_path.parent.mkdir(parents=True, exist_ok=True)
     if not o3d.io.write_point_cloud(str(output_path), contact_cloud):
-        raise RuntimeError(f"Failed to save contact point cloud: {output_path}")
+        raise OSError(f"Failed to write contact cloud: {output_path}")
+    if not output_path.is_file() or output_path.stat().st_size == 0:
+        raise OSError(f"Missing or empty contact cloud after write: {output_path}")
 
+    print(f"Contact points        : {len(contact_points)}")
     print(f"Saved                 : {output_path}")
-
 
     if not args.no_vis:
         visualize_result(mesh, defect_points, contact_points)

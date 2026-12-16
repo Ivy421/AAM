@@ -1,0 +1,17 @@
+Step 2.5 - Defect Center Offset
+Selected primitive: rectangle
+Mode: both_connected | selected sides (1-based): [2, 3]
+S2: baseline=0.34 mm, threshold above baseline=2.50 mm, reference sufficient=True
+  length=27.92 mm, peak=20.96 mm, P90=18.34 mm, integral=273.63 mm^2
+S3: baseline=0.00 mm, threshold above baseline=2.50 mm, reference sufficient=True
+  length=31.42 mm, peak=20.96 mm, P90=18.86 mm, integral=383.49 mm^2
+UV offset vector (mm): [7.09621837 9.38283869]
+Normal inward offset (mm): 5.000
+Original projected center (m): [0.5774159822604726, 0.017099415402423844, 0.09836435786179622]
+Original center UV (m): [0.09974242621655352, 0.08427419426673025]
+Nearest primitive boundary UV (m): [0.09711672937108043, 0.10028110584895947]
+Distance to primitive boundary (mm): 16.221
+Inward direction UV: [-0.6032097831941433, -0.7975825709347432]
+Inward defect center UV (m): [0.10683864458997022, 0.09365703296044957]
+Inward defect center world (m): [0.5660270442262416, 0.02001247113874239, 0.09791694989905969]
+Final ray origin world (m): [0.5661926765878854, 0.01989273656526383, 0.09292112869002006]

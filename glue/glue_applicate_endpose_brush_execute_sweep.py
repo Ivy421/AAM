@@ -20,7 +20,7 @@ from Piper.piper_ctrl import connect_right
 # Configuration
 # ============================================================
 
-DEFAULT_URDF = Path("/home/smmg/AAM/config/piper/piper_description.urdf")
+DEFAULT_URDF = PROJECT_ROOT / "config" / "piper" / "piper_description.urdf"
 
 TAG_P_BRUSH_CENTER_M = np.array([0.0, 0.0, -0.06], dtype=float)  #-0.086
 BRUSH_RADIUS_M = 0.017
@@ -73,7 +73,7 @@ def parse_args():
 
 def resolve_paths(args):
     run_dir = args.run_dir.expanduser().resolve()
-    completion_dir = run_dir / "completion" / "depression"
+    completion_dir = run_dir / "completion"
     pickplace_dir = run_dir / "pickplace"
 
     args.brush_pick_json = args.brush_pick_json or pickplace_dir / "glue_brush_pick_endpose.json"

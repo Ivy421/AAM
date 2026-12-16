@@ -1,0 +1,87 @@
+{
+  "data_dir": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan",
+  "target_index": 0,
+  "target_name": "coarse_scan_1",
+  "target_image_path": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/coarse_scan_1.png",
+  "defect_label": "R4",
+  "corner_mode": "R4",
+  "corner_pixel_xy": [
+    201.722,
+    358.4
+  ],
+  "nearest_k": 15,
+  "nearest_pixel_distances_px": [
+    0.426,
+    0.452,
+    0.521,
+    0.662,
+    0.695,
+    0.873,
+    0.875,
+    1.048,
+    1.051,
+    1.103,
+    1.356,
+    1.398,
+    1.401,
+    1.42,
+    1.45
+  ],
+  "defect_roi_center_world_m": [
+    0.590539,
+    0.077696,
+    0.073441
+  ],
+  "defect_roi_size_m": [
+    0.15,
+    0.15,
+    0.15
+  ],
+  "defect_roi_size_mm": [
+    150.0,
+    150.0,
+    150.0
+  ],
+  "defect_roi_cube_corners_world_m": [
+    [
+      0.515539,
+      0.002696,
+      -0.001559
+    ],
+    [
+      0.515539,
+      0.002696,
+      0.148441
+    ],
+    [
+      0.515539,
+      0.152696,
+      -0.001559
+    ],
+    [
+      0.515539,
+      0.152696,
+      0.148441
+    ],
+    [
+      0.665539,
+      0.002696,
+      -0.001559
+    ],
+    [
+      0.665539,
+      0.002696,
+      0.148441
+    ],
+    [
+      0.665539,
+      0.152696,
+      -0.001559
+    ],
+    [
+      0.665539,
+      0.152696,
+      0.148441
+    ]
+  ]
+}

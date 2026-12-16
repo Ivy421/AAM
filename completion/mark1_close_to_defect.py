@@ -279,6 +279,15 @@ def main():
         motion_json,
     ) = resolve_paths(args)
 
+    step1_dir = completion_dir / "step1"
+    viewpoint_clouds = [
+        (step1_dir / "top_plane.pcd", step1_dir / "top_plane_motion.pcd"),
+        (step1_dir / "rest.pcd", step1_dir / "rest_motion.pcd"),
+    ]
+    # Validate both inputs before any base movement.
+    for source, _ in viewpoint_clouds:
+        load_point_cloud(source)
+
     source_cloud, source_points = load_point_cloud(fix_points_curve)
     initial_max_x = float(source_points[:, 0].max())
 
@@ -319,6 +328,9 @@ def main():
         run_dir / "construction" / "fine_scan" / "fine_fuse.pcd"
     )
     transformed_pcds = [fix_points_curve_motion]
+    for source, target in viewpoint_clouds:
+        translate_cloud_to_new_base(source, target, final_delta)
+        transformed_pcds.append(target)
 
     if fine_fuse_path.is_file():
         fine_fuse_motion_path = completion_dir / "fine_fuse_motion.pcd"

@@ -1,4 +1,5 @@
 import argparse
+import cv2
 import os
 import numpy as np
 import open3d as o3d
@@ -21,13 +22,22 @@ GEOMETRY_RESULT_NPZ = os.path.join(STEP2_DIR, "step2_geometry_result.npz")
 FINE_FUSE_PCD = r"E:\HKUSTGZ\AAM\construction\data\fine_scan\fine_fuse.pcd"
 
 # Initial engineering values. Tune independently after visualization.
-UV_INWARD_OFFSET = 0.010       # 10 mm, inward on the top-plane UV frame
-NORMAL_INWARD_OFFSET = 0.010   # 10 mm, inward along Step 1 n_axis
+NORMAL_INWARD_OFFSET = 0.005   # 10 mm, inward along Step 1 n_axis
+ROI_MM = 75.0
+SAMPLE_MM = 0.5
+REFERENCE_MM = 35.0
+MIN_DEVIATION_MM = 2.5
+MAD_FACTOR = 3.0
+MERGE_GAP_MM = 2.0
+MIN_LENGTH_MM = 6.0
+MIN_DEPTH_MM = 4.0
+MIN_AREA_MM2 = 25.0
+VERTEX_TOL_MM = 3.0
 
 # Visualization
-SHOW_TOP_PLANE_RESULT = False
-SHOW_3D_RESULT = False
-SAVE_FIGURES = False
+SHOW_TOP_PLANE_RESULT = True
+SHOW_3D_RESULT = True
+SAVE_FIGURES = True
 
 # Output names are new and unique: existing Step 2 files are not modified.
 OUTPUT_NPZ = os.path.join(STEP2_DIR, "step2_5_center_offset_result.npz")
@@ -235,6 +245,102 @@ def load_inputs():
 # Two-stage defect-center offset
 # ============================================================
 
+def local_sides(center, vertices):
+    """Clip each finite side analytically to the disk. All inputs here are mm."""
+    sides = {}
+    for i, start in enumerate(vertices):
+        edge = vertices[(i + 1) % 4] - start
+        length = np.linalg.norm(edge)
+        tangent = normalize(edge)
+        foot = (center - start) @ tangent
+        delta = start + foot * tangent - center
+        span2 = ROI_MM**2 - delta @ delta
+        if span2 <= 0:
+            continue
+        span = np.sqrt(span2)
+        lo, hi = max(0., foot - span), min(length, foot + span)
+        if hi - lo <= 1e-8:  # touching only a vertex is not a second side
+            continue
+        sides[i] = dict(start=start, tangent=tangent, length=length,
+                        lo=lo, hi=hi, delta=delta)
+    return sides
+
+
+def missing_profile(side, center, polygon):
+    """Sample only the clipped segment. Positive distances represent missing material."""
+    lo, hi = side["lo"], side["hi"]
+    s = np.linspace(lo, hi, int(np.ceil((hi - lo) / SAMPLE_MM)) + 1)
+    step = s[1] - s[0]
+    xy = side["start"] + s[:, None] * side["tangent"]
+    raw = np.array([max(0., -cv2.pointPolygonTest(polygon, tuple(p), True)) for p in xy])
+    reference = raw[(np.linalg.norm(xy - center, axis=1) >= REFERENCE_MM)
+                    & (s > VERTEX_TOL_MM) & (s < side["length"] - VERTEX_TOL_MM)]
+    # A very short reference cannot establish the nominal fitting error.
+    enough = len(reference) * step >= MIN_LENGTH_MM
+    base = float(np.median(reference)) if enough else 0.
+    sigma = 1.4826 * np.median(np.abs(reference - base)) if enough else 0.
+    threshold = max(MIN_DEVIATION_MM, MAD_FACTOR * sigma)
+    depth = np.maximum(raw - base, 0.)
+    indices = np.flatnonzero(depth > threshold)
+    segments = []
+    gaps = (np.diff(indices) - 1) * step
+    for group in np.split(indices, np.flatnonzero(gaps > MERGE_GAP_MM + 1e-8) + 1):
+        if not len(group):
+            continue
+        a, b = group[0], group[-1]
+        width = s[b] - s[a]
+        if width + 1e-8 < MIN_LENGTH_MM:
+            continue
+        values = depth[a:b+1]
+        p90 = np.percentile(values, 90)
+        area = (values.sum() - (values[0] + values[-1]) / 2) * step
+        if p90 >= MIN_DEPTH_MM and area >= MIN_AREA_MM2:
+            segments.append(dict(a=a, b=b, peak=raw[a:b+1].max(),
+                                 width=width, p90=p90, area=area))
+    side.update(s=s, xy=xy, raw=raw, base=base, threshold=threshold,
+                enough=enough, segments=segments)
+
+
+def rectangle_decision(center_uv, vertices_uv, contour_uv):
+    center, vertices = center_uv * 1000., vertices_uv * 1000.
+    sides = local_sides(center, vertices)
+    if not sides:
+        raise ValueError("No rectangle side intersects the 75 mm ROI. Check the defect center.")
+    if len(sides) == 1:
+        return sides, list(sides), "single_roi"
+
+    polygon = np.ascontiguousarray(contour_uv, dtype=np.float32).reshape(-1, 2) * 1000.
+    if len(polygon) < 3 or not np.isfinite(polygon).all():
+        raise ValueError("Invalid observed contour")
+    valid = []
+    for i, side in sides.items():
+        missing_profile(side, center, polygon)
+        valid.extend((i, seg) for seg in side["segments"])
+    if not valid:
+        nearest = min(sides, key=lambda i: np.linalg.norm(
+            closest_point_on_segment(center, vertices[i], vertices[(i+1) % 4])[0] - center))
+        return sides, [nearest], "low_confidence_nearest"
+
+    # Rank qualified segments by actual maximum separation, not length or area.
+    i, best = max(valid, key=lambda pair: pair[1]["peak"])
+    for j, other in valid:
+        if (i - j) % 4 not in (1, 3):
+            continue
+        left, right = ((i, best), (j, other)) if (i + 1) % 4 == j else ((j, other), (i, best))
+        prev, curr = sides[left[0]], sides[right[0]]
+        vertex = vertices[right[0]]
+        if np.linalg.norm(vertex - center) > ROI_MM + 1e-8:
+            continue
+        gap1 = prev["length"] - prev["s"][left[1]["b"]]
+        gap2 = curr["s"][right[1]["a"]]
+        # Require missing support at the common vertex itself on both profiles.
+        if (max(gap1, gap2) <= VERTEX_TOL_MM
+                and prev["raw"][-1] > prev["base"] + prev["threshold"]
+                and curr["raw"][0] > curr["base"] + curr["threshold"]):
+            return sides, [left[0], right[0]], "both_connected"
+    return sides, [i], "single_max_gap"
+
+
 def calculate_center_offsets(
     projected_center,
     defect_uv,
@@ -243,13 +349,21 @@ def calculate_center_offsets(
     u_axis,
     v_axis,
     n_axis,
+    contour_uv=None,
 ):
-    # Stage 1: move inward on the fitted primitive in the UV plane.
+    # Keep original nearest-boundary diagnostics and non-rectangle behavior.
     boundary_point_uv, inward_uv, boundary_distance = (
         find_nearest_boundary_and_inward_normal(defect_uv, vertices_uv)
     )
 
-    inward_center_uv = defect_uv + (boundary_distance/2) *(-inward_uv) # UV_INWARD_OFFSET * (-inward_uv)
+    offset_uv = -0.5 * boundary_distance * inward_uv
+    sides, selected, mode = {}, [], "nearest_nonrectangle"
+    if len(vertices_uv) == 4:
+        sides, selected, mode = rectangle_decision(defect_uv, vertices_uv, contour_uv)
+        offset_uv = 0.5 * sum(sides[i]["delta"] for i in selected) / 1000.
+        if np.linalg.norm(offset_uv) > 1e-12:
+            inward_uv = -normalize(offset_uv)
+    inward_center_uv = defect_uv + offset_uv
 
     # Reconstruct the 3D point on the top plane after UV offset.
     inward_center_world = uv_to_world(
@@ -267,8 +381,12 @@ def calculate_center_offsets(
     )
 
     return {
+        "sides": sides,
+        "selected": selected,
+        "mode": mode,
         "boundary_point_uv": boundary_point_uv,
         "boundary_distance_m": boundary_distance,
+        "offset_uv": offset_uv,
         "inward_direction_uv": inward_uv,
         "inward_direction_world": inward_direction_world,
         "inward_defect_center_uv": inward_center_uv,
@@ -302,7 +420,24 @@ def visualize_top_plane(
     defect_uv,
     result,
 ):
-    fig, ax = plt.subplots(figsize=(10, 8))
+    sides = result["sides"]
+    profiles = [(i, side) for i, side in sides.items() if "raw" in side]
+    if profiles:
+        fig = plt.figure(figsize=(14, 8))
+        grid = fig.add_gridspec(len(profiles), 2, width_ratios=[1.4, 1])
+        ax = fig.add_subplot(grid[:, 0])
+        for row, (i, side) in enumerate(profiles):
+            chart = fig.add_subplot(grid[row, 1])
+            chart.plot(side["s"], side["raw"], color="steelblue", label="Missing distance")
+            chart.axhline(side["base"], color="gray", ls=":", label="Baseline")
+            chart.axhline(side["base"] + side["threshold"], color="orange", ls="--", label="Threshold")
+            for seg in side["segments"]:
+                chart.axvspan(side["s"][seg["a"]], side["s"][seg["b"]], color="red", alpha=.16)
+            chart.set(xlabel=f"S{i+1} distance along side (mm)", ylabel="Gap (mm)")
+            if row == 0:
+                chart.legend(fontsize=8)
+    else:
+        fig, ax = plt.subplots(figsize=(10, 8))
 
     ax.plot(
         np.r_[contour_uv[:, 0], contour_uv[0, 0]],
@@ -322,8 +457,20 @@ def visualize_top_plane(
     )
 
     boundary_uv = result["boundary_point_uv"]
-    inward_uv = result["inward_direction_uv"]
     inward_center_uv = result["inward_defect_center_uv"]
+    if sides:
+        ax.add_patch(plt.Circle(defect_uv, ROI_MM / 1000, fill=False, ls="--", color="gray"))
+        for i, side in sides.items():
+            ends = (side["start"] + np.array([[side["lo"]], [side["hi"]]]) * side["tangent"]) / 1000
+            chosen = i in result["selected"]
+            ax.plot(*ends.T, color="royalblue" if chosen else "lightblue", lw=3,
+                    label=f"S{i+1}" + (" selected" if chosen else " candidate"))
+            for seg in side.get("segments", []):
+                xy = side["xy"][seg["a"]:seg["b"]+1] / 1000
+                ax.plot(*xy.T, color="crimson", lw=4)
+        if len(result["selected"]) == 2:
+            ax.scatter(*vertices_uv[result["selected"][1]], color="gold", edgecolor="black",
+                       s=80, label="Shared vertex", zorder=6)
 
     ax.scatter(
         defect_uv[0], defect_uv[1],
@@ -344,19 +491,19 @@ def visualize_top_plane(
         head_length=0.004,
         length_includes_head=True,
         color="darkorange",
-        label="UV inward offset",
+        label="UV offset",
         zorder=7,
     )
     ax.scatter(
         inward_center_uv[0], inward_center_uv[1],
         s=85, c="red", edgecolors="black",
-        label="Inward defect center", zorder=8,
+        label="Offset center", zorder=8,
     )
 
     ax.set_aspect("equal", adjustable="datalim")
     ax.set_xlabel("U (m)")
     ax.set_ylabel("V (m)")
-    ax.set_title("Step 2.5 — Defect-center inward offset on top plane")
+    ax.set_title(f"Step 2.5 — {result['mode']}  |  red segments: valid gaps")
     ax.grid(True, alpha=0.2)
     ax.legend(loc="best")
     fig.tight_layout()
@@ -364,7 +511,9 @@ def visualize_top_plane(
     if SAVE_FIGURES:
         fig.savefig(OUTPUT_TOP_PNG, dpi=220, bbox_inches="tight")
 
-    plt.show()
+    if SHOW_TOP_PLANE_RESULT:
+        plt.show()
+    plt.close(fig)
 
 
 def visualize_3d(
@@ -401,7 +550,7 @@ def visualize_3d(
     # Original projected center.
     geometries.append(make_sphere(projected_center, 0.004, [1.0, 0.0, 1.0]))
 
-    # After UV inward offset.
+    # After UV offset.
     geometries.append(make_sphere(inward_center, 0.004, [1.0, 0.25, 0.0]))
     geometries.append(make_line(
         [projected_center, inward_center], [1.0, 0.45, 0.0]
@@ -423,7 +572,7 @@ def visualize_3d(
     print("  Gray    : Fine Fuse point cloud")
     print("  Green   : selected primitive boundary on top plane")
     print("  Magenta : original projected defect center")
-    print("  Orange  : center after UV inward offset")
+    print("  Orange  : center after UV offset")
     print("  Yellow  : final 3D ray origin")
     print("  Orange line: UV inward displacement")
     print("  Yellow line: N-axis inward displacement")
@@ -441,6 +590,20 @@ def visualize_3d(
 # Save new outputs only
 # ============================================================
 
+def decision_summary(result):
+    lines = [f"Mode: {result['mode']} | selected sides (1-based): {[i+1 for i in result['selected']]}"]
+    for i, side in result["sides"].items():
+        if "raw" not in side:
+            lines.append(f"S{i+1}: only side in ROI, skipped profile")
+            continue
+        lines.append(f"S{i+1}: baseline={side['base']:.2f} mm, threshold above baseline="
+                     f"{side['threshold']:.2f} mm, reference sufficient={side['enough']}")
+        for seg in side["segments"]:
+            lines.append(f"  length={seg['width']:.2f} mm, peak={seg['peak']:.2f} mm, "
+                         f"P90={seg['p90']:.2f} mm, integral={seg['area']:.2f} mm^2")
+    return "\n".join(lines)
+
+
 def save_results(
     primitive,
     projected_center,
@@ -454,6 +617,9 @@ def save_results(
     np.savez(
         OUTPUT_NPZ,
         selected_primitive=np.asarray(primitive),
+        offset_mode=result["mode"],
+        selected_side_ids=np.asarray(result["selected"], dtype=int) + 1,
+        roi_side_ids=np.asarray(list(result["sides"]), dtype=int) + 1,
         projected_defect_center_world=projected_center,
         projected_defect_center_uv=defect_uv,
         nearest_primitive_boundary_uv=result["boundary_point_uv"],
@@ -463,7 +629,8 @@ def save_results(
         inward_defect_center_uv=result["inward_defect_center_uv"],
         inward_defect_center_world=result["inward_defect_center_world"],
         ray_origin_world=result["ray_origin_world"],
-        uv_inward_offset_m=np.asarray(UV_INWARD_OFFSET),
+        uv_inward_offset_m=np.asarray(np.linalg.norm(result["offset_uv"])),
+        offset_uv_m=result["offset_uv"],
         normal_inward_offset_m=np.asarray(NORMAL_INWARD_OFFSET),
         plane_origin=plane_origin,
         u_axis=u_axis,
@@ -474,7 +641,8 @@ def save_results(
     with open(OUTPUT_TXT, "w", encoding="utf-8") as f:
         f.write("Step 2.5 - Defect Center Offset\n")
         f.write(f"Selected primitive: {primitive}\n")
-        f.write(f"UV inward offset (mm): {UV_INWARD_OFFSET * 1000:.3f}\n")
+        f.write(decision_summary(result) + "\n")
+        f.write(f"UV offset vector (mm): {result['offset_uv'] * 1000}\n")
         f.write(f"Normal inward offset (mm): {NORMAL_INWARD_OFFSET * 1000:.3f}\n")
         f.write(f"Original projected center (m): {projected_center.tolist()}\n")
         f.write(f"Original center UV (m): {defect_uv.tolist()}\n")
@@ -513,30 +681,42 @@ def main():
         u_axis,
         v_axis,
         n_axis,
+        contour_uv=contour_uv,
     )
 
     closed_vertices = np.vstack([vertices_uv, vertices_uv[0]])
     polygon = PolygonPath(closed_vertices, closed=True)
     inward_inside = polygon.contains_point(result["inward_defect_center_uv"])
+    observed = cv2.pointPolygonTest(
+        np.ascontiguousarray(contour_uv, dtype=np.float32),
+        tuple(result["inward_defect_center_uv"]), True,
+    )
+    clearance = np.min(np.linalg.norm(fine_points - result["ray_origin_world"], axis=1))
 
     print("\n========== STEP 2.5: DEFECT CENTER OFFSET ==========")
     print(f"Primitive: {primitive}")
+    print(decision_summary(result))
+    if result["mode"] == "low_confidence_nearest":
+        print("[WARNING] No valid missing segment. Using the nearest side only.")
     print(f"Fine Fuse points: {len(fine_points)}")
     print(f"Original projected center (world): {projected_center}")
     print(f"Original projected center (UV): {defect_uv}")
     print(f"Nearest primitive boundary (UV): {result['boundary_point_uv']}")
     print(f"Boundary distance: {result['boundary_distance_m'] * 1000:.2f} mm")
     print(f"Inward direction (UV): {result['inward_direction_uv']}")
-    print(f"UV inward offset: {UV_INWARD_OFFSET * 1000:.2f} mm")
+    print(f"UV offset vector (mm): {result['offset_uv'] * 1000}")
     print(f"Inward center (UV): {result['inward_defect_center_uv']}")
     print(f"Inward center inside primitive: {inward_inside}")
     print(f"Normal inward offset: {NORMAL_INWARD_OFFSET * 1000:.2f} mm")
     print(f"Final ray origin (world): {result['ray_origin_world']}")
+    print(f"Ray origin to nearest fine point: {clearance * 1000:.2f} mm")
+    if observed >= 0:
+        print("[WARNING] Offset center is on or inside the observed top contour.")
 
     if not inward_inside:
         print(
             "[WARNING] The UV-offset center is outside the fitted primitive. "
-            "Reduce UV_INWARD_OFFSET or inspect the selected primitive."
+            "Inspect the projected center and the selected primitive."
         )
 
     save_results(
@@ -557,7 +737,7 @@ def main():
         print(f"  {OUTPUT_TOP_PNG}")
     print("Existing Step 2 result files were not opened for writing or modified.")
 
-    if SHOW_TOP_PLANE_RESULT:
+    if SHOW_TOP_PLANE_RESULT or SAVE_FIGURES:
         visualize_top_plane(
             contour_uv, vertices_uv, defect_uv, result
         )

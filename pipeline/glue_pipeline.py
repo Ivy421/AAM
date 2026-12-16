@@ -44,11 +44,6 @@ def parse_args():
         )
     )
     parser.add_argument("--run-dir", type=Path, required=True)
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Print stage commands without running subprocesses or moving Piper.",
-    )
     execution_mode = parser.add_mutually_exclusive_group()
     execution_mode.add_argument(
         "--plan-only",
@@ -75,11 +70,9 @@ def command_text(command):
     return shlex.join([str(value) for value in command])
 
 
-def run_script(script, *args, dry_run=False):
+def run_script(script, *args):
     command = [sys.executable, str(script), *map(str, args)]
     print("\nRUN:", command_text(command), flush=True)
-    if dry_run:
-        return
     subprocess.run(command, cwd=str(PROJECT_ROOT), check=True)
 
 
@@ -246,9 +239,15 @@ def set_stage_status(status_path, status, stage, stage_status, error=None):
 
 def run_pipeline(args):
     run_dir = args.run_dir.expanduser().resolve()
-    completion_dir = run_dir / "completion" / "depression"
+    completion_dir = run_dir / "completion"
     pickplace_dir = run_dir / "pickplace"
 
+    plane = completion_dir / "step1" / "top_plane_motion.pcd"
+    rest = completion_dir / "step1" / "rest_motion.pcd"
+    surface = completion_dir / "fix_points_curve_motion.pcd"
+    viewpoint = pickplace_dir / "fuse_alignment_viewpoint.json"
+    orientation = completion_dir / "orientation_meta.npz"
+    motion = completion_dir / "mark1_motion.json"
     fine_fuse_motion = completion_dir / "fine_fuse_motion.pcd"
     segments_json = completion_dir / "glue_brush_adaptive_segments.json"
     camera_config = pickplace_dir / "camera_config.npy"
@@ -258,65 +257,74 @@ def run_pipeline(args):
     repair_endpose_json = pickplace_dir / "pick_place_endpose.json"
     status_path = pickplace_dir / "glue_pipeline_status.json"
 
-    for i in range (20):
-        print('cooling down ...')
-        time.sleep(3)
-    print(' ################# \n COOLING COMPLETE \n ################# \n ADHESIVE APPLICATION START \n ################# ')
+    #for i in range (20):
+    #    print('cooling down ...')
+    #    time.sleep(3)
+    #print(' ################# \n COOLING COMPLETE \n ################# \n ADHESIVE APPLICATION START \n #################')
 
-    if not args.dry_run:
-        pickplace_dir.mkdir(parents=True, exist_ok=True)
-        require_file(fine_fuse_motion, "Mark1-transformed fine fuse point cloud")
-        require_file(segments_json, "adaptive glue-brush segments")
-        require_file(HAND_EYE_PATH, "right-camera hand-eye calibration")
-        require_file(URDF_PATH, "Piper URDF")
+    pickplace_dir.mkdir(parents=True, exist_ok=True)
+    require_file(fine_fuse_motion, "Mark1-transformed fine fuse point cloud")
+    require_file(plane, "Mark1 top plane")
+    require_file(rest, "Mark1 remaining points")
+    require_file(surface, "Mark1 contact surface")
+    require_file(segments_json, "adaptive glue-brush segments")
+    require_file(HAND_EYE_PATH, "right-camera hand-eye calibration")
+    require_file(URDF_PATH, "Piper URDF")
 
-
-        required_stages = ["alignment", "brush_pick", "fix_cal", "glue_execute"]
-        if args.fix_model:
-            required_stages.append("fix_model")
-        for stage in required_stages:
-            script = SCRIPTS[stage]
-            require_file(script, f"{stage} script")
+    required_stages = ["alignment_viewpoint", "alignment", "brush_pick", "glue_execute"]
+    if args.fix_model:
+        require_file(orientation, "repair orientation")
+        require_file(motion, "Mark1 motion")
+        require_file(completion_dir / "gripper_meta.npz", "gripper metadata")
+        required_stages.extend(["fix_cal", "fix_model"])
+    for stage in required_stages:
+        script = SCRIPTS[stage]
+        require_file(script, f"{stage} script")
 
     status = {
         "run_dir": str(run_dir),
-        "mode": "dry-run" if args.dry_run else "plan-only" if args.plan_only else "execute",
+        "mode": "plan-only" if args.plan_only else "execute",
         "started_at": now_iso(),
         "status": "running",
         "current_stage": None,
         "stages": {},
     }
-    if not args.dry_run:
-        write_status(status_path, status)
+    write_status(status_path, status)
 
     alignment = None
     current_stage = None
 
     try:
         current_stage = "alignment"
-        if not args.dry_run:
-            set_stage_status(status_path, status, current_stage, "running")
+        set_stage_status(status_path, status, current_stage, "running")
         run_script(
-            SCRIPTS['alignment_viewpoint'],
+            SCRIPTS["alignment_viewpoint"],
             "--run-dir", run_dir,
+            "--plane-pcd", plane,
+            "--rest-pcd", rest,
+            "--defect-pcd", surface,
+            "--output-json", viewpoint,
+            "--hand-eye", HAND_EYE_PATH,
         )
-            
+        require_file(viewpoint, "alignment viewpoint")
+        require_finite_vector(load_json(viewpoint).get("joint degrees"), 6, "viewpoint joints")
+
         run_script(
             SCRIPTS[current_stage],
             "--run-dir", run_dir,
+            "--fuse-pcd", fine_fuse_motion,
+            "--viewpoint-json", viewpoint,
             "--camera-config", camera_config,
             "--hand-eye", HAND_EYE_PATH,
-            dry_run=args.dry_run,
         )
-        if not args.dry_run:
-            require_file(alignment_json, "alignment result")
-            alignment = validate_alignment_output(alignment_json)
-            set_stage_status(status_path, status, current_stage, "completed")
+        require_file(alignment_json, "alignment result")
+        alignment = validate_alignment_output(alignment_json)
+        set_stage_status(status_path, status, current_stage, "completed")
 
         current_stage = "brush_pick"
-        if not args.dry_run:
-            set_stage_status(status_path, status, current_stage, "running")
+        set_stage_status(status_path, status, current_stage, "running")
         brush_args = [
+            "--output", brush_pick_json,
             "--run-dir", run_dir,
             "--camera-config", camera_config,
             "--hand-eye", HAND_EYE_PATH,
@@ -324,33 +332,31 @@ def run_pipeline(args):
         ]
         if not args.plan_only:
             brush_args.append("--move-piper")
-        run_script(SCRIPTS[current_stage], *brush_args, dry_run=args.dry_run)
-        if not args.dry_run:
-            require_file(brush_pick_json, "brush pick result")
-            validate_brush_pick_output(brush_pick_json)
-            set_stage_status(status_path, status, current_stage, "completed")
+        run_script(SCRIPTS[current_stage], *brush_args)
+        require_file(brush_pick_json, "brush pick result")
+        validate_brush_pick_output(brush_pick_json)
+        set_stage_status(status_path, status, current_stage, "completed")
 
         if args.fix_model:
             current_stage = "fix_cal"
-            if not args.dry_run:
-                set_stage_status(status_path, status, current_stage, "running")
+            set_stage_status(status_path, status, current_stage, "running")
 
             run_script(
                 SCRIPTS[current_stage],
                 "--run-dir", run_dir,
-                dry_run=args.dry_run,
+                "--fix-points", surface,
+                "--segments-json", segments_json,
+                "--orientation-meta", orientation,
+                "--mark1-motion", motion,
+                "--alignment-json", alignment_json,
             )
 
-            if not args.dry_run:
-                require_file(repair_endpose_json, "repair-model pick/place endposes")
-                validate_repair_endpose_output(repair_endpose_json)
-                set_stage_status(status_path, status, current_stage, "completed")
-
-
+            require_file(repair_endpose_json, "repair-model pick/place endposes")
+            validate_repair_endpose_output(repair_endpose_json)
+            set_stage_status(status_path, status, current_stage, "completed")
 
         current_stage = "glue_execute"
-        if not args.dry_run:
-            set_stage_status(status_path, status, current_stage, "running")
+        set_stage_status(status_path, status, current_stage, "running")
         glue_args = [
             "--run-dir", run_dir,
             "--brush-pick-json", brush_pick_json,
@@ -361,29 +367,24 @@ def run_pipeline(args):
         ]
         if args.plan_only:
             glue_args.append("--plan-only")
-        run_script(SCRIPTS[current_stage], *glue_args, dry_run=args.dry_run)
-        if not args.dry_run:
-            require_file(glue_output_json, "glue planning/execution result")
-            validate_glue_output(glue_output_json, alignment)
-            set_stage_status(status_path, status, current_stage, "completed")
-        
+        run_script(SCRIPTS[current_stage], *glue_args)
+        require_file(glue_output_json, "glue planning/execution result")
+        validate_glue_output(glue_output_json, alignment)
+        set_stage_status(status_path, status, current_stage, "completed")
 
         if args.fix_model:
             current_stage = "fix_model"
-            if not args.dry_run:
-                set_stage_status(status_path, status, current_stage, "running")
+            set_stage_status(status_path, status, current_stage, "running")
 
             run_script(
                 SCRIPTS[current_stage],
                 "--run-dir", run_dir,
-                dry_run=args.dry_run,
             )
 
-            if not args.dry_run:
-                set_stage_status(status_path, status, current_stage, "completed")
+            set_stage_status(status_path, status, current_stage, "completed")
 
     except BaseException as exc:
-        if not args.dry_run and current_stage is not None:
+        if current_stage is not None:
             set_stage_status(status_path, status, current_stage, "failed", error=exc)
         print(
             f"\nGLUE PIPELINE FAILED during stage '{current_stage}'. "
@@ -392,15 +393,13 @@ def run_pipeline(args):
         )
         raise
 
-    if not args.dry_run:
-        status["status"] = "completed"
-        status["current_stage"] = None
-        status["finished_at"] = now_iso()
-        write_status(status_path, status)
+    status["status"] = "completed"
+    status["current_stage"] = None
+    status["finished_at"] = now_iso()
+    write_status(status_path, status)
 
     print("\nGLUE PIPELINE COMPLETE")
-    if not args.dry_run:
-        print("Status:", status_path)
+    print("Status:", status_path)
 
 
 def main():

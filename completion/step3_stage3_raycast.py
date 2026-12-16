@@ -14,7 +14,6 @@ DATA_DIR = r"E:\HKUSTGZ\AAM\construction\data\completion_result\depression"
 STEP1_DIR = os.path.join(DATA_DIR, "step1")
 STEP3_DIR = os.path.join(DATA_DIR, "step3")
 OUTPUT_DIR = STEP3_DIR
-os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 STEP1_FRAME_NPZ = os.path.join(STEP1_DIR, "stage1_plane_rest_result.npz")
 STEP2_5_NPZ = os.path.join(STEP1_DIR, "..", "step2",
@@ -34,7 +33,7 @@ ROI_HEIGHT_PADDING = 0.010
 # Ray sampling.
 NUM_RAYS = 15000
 IGNORE_START = 0.00          # 0 mm
-RAY_STEP = 0.0005           # 0.5 mm
+RAY_STEP = 0.00025           # 0.5 mm
 HIT_THRESHOLD = 0.0008         # 0.8 mm
 
 # GT-only adaptive second-pass sampling.
@@ -68,7 +67,7 @@ RAY_TUBE_HALF_LENGTH = 0.002  # +/- 3 mm along the ray
 NUM_DISPLAY_RAYS = 6
 NUM_PURPLE_HIT_POINTS = 150
 SHOW_ROI_VISUALIZATION = False
-SHOW_RAY_VISUALIZATION = False
+SHOW_RAY_VISUALIZATION = True
 SHOW_FINAL_BOUNDARY = True
 
 # Output files. Existing Stage 1 files in step3 are not modified.
@@ -610,7 +609,7 @@ def visualize_rays_and_hits(gt_roi, fine_roi, ray_origin, directions,
         make_cloud(gt_hits, [0.10, 0.75, 0.25]),
         make_cloud(fine_first_hits, [0.10, 0.35, 1.00]),
         make_cloud(purple_points, [0.75, 0.05, 0.85]),
-        make_sphere(ray_origin, 0.004, [1.0, 0.05, 0.05]),
+        make_sphere(ray_origin, 0.001, [1.0, 0.05, 0.05]),
     ]
 
     if len(display_ray_indices):
@@ -648,7 +647,12 @@ def visualize_final_boundary(gt_hits, fine_tube_points):
 # Save results
 # ============================================================
 
-def save_point_cloud(points, path, color):
+def save_point_cloud(points, path, color, *, optional=False):
+    if len(points) == 0:
+        if not optional:
+            raise RuntimeError(f"Required point cloud is empty: {path}")
+        print(f"Skipping empty diagnostic cloud (no file written): {path}")
+        return
     pcd = make_cloud(points, color)
     if not o3d.io.write_point_cloud(path, pcd):
         raise RuntimeError(f"Failed to save point cloud: {path}")
@@ -676,6 +680,30 @@ def estimate_recentered_origin(gt_first_hits, fine_first_hits):
 
     # Equal weighting prevents the denser OBS cloud from dominating the center.
     return np.mean(np.asarray(centers), axis=0)
+
+
+def select_stage2_origin(initial, estimated, gt_roi, fine_roi):
+    # With a zero first step, a surface inside HIT_THRESHOLD stops every ray.
+    gt_tree, obs_tree = cKDTree(gt_roi), cKDTree(fine_roi)
+    def clearance(points):
+        return np.minimum(gt_tree.query(points)[0], obs_tree.query(points)[0])
+
+    distance = clearance(estimated)
+    if distance > HIT_THRESHOLD:
+        return estimated
+
+    # Stay on the Stage 1 side of the first surface along the center shift.
+    count = max(2, int(np.ceil(np.linalg.norm(estimated - initial) / RAY_STEP)) + 1)
+    candidates = np.linspace(initial, estimated, count)
+    distances = clearance(candidates)
+    stop = np.flatnonzero(distances <= HIT_THRESHOLD)[0]
+    if stop == 0:
+        raise RuntimeError("Both ray origins are within HIT_THRESHOLD of a surface. "
+                           "Check Step 2.5 ray_origin_world and the ROI clouds.")
+    best = np.argmax(distances[:stop])
+    print(f"Stage 2 origin adjusted: estimated clearance {distance * 1000:.2f} mm, "
+          f"selected clearance {distances[best] * 1000:.2f} mm")
+    return candidates[best]
 
 
 def points_on_plane(points, plane_model, distance_threshold=TOP_PLANE_DISTANCE_THRESHOLD):
@@ -879,6 +907,7 @@ def main():
     recentered_origin = estimate_recentered_origin(
         gt_center_points, obs_center_points
     )
+    recentered_origin = select_stage2_origin(ray_origin, recentered_origin, gt_roi, fine_roi)
     stage2_max_distance = calculate_max_ray_distance(
         recentered_origin, roi_center, u_axis, v_axis, n_axis, roi_height
     )
@@ -888,7 +917,7 @@ def main():
 
     print("\n========== RECENTERING ==========")
     print(f"Stage 1 origin            : {ray_origin}")
-    print(f"Estimated Stage 2 origin  : {recentered_origin}")
+    print(f"Selected Stage 2 origin  : {recentered_origin}")
     print(f"Center displacement       : {np.linalg.norm(recentered_origin - ray_origin) * 1000:.2f} mm")
     print(f"Nearest GT surface       : {gt_center_distance * 1000:.2f} mm")
     print(f"Nearest OBS surface      : {fine_center_distance * 1000:.2f} mm")
@@ -1038,14 +1067,14 @@ def main():
     )
 
     # Save per-stage point clouds for direct comparison.
-    save_point_cloud(stage1_gt_hits, os.path.join(OUTPUT_DIR, "stage1_gt_hits.pcd"), [0.10, 0.75, 0.25])
-    save_point_cloud(stage1_fine_tube_points, os.path.join(OUTPUT_DIR, "stage1_fine_tube_points.pcd"), [0.10, 0.35, 1.00])
-    save_point_cloud(stage2_gt_hits, os.path.join(OUTPUT_DIR, "stage2_gt_hits.pcd"), [0.10, 0.75, 0.25])
-    save_point_cloud(stage2_fine_tube_points, os.path.join(OUTPUT_DIR, "stage2_fine_tube_points.pcd"), [0.10, 0.35, 1.00])
+    save_point_cloud(stage1_gt_hits, os.path.join(OUTPUT_DIR, "stage1_gt_hits.pcd"), [0.10, 0.75, 0.25], optional=True)
+    save_point_cloud(stage1_fine_tube_points, os.path.join(OUTPUT_DIR, "stage1_fine_tube_points.pcd"), [0.10, 0.35, 1.00], optional=True)
+    save_point_cloud(stage2_gt_hits, os.path.join(OUTPUT_DIR, "stage2_gt_hits.pcd"), [0.10, 0.75, 0.25], optional=True)
+    save_point_cloud(stage2_fine_tube_points, os.path.join(OUTPUT_DIR, "stage2_fine_tube_points.pcd"), [0.10, 0.35, 1.00], optional=True)
 
     if inner_filling == 1:
         save_point_cloud(
-            inner_filling_points, INNER_FILLING_PCD, [1.0, 0.35, 0.05]
+            inner_filling_points, INNER_FILLING_PCD, [1.0, 0.35, 0.05], optional=True
         )
         save_point_cloud(
             volume_filled_points, VOLUME_FILLED_PCD, [0.75, 0.05, 0.85]
@@ -1058,7 +1087,8 @@ def main():
     print(f"  {FINE_HITS_PCD}")
     print(f"  {MERGED_HITS_PCD}")
     if inner_filling == 1:
-        print(f"  {INNER_FILLING_PCD}")
+        if len(inner_filling_points):
+            print(f"  {INNER_FILLING_PCD}")
         print(f"  {VOLUME_FILLED_PCD}")
     print(f"  {RESULT_NPZ}")
 

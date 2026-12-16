@@ -13,7 +13,6 @@ from scipy.spatial import cKDTree
 DATA_DIR = r"E:\HKUSTGZ\AAM\construction\data\completion_result\depression"
 STEP3_DIR = os.path.join(DATA_DIR, "step3")
 OUTPUT_DIR = os.path.join(DATA_DIR, "step4")
-os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 BOUNDARY_PCD = os.path.join(
     STEP3_DIR, "sparse_filling_test", "boundary_quadratic_filled.pcd"
@@ -278,8 +277,8 @@ def main(show_visualization=True):
     o3d.io.write_triangle_mesh(ALPHA_MESH_OUT, alpha_mesh)
     o3d.io.write_triangle_mesh(RAW_STL_OUT, alpha_mesh)
     validate_mesh("Alpha Shape", alpha_mesh, surface_pcd)
-    if show_visualization:
-        show_mesh("Step 4 - Alpha Shape Reconstruction", surface_pcd, alpha_mesh)
+
+    show_mesh("Step 4 - Alpha Shape Reconstruction", surface_pcd, alpha_mesh)
     print("\nSaved outputs:")
     print(f"  {ALPHA_MESH_OUT}")
     print(f"Saved raw STL: {RAW_STL_OUT}")

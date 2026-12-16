@@ -32,6 +32,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description="Capture and align fine_fuse.pcd.")
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--fuse-pcd", type=Path)
+    parser.add_argument("--viewpoint-json", type=Path)
     parser.add_argument("--camera-config", type=Path)
     parser.add_argument("--hand-eye", type=Path)
     return parser.parse_args()
@@ -42,8 +43,8 @@ RUN_DIR = ARGS.run_dir.expanduser().resolve()
 DATA_DIR = RUN_DIR / "pickplace"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-FUSE_PCD_PATH = RUN_DIR / "completion"  / "depression" / "fine_fuse_motion.pcd"
-VIEWPOINT_JSON_PATH = DATA_DIR / "fuse_alignment_viewpoint.json"
+FUSE_PCD_PATH = ARGS.fuse_pcd or RUN_DIR / "completion" / "fine_fuse_motion.pcd"
+VIEWPOINT_JSON_PATH = ARGS.viewpoint_json or DATA_DIR / "fuse_alignment_viewpoint.json"
 IMAGE_PATH = DATA_DIR / "fuse_align.png"
 POSE_PATH = DATA_DIR / "fuse_align.json"
 

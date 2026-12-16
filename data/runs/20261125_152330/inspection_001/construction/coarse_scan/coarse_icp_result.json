@@ -1,0 +1,5143 @@
+{
+  "mode": "sequential_cumulative_curvature_icp",
+  "coarse_point_file": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/coarse_point_result.npz",
+  "coarse_seq_file": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/coarse_png_sequence.json",
+  "coarse_scanpose_file": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/coarse_scanpose.json",
+  "output_fused_pcd": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/coarse_fuse.pcd",
+  "output_transforms_npz": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/coarse_icp_transforms.npz",
+  "debug_dir": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug",
+  "target_index": 0,
+  "target_name": "coarse_scan_1",
+  "target_global_name": "coarse:coarse_scan_1",
+  "target_selection": {
+    "rule": "front_high preferred",
+    "selected_cube_name": "front_high",
+    "selected_frame": "coarse_scan_1",
+    "front_high_raw_points": 23844,
+    "front_high_processed_points": 23844
+  },
+  "processing_order": [
+    "coarse_scan_2",
+    "coarse_scan_3",
+    "coarse_scan_4",
+    "coarse_scan_5",
+    "coarse_scan_6",
+    "coarse_scan_7",
+    "coarse_scan_8",
+    "coarse_scan_9",
+    "coarse_scan_10",
+    "coarse_scan_11",
+    "coarse_scan_12",
+    "coarse_scan_13"
+  ],
+  "accepted_frames": [
+    "coarse_scan_1",
+    "coarse_scan_2",
+    "coarse_scan_3",
+    "coarse_scan_4",
+    "coarse_scan_7",
+    "coarse_scan_8",
+    "coarse_scan_9",
+    "coarse_scan_10"
+  ],
+  "rejected_frames": [
+    "coarse_scan_5",
+    "coarse_scan_6",
+    "coarse_scan_11",
+    "coarse_scan_12",
+    "coarse_scan_13"
+  ],
+  "final_fused_points": 184459,
+  "filter_rule": {
+    "max_final_translation_mm": 35.0,
+    "max_final_rotation_deg": 15.0,
+    "max_final_rmse_mm": 5.0,
+    "overlap_distance_threshold_m": 0.01,
+    "note": "overlap is diagnostic only"
+  },
+  "algorithm_parameters": {
+    "global_dist_m": 0.015,
+    "normal_radius_m": 0.015,
+    "normal_max_nn": 30,
+    "curv_k": 30,
+    "curv_percentile": 85,
+    "curv_similarity_threshold": 0.85,
+    "candidate_k": 10,
+    "refine_dist_m": 0.01,
+    "refine_max_iter": 50,
+    "feature_weight": 5.0,
+    "plane_weight": 1.0,
+    "plane_sample_step": 5
+  },
+  "records": [
+    {
+      "step": 1,
+      "source_index": 1,
+      "source": "coarse_scan_2",
+      "source_global_name": "coarse:coarse_scan_2",
+      "target_frames_before_registration": [
+        "coarse_scan_1"
+      ],
+      "target_points_before_registration": 23844,
+      "global_fitness": 1.0,
+      "global_rmse_mm": 1.402478786910337,
+      "global_translation_mm": 23.204016241279593,
+      "global_rotation_deg": 2.040056045564307,
+      "T_global": [
+        [
+          0.9998432610967753,
+          0.0005205442485051156,
+          0.017696956604203506,
+          0.003814737508733516
+        ],
+        [
+          -0.0010669001120033085,
+          0.9995226080156007,
+          0.030877464109662512,
+          0.00015333190917166383
+        ],
+        [
+          -0.017672435132621678,
+          -0.030891505294786747,
+          0.9993664993069885,
+          0.022887783570950216
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "delta_T_curvature_similarity": [
+        [
+          0.9999891206530689,
+          -0.0019501129153532434,
+          0.004237409010162776,
+          -0.00015431862145403135
+        ],
+        [
+          0.0019468998484289425,
+          0.9999978142718844,
+          0.0007622548351640555,
+          -0.0018632909052742133
+        ],
+        [
+          -0.004238886231337608,
+          -0.0007539967313696367,
+          0.9999907316232721,
+          0.0022647610601175187
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "refinement_translation_mm": 2.9368026651495835,
+      "refinement_rotation_deg": 0.27077026009966476,
+      "T_final": [
+        [
+          0.9997595786948864,
+          -0.0015595433046287574,
+          0.02187127413993764,
+          0.0037570632712164644
+        ],
+        [
+          0.0008662260143033104,
+          0.9994978895791762,
+          0.03167362276824917,
+          -0.0016850860956737197
+        ],
+        [
+          -0.021909688731596835,
+          -0.03164706228789959,
+          0.9992589399090859,
+          0.02513604664840687
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "final_translation_mm": 25.471079299563314,
+      "final_rotation_deg": 2.207022177039433,
+      "final_rmse_mm": 1.6223906618327932,
+      "final_fitness": 1.0,
+      "final_overlap_ratio": 0.999266975308642,
+      "source_curvature_threshold": 130.56448894604088,
+      "target_curvature_threshold": 96.13532187297857,
+      "refinement_iterations": [
+        {
+          "iteration": 1,
+          "correspondences": 7842,
+          "feature_correspondences": 3431,
+          "plane_correspondences": 4411,
+          "mean_similarity": 0.9909974904592908,
+          "median_point_to_plane_mm": 0.8677542193815365,
+          "translation_mm": 2.8458147358592045,
+          "rotation_deg": 0.2618725007883586
+        },
+        {
+          "iteration": 2,
+          "correspondences": 7834,
+          "feature_correspondences": 3423,
+          "plane_correspondences": 4411,
+          "mean_similarity": 0.9910402613365273,
+          "median_point_to_plane_mm": 0.8600910024636008,
+          "translation_mm": 0.1447438702590166,
+          "rotation_deg": 0.011062820249562412
+        },
+        {
+          "iteration": 3,
+          "correspondences": 7827,
+          "feature_correspondences": 3416,
+          "plane_correspondences": 4411,
+          "mean_similarity": 0.9910473173409764,
+          "median_point_to_plane_mm": 0.8597768391266698,
+          "translation_mm": 0.036130582211270794,
+          "rotation_deg": 0.00485071958512
+        },
+        {
+          "iteration": 4,
+          "correspondences": 7828,
+          "feature_correspondences": 3417,
+          "plane_correspondences": 4411,
+          "mean_similarity": 0.9910586680960013,
+          "median_point_to_plane_mm": 0.8606491974897088,
+          "translation_mm": 0.04034424870220443,
+          "rotation_deg": 0.004362721869215394
+        },
+        {
+          "iteration": 5,
+          "correspondences": 7827,
+          "feature_correspondences": 3416,
+          "plane_correspondences": 4411,
+          "mean_similarity": 0.9910651050989827,
+          "median_point_to_plane_mm": 0.859955490800835,
+          "translation_mm": 0.015230054855250676,
+          "rotation_deg": 0.0025417863391063054
+        },
+        {
+          "iteration": 6,
+          "correspondences": 7829,
+          "feature_correspondences": 3418,
+          "plane_correspondences": 4411,
+          "mean_similarity": 0.991059431204619,
+          "median_point_to_plane_mm": 0.8599382583467476,
+          "translation_mm": 0.016280902371001892,
+          "rotation_deg": 0.0012928367459917986
+        },
+        {
+          "iteration": 7,
+          "correspondences": 7831,
+          "feature_correspondences": 3420,
+          "plane_correspondences": 4411,
+          "mean_similarity": 0.9910353980750705,
+          "median_point_to_plane_mm": 0.8607127090698105,
+          "translation_mm": 0.019864004814239583,
+          "rotation_deg": 0.0034299859401841115
+        },
+        {
+          "iteration": 8,
+          "correspondences": 7827,
+          "feature_correspondences": 3416,
+          "plane_correspondences": 4411,
+          "mean_similarity": 0.9910632059053256,
+          "median_point_to_plane_mm": 0.8603109826904585,
+          "translation_mm": 0.009735715315718013,
+          "rotation_deg": 0.0014430412315094682
+        }
+      ],
+      "transformed_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_2_transformed.pcd",
+      "after_global_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_2_after_global_icp.pcd",
+      "source_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_2_high_curvature.pcd",
+      "target_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/target_before_scan_2_high_curvature.pcd",
+      "kept": true,
+      "reject_reasons": [],
+      "target_points_after_registration": 49764
+    },
+    {
+      "step": 2,
+      "source_index": 2,
+      "source": "coarse_scan_3",
+      "source_global_name": "coarse:coarse_scan_3",
+      "target_frames_before_registration": [
+        "coarse_scan_1",
+        "coarse_scan_2"
+      ],
+      "target_points_before_registration": 49764,
+      "global_fitness": 1.0,
+      "global_rmse_mm": 1.3008883842237595,
+      "global_translation_mm": 26.194394281001156,
+      "global_rotation_deg": 3.0819702015155834,
+      "T_global": [
+        [
+          0.9989905303122185,
+          -0.04310613176051897,
+          -0.012640480653737891,
+          0.005011457414481783
+        ],
+        [
+          0.04271358551030395,
+          0.9986418138137986,
+          -0.02983416356361981,
+          -0.024824962552977475
+        ],
+        [
+          0.013909347913065303,
+          0.02926412662854725,
+          0.9994749326187734,
+          -0.0066897548964552946
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "delta_T_curvature_similarity": [
+        [
+          0.9998325054326647,
+          0.017633825771835757,
+          -0.00489992539635248,
+          -0.0004071959955720481
+        ],
+        [
+          -0.017732297423463037,
+          0.9996256061178214,
+          -0.02083778351132619,
+          0.01108079190519877
+        ],
+        [
+          0.004530641050350995,
+          0.020921180230273638,
+          0.9997708625027266,
+          -0.003476763407206572
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "refinement_translation_mm": 11.620569762916926,
+      "refinement_rotation_deg": 1.5910033065210998,
+      "T_final": [
+        [
+          0.999508253983465,
+          -0.02563242800163697,
+          -0.018061806489585615,
+          0.004198442262479339
+        ],
+        [
+          0.024693356617887484,
+          0.9984224996420377,
+          -0.0504256913436814,
+          -0.013684341322795997
+        ],
+        [
+          0.019325846886182517,
+          0.0499548880820215,
+          0.9985644800406457,
+          -0.01066164783106402
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "final_translation_mm": 17.848216979401244,
+      "final_rotation_deg": 3.3924668132501585,
+      "final_rmse_mm": 1.3271611976804503,
+      "final_fitness": 1.0,
+      "final_overlap_ratio": 0.9994557611568963,
+      "source_curvature_threshold": 111.75488969563017,
+      "target_curvature_threshold": 303.9437573431843,
+      "refinement_iterations": [
+        {
+          "iteration": 1,
+          "correspondences": 7898,
+          "feature_correspondences": 3520,
+          "plane_correspondences": 4378,
+          "mean_similarity": 0.9932509947825772,
+          "median_point_to_plane_mm": 0.6078165167996639,
+          "translation_mm": 4.47028547074249,
+          "rotation_deg": 0.7225771399289607
+        },
+        {
+          "iteration": 2,
+          "correspondences": 7918,
+          "feature_correspondences": 3539,
+          "plane_correspondences": 4379,
+          "mean_similarity": 0.9931617643014689,
+          "median_point_to_plane_mm": 0.6017186347064883,
+          "translation_mm": 3.0249837742906256,
+          "rotation_deg": 0.380827699390284
+        },
+        {
+          "iteration": 3,
+          "correspondences": 7916,
+          "feature_correspondences": 3537,
+          "plane_correspondences": 4379,
+          "mean_similarity": 0.9931567556480994,
+          "median_point_to_plane_mm": 0.5958176889503074,
+          "translation_mm": 2.1517559013773218,
+          "rotation_deg": 0.25097483943409077
+        },
+        {
+          "iteration": 4,
+          "correspondences": 7920,
+          "feature_correspondences": 3541,
+          "plane_correspondences": 4379,
+          "mean_similarity": 0.9929475875448601,
+          "median_point_to_plane_mm": 0.5978696839194864,
+          "translation_mm": 1.2375404454838972,
+          "rotation_deg": 0.13643091921879572
+        },
+        {
+          "iteration": 5,
+          "correspondences": 7924,
+          "feature_correspondences": 3545,
+          "plane_correspondences": 4379,
+          "mean_similarity": 0.9929682128074975,
+          "median_point_to_plane_mm": 0.5965295545318408,
+          "translation_mm": 0.4177999446789699,
+          "rotation_deg": 0.05304912208023126
+        },
+        {
+          "iteration": 6,
+          "correspondences": 7921,
+          "feature_correspondences": 3542,
+          "plane_correspondences": 4379,
+          "mean_similarity": 0.9929380493301342,
+          "median_point_to_plane_mm": 0.5989800128821641,
+          "translation_mm": 0.22063934174452193,
+          "rotation_deg": 0.027431175818141997
+        },
+        {
+          "iteration": 7,
+          "correspondences": 7919,
+          "feature_correspondences": 3540,
+          "plane_correspondences": 4379,
+          "mean_similarity": 0.9928923535119405,
+          "median_point_to_plane_mm": 0.5994317363331556,
+          "translation_mm": 0.1289522980874436,
+          "rotation_deg": 0.014123123225523572
+        },
+        {
+          "iteration": 8,
+          "correspondences": 7918,
+          "feature_correspondences": 3539,
+          "plane_correspondences": 4379,
+          "mean_similarity": 0.9928711137607601,
+          "median_point_to_plane_mm": 0.6015192476827229,
+          "translation_mm": 0.05978813319500889,
+          "rotation_deg": 0.011556072556534904
+        },
+        {
+          "iteration": 9,
+          "correspondences": 7921,
+          "feature_correspondences": 3542,
+          "plane_correspondences": 4379,
+          "mean_similarity": 0.9928660260781773,
+          "median_point_to_plane_mm": 0.6016099735745376,
+          "translation_mm": 0.04680610723298946,
+          "rotation_deg": 0.008269124366352574
+        },
+        {
+          "iteration": 10,
+          "correspondences": 7920,
+          "feature_correspondences": 3541,
+          "plane_correspondences": 4379,
+          "mean_similarity": 0.9928612859207885,
+          "median_point_to_plane_mm": 0.6022028742887231,
+          "translation_mm": 0.028520981289050187,
+          "rotation_deg": 0.004224123761261645
+        },
+        {
+          "iteration": 11,
+          "correspondences": 7922,
+          "feature_correspondences": 3543,
+          "plane_correspondences": 4379,
+          "mean_similarity": 0.9928522078700174,
+          "median_point_to_plane_mm": 0.6018205703230541,
+          "translation_mm": 0.011715817678759902,
+          "rotation_deg": 0.001955583886024522
+        },
+        {
+          "iteration": 12,
+          "correspondences": 7923,
+          "feature_correspondences": 3544,
+          "plane_correspondences": 4379,
+          "mean_similarity": 0.9928550930524918,
+          "median_point_to_plane_mm": 0.6025273031834829,
+          "translation_mm": 0.013146147030612936,
+          "rotation_deg": 0.0012000191158656028
+        },
+        {
+          "iteration": 13,
+          "correspondences": 7923,
+          "feature_correspondences": 3544,
+          "plane_correspondences": 4379,
+          "mean_similarity": 0.9928810713684556,
+          "median_point_to_plane_mm": 0.6026619422736402,
+          "translation_mm": 0.028147942370913687,
+          "rotation_deg": 0.002674659002080682
+        },
+        {
+          "iteration": 14,
+          "correspondences": 7924,
+          "feature_correspondences": 3545,
+          "plane_correspondences": 4379,
+          "mean_similarity": 0.9929257010384981,
+          "median_point_to_plane_mm": 0.6026086149713601,
+          "translation_mm": 0.006856410969996072,
+          "rotation_deg": 0.001066512632312934
+        }
+      ],
+      "transformed_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_3_transformed.pcd",
+      "after_global_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_3_after_global_icp.pcd",
+      "source_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_3_high_curvature.pcd",
+      "target_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/target_before_scan_3_high_curvature.pcd",
+      "kept": true,
+      "reject_reasons": [],
+      "target_points_after_registration": 75488
+    },
+    {
+      "step": 3,
+      "source_index": 3,
+      "source": "coarse_scan_4",
+      "source_global_name": "coarse:coarse_scan_4",
+      "target_frames_before_registration": [
+        "coarse_scan_1",
+        "coarse_scan_2",
+        "coarse_scan_3"
+      ],
+      "target_points_before_registration": 75488,
+      "global_fitness": 1.0,
+      "global_rmse_mm": 1.1172090733047841,
+      "global_translation_mm": 24.834044440180506,
+      "global_rotation_deg": 3.5379376254228423,
+      "T_global": [
+        [
+          0.9988621054247385,
+          -0.04476212259652716,
+          -0.016457421642296244,
+          0.001924685338774383
+        ],
+        [
+          0.04408269357664056,
+          0.9982444354410734,
+          -0.03955708834028248,
+          -0.02321182355735278
+        ],
+        [
+          0.018199188813979087,
+          0.038786589068728027,
+          0.9990817734474625,
+          -0.008616066199019697
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "delta_T_curvature_similarity": [
+        [
+          0.999911572986775,
+          -0.013280856401715757,
+          -0.0006819533351804682,
+          -0.0005675375377040361
+        ],
+        [
+          0.013273902230461132,
+          0.9998681699798571,
+          -0.009351266262332777,
+          -0.009086610073024078
+        ],
+        [
+          0.0008060562576628054,
+          0.0093413871758904,
+          0.9999560434133788,
+          -0.0007011141617213014
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "refinement_translation_mm": 9.131272777858078,
+      "refinement_rotation_deg": 0.9313330486678912,
+      "T_final": [
+        [
+          0.9981759121114308,
+          -0.05804215606040075,
+          -0.016611941499258272,
+          0.0016711262574621638
+        ],
+        [
+          0.05716549462302095,
+          0.9971559650962781,
+          -0.049113007415725954,
+          -0.03218925440103752
+        ],
+        [
+          0.01941532139883494,
+          0.048073791121273884,
+          0.9986550735375092,
+          -0.009532080854127122
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "final_translation_mm": 33.612517419448224,
+      "final_rotation_deg": 4.444049450474917,
+      "final_rmse_mm": 1.097896881089385,
+      "final_fitness": 1.0,
+      "final_overlap_ratio": 1.0,
+      "source_curvature_threshold": 97.42848255939109,
+      "target_curvature_threshold": 428.3506404668709,
+      "refinement_iterations": [
+        {
+          "iteration": 1,
+          "correspondences": 6356,
+          "feature_correspondences": 2862,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9946498543099893,
+          "median_point_to_plane_mm": 0.4613144248892854,
+          "translation_mm": 0.5969836141573792,
+          "rotation_deg": 0.30381403748524843
+        },
+        {
+          "iteration": 2,
+          "correspondences": 6348,
+          "feature_correspondences": 2854,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9947190259825099,
+          "median_point_to_plane_mm": 0.4600484477536396,
+          "translation_mm": 0.9163229036704863,
+          "rotation_deg": 0.1704598021142324
+        },
+        {
+          "iteration": 3,
+          "correspondences": 6347,
+          "feature_correspondences": 2853,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.994615064232468,
+          "median_point_to_plane_mm": 0.4559447128540927,
+          "translation_mm": 1.1540596811997672,
+          "rotation_deg": 0.1139343250847694
+        },
+        {
+          "iteration": 4,
+          "correspondences": 6340,
+          "feature_correspondences": 2846,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.99464272538809,
+          "median_point_to_plane_mm": 0.45608848320029083,
+          "translation_mm": 1.2246841386797023,
+          "rotation_deg": 0.10501871035245516
+        },
+        {
+          "iteration": 5,
+          "correspondences": 6342,
+          "feature_correspondences": 2848,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9947387052940029,
+          "median_point_to_plane_mm": 0.4568735650983342,
+          "translation_mm": 1.0560862674021316,
+          "rotation_deg": 0.0862050670492134
+        },
+        {
+          "iteration": 6,
+          "correspondences": 6343,
+          "feature_correspondences": 2849,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9947012535125557,
+          "median_point_to_plane_mm": 0.4517470098625204,
+          "translation_mm": 0.9151931048191289,
+          "rotation_deg": 0.07725867937657303
+        },
+        {
+          "iteration": 7,
+          "correspondences": 6343,
+          "feature_correspondences": 2849,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9946421570795797,
+          "median_point_to_plane_mm": 0.4513911333814824,
+          "translation_mm": 0.8631215633336308,
+          "rotation_deg": 0.07144791742871555
+        },
+        {
+          "iteration": 8,
+          "correspondences": 6343,
+          "feature_correspondences": 2849,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9946648686015637,
+          "median_point_to_plane_mm": 0.4566096755928287,
+          "translation_mm": 0.5273930355624704,
+          "rotation_deg": 0.04462666639464186
+        },
+        {
+          "iteration": 9,
+          "correspondences": 6333,
+          "feature_correspondences": 2839,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9946827653932622,
+          "median_point_to_plane_mm": 0.4563219649387753,
+          "translation_mm": 0.26316253701560544,
+          "rotation_deg": 0.02268276441097453
+        },
+        {
+          "iteration": 10,
+          "correspondences": 6336,
+          "feature_correspondences": 2842,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9946808420383612,
+          "median_point_to_plane_mm": 0.45524575051782906,
+          "translation_mm": 0.24095295595506094,
+          "rotation_deg": 0.01935403546834293
+        },
+        {
+          "iteration": 11,
+          "correspondences": 6334,
+          "feature_correspondences": 2840,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9946725206164241,
+          "median_point_to_plane_mm": 0.4552310777414372,
+          "translation_mm": 0.1721850549856146,
+          "rotation_deg": 0.01404059627131743
+        },
+        {
+          "iteration": 12,
+          "correspondences": 6336,
+          "feature_correspondences": 2842,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9946868394807848,
+          "median_point_to_plane_mm": 0.4563814429599754,
+          "translation_mm": 0.2306231852025197,
+          "rotation_deg": 0.018341506716490607
+        },
+        {
+          "iteration": 13,
+          "correspondences": 6341,
+          "feature_correspondences": 2847,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9946699694190467,
+          "median_point_to_plane_mm": 0.45803125936066935,
+          "translation_mm": 0.2581299186688253,
+          "rotation_deg": 0.02263745095854659
+        },
+        {
+          "iteration": 14,
+          "correspondences": 6340,
+          "feature_correspondences": 2846,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.994646359497515,
+          "median_point_to_plane_mm": 0.45858175729999767,
+          "translation_mm": 0.1684620765678028,
+          "rotation_deg": 0.013042774702358642
+        },
+        {
+          "iteration": 15,
+          "correspondences": 6342,
+          "feature_correspondences": 2848,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9946544596565362,
+          "median_point_to_plane_mm": 0.45699000446281934,
+          "translation_mm": 0.11577265283365479,
+          "rotation_deg": 0.009461622651019325
+        },
+        {
+          "iteration": 16,
+          "correspondences": 6334,
+          "feature_correspondences": 2840,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9947123444544771,
+          "median_point_to_plane_mm": 0.455320514971747,
+          "translation_mm": 0.08771685637882912,
+          "rotation_deg": 0.007412557086739497
+        },
+        {
+          "iteration": 17,
+          "correspondences": 6329,
+          "feature_correspondences": 2835,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.994771291984781,
+          "median_point_to_plane_mm": 0.45533620309271183,
+          "translation_mm": 0.1460208886433703,
+          "rotation_deg": 0.013069121707530933
+        },
+        {
+          "iteration": 18,
+          "correspondences": 6327,
+          "feature_correspondences": 2833,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9947695439373678,
+          "median_point_to_plane_mm": 0.45413123802455385,
+          "translation_mm": 0.15594398247578048,
+          "rotation_deg": 0.013831789225312023
+        },
+        {
+          "iteration": 19,
+          "correspondences": 6325,
+          "feature_correspondences": 2831,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9947745327508216,
+          "median_point_to_plane_mm": 0.45204026440170186,
+          "translation_mm": 0.045200498837170026,
+          "rotation_deg": 0.003970848604446206
+        },
+        {
+          "iteration": 20,
+          "correspondences": 6325,
+          "feature_correspondences": 2831,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9947440459824932,
+          "median_point_to_plane_mm": 0.4521588770003551,
+          "translation_mm": 0.06698390530349184,
+          "rotation_deg": 0.006043778419074809
+        },
+        {
+          "iteration": 21,
+          "correspondences": 6326,
+          "feature_correspondences": 2832,
+          "plane_correspondences": 3494,
+          "mean_similarity": 0.9947546987364422,
+          "median_point_to_plane_mm": 0.4498496182672536,
+          "translation_mm": 0.007694466317217836,
+          "rotation_deg": 0.003002701140720195
+        }
+      ],
+      "transformed_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_4_transformed.pcd",
+      "after_global_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_4_after_global_icp.pcd",
+      "source_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_4_high_curvature.pcd",
+      "target_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/target_before_scan_4_high_curvature.pcd",
+      "kept": true,
+      "reject_reasons": [],
+      "target_points_after_registration": 96087
+    },
+    {
+      "step": 4,
+      "source_index": 4,
+      "source": "coarse_scan_5",
+      "source_global_name": "coarse:coarse_scan_5",
+      "target_frames_before_registration": [
+        "coarse_scan_1",
+        "coarse_scan_2",
+        "coarse_scan_3",
+        "coarse_scan_4"
+      ],
+      "target_points_before_registration": 96087,
+      "global_fitness": 1.0,
+      "global_rmse_mm": 2.9762892175146396,
+      "global_translation_mm": 34.53586143938773,
+      "global_rotation_deg": 7.822113339136797,
+      "T_global": [
+        [
+          0.998154772862741,
+          -0.048674279496591775,
+          -0.03630239560714396,
+          0.006914307658077305
+        ],
+        [
+          0.04388304260504233,
+          0.9914647518405205,
+          -0.12276776624806124,
+          -0.014018237709869347
+        ],
+        [
+          0.041968178219383756,
+          0.1209481722611062,
+          0.9917712496557078,
+          -0.030796218704244177
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "delta_T_curvature_similarity": [
+        [
+          0.9997752793033504,
+          -0.01838237444205288,
+          -0.010558371265555014,
+          -0.010448316828673535
+        ],
+        [
+          0.01834818026881003,
+          0.9998261246247105,
+          -0.0033263792262035892,
+          -0.010360631239788858
+        ],
+        [
+          0.010617682173261096,
+          0.003131904820621131,
+          0.9999387261214875,
+          -0.008453635229909842
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "refinement_translation_mm": 16.969795309301887,
+      "refinement_rotation_deg": 1.2287073903746895,
+      "T_final": [
+        [
+          0.9966806766990176,
+          -0.06816583339964694,
+          -0.04450896372329521,
+          -0.0029527165533748383
+        ],
+        [
+          0.06205013405700867,
+          0.9899969565923934,
+          -0.12671151013742166,
+          -0.02414712665782767
+        ],
+        [
+          0.05270113431698861,
+          0.12352912650355073,
+          0.9909405357270304,
+          -0.039218456795489035
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "final_translation_mm": 46.150727126377824,
+      "final_rotation_deg": 8.579782620020893,
+      "final_rmse_mm": 2.9879355914063597,
+      "final_fitness": 0.998406173978693,
+      "final_overlap_ratio": 0.9808740877443167,
+      "source_curvature_threshold": 132.81181210660216,
+      "target_curvature_threshold": 495.13564457251175,
+      "refinement_iterations": [
+        {
+          "iteration": 1,
+          "correspondences": 3584,
+          "feature_correspondences": 1569,
+          "plane_correspondences": 2015,
+          "mean_similarity": 0.9939697097649177,
+          "median_point_to_plane_mm": 1.1257085555594224,
+          "translation_mm": 4.9672972580218,
+          "rotation_deg": 0.9201040215779739
+        },
+        {
+          "iteration": 2,
+          "correspondences": 3596,
+          "feature_correspondences": 1578,
+          "plane_correspondences": 2018,
+          "mean_similarity": 0.9940567030848334,
+          "median_point_to_plane_mm": 1.0797654494097508,
+          "translation_mm": 3.7026631246262554,
+          "rotation_deg": 0.47227818646827835
+        },
+        {
+          "iteration": 3,
+          "correspondences": 3608,
+          "feature_correspondences": 1588,
+          "plane_correspondences": 2020,
+          "mean_similarity": 0.9938620507419473,
+          "median_point_to_plane_mm": 1.0538861814688676,
+          "translation_mm": 2.621639236659746,
+          "rotation_deg": 0.20132490582674506
+        },
+        {
+          "iteration": 4,
+          "correspondences": 3604,
+          "feature_correspondences": 1589,
+          "plane_correspondences": 2015,
+          "mean_similarity": 0.9937988079382067,
+          "median_point_to_plane_mm": 1.0135692207511735,
+          "translation_mm": 1.9554413268241415,
+          "rotation_deg": 0.1912371433572671
+        },
+        {
+          "iteration": 5,
+          "correspondences": 3597,
+          "feature_correspondences": 1583,
+          "plane_correspondences": 2014,
+          "mean_similarity": 0.9937364908854525,
+          "median_point_to_plane_mm": 0.9501218178316451,
+          "translation_mm": 1.2762347463530566,
+          "rotation_deg": 0.13269780541464105
+        },
+        {
+          "iteration": 6,
+          "correspondences": 3587,
+          "feature_correspondences": 1579,
+          "plane_correspondences": 2008,
+          "mean_similarity": 0.9934884675437607,
+          "median_point_to_plane_mm": 0.9178306270325545,
+          "translation_mm": 1.1310224359909467,
+          "rotation_deg": 0.159172159467122
+        },
+        {
+          "iteration": 7,
+          "correspondences": 3585,
+          "feature_correspondences": 1584,
+          "plane_correspondences": 2001,
+          "mean_similarity": 0.9934256816567161,
+          "median_point_to_plane_mm": 0.8777394913513505,
+          "translation_mm": 1.1995915270770372,
+          "rotation_deg": 0.16902843829882147
+        },
+        {
+          "iteration": 8,
+          "correspondences": 3585,
+          "feature_correspondences": 1587,
+          "plane_correspondences": 1998,
+          "mean_similarity": 0.9934795825635806,
+          "median_point_to_plane_mm": 0.8337397404559559,
+          "translation_mm": 1.3614456028975994,
+          "rotation_deg": 0.16892165975999718
+        },
+        {
+          "iteration": 9,
+          "correspondences": 3582,
+          "feature_correspondences": 1586,
+          "plane_correspondences": 1996,
+          "mean_similarity": 0.9934308438041567,
+          "median_point_to_plane_mm": 0.8213195466829196,
+          "translation_mm": 1.4665289603147118,
+          "rotation_deg": 0.18989144845882963
+        },
+        {
+          "iteration": 10,
+          "correspondences": 3582,
+          "feature_correspondences": 1586,
+          "plane_correspondences": 1996,
+          "mean_similarity": 0.9934406150191188,
+          "median_point_to_plane_mm": 0.8110660424094196,
+          "translation_mm": 0.9622367859357923,
+          "rotation_deg": 0.16779296297301124
+        },
+        {
+          "iteration": 11,
+          "correspondences": 3576,
+          "feature_correspondences": 1583,
+          "plane_correspondences": 1993,
+          "mean_similarity": 0.9935406195453554,
+          "median_point_to_plane_mm": 0.7987092369165798,
+          "translation_mm": 0.7030583342583251,
+          "rotation_deg": 0.09784647521353601
+        },
+        {
+          "iteration": 12,
+          "correspondences": 3573,
+          "feature_correspondences": 1580,
+          "plane_correspondences": 1993,
+          "mean_similarity": 0.9935982070070168,
+          "median_point_to_plane_mm": 0.7985994397260266,
+          "translation_mm": 1.0755175191355741,
+          "rotation_deg": 0.0942669638032949
+        },
+        {
+          "iteration": 13,
+          "correspondences": 3571,
+          "feature_correspondences": 1578,
+          "plane_correspondences": 1993,
+          "mean_similarity": 0.9935825168333727,
+          "median_point_to_plane_mm": 0.8016228367331437,
+          "translation_mm": 0.4834876188204247,
+          "rotation_deg": 0.04581374769986087
+        },
+        {
+          "iteration": 14,
+          "correspondences": 3571,
+          "feature_correspondences": 1578,
+          "plane_correspondences": 1993,
+          "mean_similarity": 0.9935888713258569,
+          "median_point_to_plane_mm": 0.8063407917261459,
+          "translation_mm": 0.13283178200503143,
+          "rotation_deg": 0.014238806895268758
+        },
+        {
+          "iteration": 15,
+          "correspondences": 3572,
+          "feature_correspondences": 1579,
+          "plane_correspondences": 1993,
+          "mean_similarity": 0.9936479083145919,
+          "median_point_to_plane_mm": 0.8049812198084633,
+          "translation_mm": 0.08234907708991535,
+          "rotation_deg": 0.01590870083440536
+        },
+        {
+          "iteration": 16,
+          "correspondences": 3571,
+          "feature_correspondences": 1578,
+          "plane_correspondences": 1993,
+          "mean_similarity": 0.9935886555195419,
+          "median_point_to_plane_mm": 0.8065608620817749,
+          "translation_mm": 0.07777531261749882,
+          "rotation_deg": 0.011782939754327515
+        },
+        {
+          "iteration": 17,
+          "correspondences": 3571,
+          "feature_correspondences": 1578,
+          "plane_correspondences": 1993,
+          "mean_similarity": 0.9935869614473027,
+          "median_point_to_plane_mm": 0.8051660456596811,
+          "translation_mm": 0.025253613432033587,
+          "rotation_deg": 0.002971799318034335
+        },
+        {
+          "iteration": 18,
+          "correspondences": 3571,
+          "feature_correspondences": 1578,
+          "plane_correspondences": 1993,
+          "mean_similarity": 0.9935852974950184,
+          "median_point_to_plane_mm": 0.8102988532464429,
+          "translation_mm": 0.03894341002622082,
+          "rotation_deg": 0.0039052415839058623
+        },
+        {
+          "iteration": 19,
+          "correspondences": 3572,
+          "feature_correspondences": 1579,
+          "plane_correspondences": 1993,
+          "mean_similarity": 0.9935901168776499,
+          "median_point_to_plane_mm": 0.8067507567267651,
+          "translation_mm": 0.0854550809749795,
+          "rotation_deg": 0.008974648982627169
+        },
+        {
+          "iteration": 20,
+          "correspondences": 3573,
+          "feature_correspondences": 1580,
+          "plane_correspondences": 1993,
+          "mean_similarity": 0.993628947776726,
+          "median_point_to_plane_mm": 0.8058045169719245,
+          "translation_mm": 0.12818347633480145,
+          "rotation_deg": 0.009947062592689558
+        },
+        {
+          "iteration": 21,
+          "correspondences": 3573,
+          "feature_correspondences": 1580,
+          "plane_correspondences": 1993,
+          "mean_similarity": 0.9936214308726158,
+          "median_point_to_plane_mm": 0.8077215651451652,
+          "translation_mm": 0.05867304769438517,
+          "rotation_deg": 0.005815500673157867
+        },
+        {
+          "iteration": 22,
+          "correspondences": 3572,
+          "feature_correspondences": 1579,
+          "plane_correspondences": 1993,
+          "mean_similarity": 0.9936197574491036,
+          "median_point_to_plane_mm": 0.8092551361210767,
+          "translation_mm": 0.07166344632983705,
+          "rotation_deg": 0.006405609062276545
+        },
+        {
+          "iteration": 23,
+          "correspondences": 3572,
+          "feature_correspondences": 1579,
+          "plane_correspondences": 1993,
+          "mean_similarity": 0.9936201287142011,
+          "median_point_to_plane_mm": 0.8069041752659447,
+          "translation_mm": 0.02532334530565095,
+          "rotation_deg": 0.0017977369636336604
+        },
+        {
+          "iteration": 24,
+          "correspondences": 3572,
+          "feature_correspondences": 1579,
+          "plane_correspondences": 1993,
+          "mean_similarity": 0.9936183278854223,
+          "median_point_to_plane_mm": 0.8067378967759684,
+          "translation_mm": 0.01696134188988979,
+          "rotation_deg": 0.0017923121381858379
+        },
+        {
+          "iteration": 25,
+          "correspondences": 3572,
+          "feature_correspondences": 1579,
+          "plane_correspondences": 1993,
+          "mean_similarity": 0.9936182273163374,
+          "median_point_to_plane_mm": 0.8071392051217597,
+          "translation_mm": 0.004614877703937099,
+          "rotation_deg": 0.0005744634138998714
+        }
+      ],
+      "transformed_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_5_transformed.pcd",
+      "after_global_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_5_after_global_icp.pcd",
+      "source_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_5_high_curvature.pcd",
+      "target_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/target_before_scan_5_high_curvature.pcd",
+      "kept": false,
+      "reject_reasons": [
+        "final translation 46.151 mm > 35.0 mm"
+      ],
+      "target_points_after_registration": 96087
+    },
+    {
+      "step": 5,
+      "source_index": 5,
+      "source": "coarse_scan_6",
+      "source_global_name": "coarse:coarse_scan_6",
+      "target_frames_before_registration": [
+        "coarse_scan_1",
+        "coarse_scan_2",
+        "coarse_scan_3",
+        "coarse_scan_4"
+      ],
+      "target_points_before_registration": 96087,
+      "global_fitness": 1.0,
+      "global_rmse_mm": 2.9812530953092895,
+      "global_translation_mm": 165.92764638111822,
+      "global_rotation_deg": 36.32014522941184,
+      "T_global": [
+        [
+          0.9793660850416134,
+          -0.10183734472734589,
+          -0.17456009477869622,
+          0.026796366133195883
+        ],
+        [
+          -0.014796416100618754,
+          0.825305089113603,
+          -0.5644932027524909,
+          0.06716614937072439
+        ],
+        [
+          0.2015518234619597,
+          0.5554283618092176,
+          0.806768986362941,
+          -0.14934070769332344
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "delta_T_curvature_similarity": [
+        [
+          0.9999408246544855,
+          -0.009195550485262794,
+          -0.005812834126306872,
+          8.163473064185565e-05
+        ],
+        [
+          0.008899140615262712,
+          0.9987536667660752,
+          -0.049111286051461644,
+          -0.0038324505766834495
+        ],
+        [
+          0.006257194708234369,
+          0.049056650645877685,
+          0.9987763976695636,
+          -0.006306175938730843
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "refinement_translation_mm": 7.379850718151153,
+      "refinement_rotation_deg": 2.881723753397544,
+      "T_final": [
+        [
+          0.978272604588761,
+          -0.11264906601621714,
+          -0.17404855367625294,
+          0.02712687822430065
+        ],
+        [
+          -0.01596092758711892,
+          0.7960924179443927,
+          -0.6049645534095432,
+          0.07082276623473735
+        ],
+        [
+          0.20670742585035545,
+          0.5945982257096998,
+          0.7769974196103838,
+          -0.1520015335888147
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "final_translation_mm": 169.8711215971916,
+      "final_rotation_deg": 39.13316469150741,
+      "final_rmse_mm": 2.762653543270966,
+      "final_fitness": 1.0,
+      "final_overlap_ratio": 0.9923358880373209,
+      "source_curvature_threshold": 201.4100556980912,
+      "target_curvature_threshold": 495.13564457251175,
+      "refinement_iterations": [
+        {
+          "iteration": 1,
+          "correspondences": 1803,
+          "feature_correspondences": 779,
+          "plane_correspondences": 1024,
+          "mean_similarity": 0.9969957357157428,
+          "median_point_to_plane_mm": 1.247532468474381,
+          "translation_mm": 3.3727591994631223,
+          "rotation_deg": 1.7680804518928914
+        },
+        {
+          "iteration": 2,
+          "correspondences": 1818,
+          "feature_correspondences": 793,
+          "plane_correspondences": 1025,
+          "mean_similarity": 0.9969313093613964,
+          "median_point_to_plane_mm": 1.1813938183980275,
+          "translation_mm": 1.7215322051960191,
+          "rotation_deg": 0.5637951693382369
+        },
+        {
+          "iteration": 3,
+          "correspondences": 1816,
+          "feature_correspondences": 790,
+          "plane_correspondences": 1026,
+          "mean_similarity": 0.9971355564775723,
+          "median_point_to_plane_mm": 1.1557763808477906,
+          "translation_mm": 1.344817530358527,
+          "rotation_deg": 0.30171537265115167
+        },
+        {
+          "iteration": 4,
+          "correspondences": 1827,
+          "feature_correspondences": 801,
+          "plane_correspondences": 1026,
+          "mean_similarity": 0.9968924747845566,
+          "median_point_to_plane_mm": 1.1608078680044416,
+          "translation_mm": 0.7850962720952749,
+          "rotation_deg": 0.08557827453340655
+        },
+        {
+          "iteration": 5,
+          "correspondences": 1826,
+          "feature_correspondences": 800,
+          "plane_correspondences": 1026,
+          "mean_similarity": 0.9968799104037865,
+          "median_point_to_plane_mm": 1.1374693649799386,
+          "translation_mm": 0.6896072627538838,
+          "rotation_deg": 0.1521549907628591
+        },
+        {
+          "iteration": 6,
+          "correspondences": 1826,
+          "feature_correspondences": 800,
+          "plane_correspondences": 1026,
+          "mean_similarity": 0.996850406113589,
+          "median_point_to_plane_mm": 1.1487912318142006,
+          "translation_mm": 0.12107585306345607,
+          "rotation_deg": 0.011362774273121061
+        },
+        {
+          "iteration": 7,
+          "correspondences": 1826,
+          "feature_correspondences": 800,
+          "plane_correspondences": 1026,
+          "mean_similarity": 0.9967835465377609,
+          "median_point_to_plane_mm": 1.1473560336865487,
+          "translation_mm": 0.16358810059479273,
+          "rotation_deg": 0.017765805251922718
+        },
+        {
+          "iteration": 8,
+          "correspondences": 1826,
+          "feature_correspondences": 800,
+          "plane_correspondences": 1026,
+          "mean_similarity": 0.9968039950953222,
+          "median_point_to_plane_mm": 1.1470904070395413,
+          "translation_mm": 0.10656096286085273,
+          "rotation_deg": 0.010316168470302223
+        },
+        {
+          "iteration": 9,
+          "correspondences": 1825,
+          "feature_correspondences": 799,
+          "plane_correspondences": 1026,
+          "mean_similarity": 0.996800202851346,
+          "median_point_to_plane_mm": 1.1385146203541137,
+          "translation_mm": 0.33910471858654284,
+          "rotation_deg": 0.06607218938563472
+        },
+        {
+          "iteration": 10,
+          "correspondences": 1824,
+          "feature_correspondences": 799,
+          "plane_correspondences": 1025,
+          "mean_similarity": 0.9967452699527511,
+          "median_point_to_plane_mm": 1.1335525656943755,
+          "translation_mm": 0.2068550000209328,
+          "rotation_deg": 0.039602406603680806
+        },
+        {
+          "iteration": 11,
+          "correspondences": 1824,
+          "feature_correspondences": 799,
+          "plane_correspondences": 1025,
+          "mean_similarity": 0.9968048969642188,
+          "median_point_to_plane_mm": 1.1314559192776643,
+          "translation_mm": 0.09564052267982516,
+          "rotation_deg": 0.018293849606335445
+        },
+        {
+          "iteration": 12,
+          "correspondences": 1824,
+          "feature_correspondences": 799,
+          "plane_correspondences": 1025,
+          "mean_similarity": 0.9967483667618103,
+          "median_point_to_plane_mm": 1.1278697548806578,
+          "translation_mm": 0.11459871624139717,
+          "rotation_deg": 0.017474781624858004
+        },
+        {
+          "iteration": 13,
+          "correspondences": 1823,
+          "feature_correspondences": 798,
+          "plane_correspondences": 1025,
+          "mean_similarity": 0.996745959066493,
+          "median_point_to_plane_mm": 1.1328648033737225,
+          "translation_mm": 0.22313280270831168,
+          "rotation_deg": 0.02464880978959781
+        },
+        {
+          "iteration": 14,
+          "correspondences": 1827,
+          "feature_correspondences": 801,
+          "plane_correspondences": 1026,
+          "mean_similarity": 0.9967631906504862,
+          "median_point_to_plane_mm": 1.1376458195209878,
+          "translation_mm": 0.10635627788622275,
+          "rotation_deg": 0.012279076680921866
+        },
+        {
+          "iteration": 15,
+          "correspondences": 1824,
+          "feature_correspondences": 799,
+          "plane_correspondences": 1025,
+          "mean_similarity": 0.9967489831869937,
+          "median_point_to_plane_mm": 1.1282488142098313,
+          "translation_mm": 0.1330870283961218,
+          "rotation_deg": 0.010226900956282915
+        },
+        {
+          "iteration": 16,
+          "correspondences": 1823,
+          "feature_correspondences": 798,
+          "plane_correspondences": 1025,
+          "mean_similarity": 0.9967460351792544,
+          "median_point_to_plane_mm": 1.1342205833687145,
+          "translation_mm": 0.17100697447313312,
+          "rotation_deg": 0.015664912835307403
+        },
+        {
+          "iteration": 17,
+          "correspondences": 1827,
+          "feature_correspondences": 801,
+          "plane_correspondences": 1026,
+          "mean_similarity": 0.9967580790496066,
+          "median_point_to_plane_mm": 1.1360092306379512,
+          "translation_mm": 0.08217489949624668,
+          "rotation_deg": 0.007238951708318178
+        },
+        {
+          "iteration": 18,
+          "correspondences": 1826,
+          "feature_correspondences": 800,
+          "plane_correspondences": 1026,
+          "mean_similarity": 0.996753575619993,
+          "median_point_to_plane_mm": 1.1362518683637615,
+          "translation_mm": 0.32198781503773344,
+          "rotation_deg": 0.04666332018616345
+        },
+        {
+          "iteration": 19,
+          "correspondences": 1827,
+          "feature_correspondences": 801,
+          "plane_correspondences": 1026,
+          "mean_similarity": 0.9967581335892002,
+          "median_point_to_plane_mm": 1.1418871482178246,
+          "translation_mm": 0.059393976870196666,
+          "rotation_deg": 0.012741418966755156
+        },
+        {
+          "iteration": 20,
+          "correspondences": 1827,
+          "feature_correspondences": 801,
+          "plane_correspondences": 1026,
+          "mean_similarity": 0.9967479458226725,
+          "median_point_to_plane_mm": 1.142608506084109,
+          "translation_mm": 0.06536963189455405,
+          "rotation_deg": 0.018347987245113665
+        },
+        {
+          "iteration": 21,
+          "correspondences": 1827,
+          "feature_correspondences": 801,
+          "plane_correspondences": 1026,
+          "mean_similarity": 0.9967533753076295,
+          "median_point_to_plane_mm": 1.141214628604867,
+          "translation_mm": 0.04820296086472692,
+          "rotation_deg": 0.004027089908150881
+        },
+        {
+          "iteration": 22,
+          "correspondences": 1827,
+          "feature_correspondences": 801,
+          "plane_correspondences": 1026,
+          "mean_similarity": 0.9967484030632852,
+          "median_point_to_plane_mm": 1.1403703115490773,
+          "translation_mm": 0.005632612109760215,
+          "rotation_deg": 0.0026001480442613494
+        }
+      ],
+      "transformed_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_6_transformed.pcd",
+      "after_global_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_6_after_global_icp.pcd",
+      "source_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_6_high_curvature.pcd",
+      "target_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/target_before_scan_6_high_curvature.pcd",
+      "kept": false,
+      "reject_reasons": [
+        "final translation 169.871 mm > 35.0 mm",
+        "final rotation 39.133 deg > 15.0 deg"
+      ],
+      "target_points_after_registration": 96087
+    },
+    {
+      "step": 6,
+      "source_index": 6,
+      "source": "coarse_scan_7",
+      "source_global_name": "coarse:coarse_scan_7",
+      "target_frames_before_registration": [
+        "coarse_scan_1",
+        "coarse_scan_2",
+        "coarse_scan_3",
+        "coarse_scan_4"
+      ],
+      "target_points_before_registration": 96087,
+      "global_fitness": 1.0,
+      "global_rmse_mm": 0.6400063584244071,
+      "global_translation_mm": 1.500517785046029,
+      "global_rotation_deg": 0.794134511784016,
+      "T_global": [
+        [
+          0.9999677347025456,
+          -0.008030407573700977,
+          -0.00020520248428427564,
+          0.001038925527136792
+        ],
+        [
+          0.008027577624115963,
+          0.9999039794955695,
+          -0.01129556490005644,
+          0.0009966005342720327
+        ],
+        [
+          0.00029589077056086814,
+          0.01129355316642377,
+          0.9999361820163969,
+          0.0004230540714751225
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "delta_T_curvature_similarity": [
+        [
+          0.9999987619447208,
+          0.0014158485448074571,
+          -0.000686645413707171,
+          0.002373138341969482
+        ],
+        [
+          -0.001417330994753363,
+          0.9999966556148392,
+          -0.002163315045866916,
+          0.00033970958128108034
+        ],
+        [
+          0.0006835801908407878,
+          0.0021642855713905514,
+          0.9999974242897265,
+          -0.000496579243625372
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "refinement_translation_mm": 2.448219584706277,
+      "refinement_rotation_deg": 0.15329330263905644,
+      "T_final": [
+        [
+          0.9999776593492696,
+          -0.006622439703782681,
+          -0.0009077966327401977,
+          0.003413183130137315
+        ],
+        [
+          0.006609625407701367,
+          0.9998875856636068,
+          -0.013458413270958421,
+          0.0013339190819481863
+        ],
+        [
+          0.0009968221137796587,
+          0.01345211240555935,
+          0.9999090193700128,
+          -7.0659144748093e-05
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "final_translation_mm": 3.665262870760566,
+      "final_rotation_deg": 0.860848568413781,
+      "final_rmse_mm": 0.6453402426364011,
+      "final_fitness": 1.0,
+      "final_overlap_ratio": 1.0,
+      "source_curvature_threshold": 130.0146185409741,
+      "target_curvature_threshold": 495.13564457251175,
+      "refinement_iterations": [
+        {
+          "iteration": 1,
+          "correspondences": 7850,
+          "feature_correspondences": 3491,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944876203588461,
+          "median_point_to_plane_mm": 0.31057015957728545,
+          "translation_mm": 0.43571541168478045,
+          "rotation_deg": 0.03134386852971259
+        },
+        {
+          "iteration": 2,
+          "correspondences": 7849,
+          "feature_correspondences": 3490,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944364960148211,
+          "median_point_to_plane_mm": 0.3083470479304947,
+          "translation_mm": 0.2862913221228018,
+          "rotation_deg": 0.021246891463707045
+        },
+        {
+          "iteration": 3,
+          "correspondences": 7848,
+          "feature_correspondences": 3489,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944494981628341,
+          "median_point_to_plane_mm": 0.30858172860467264,
+          "translation_mm": 0.08324188020044197,
+          "rotation_deg": 0.010198283947151844
+        },
+        {
+          "iteration": 4,
+          "correspondences": 7847,
+          "feature_correspondences": 3488,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944275411621487,
+          "median_point_to_plane_mm": 0.3115411271152341,
+          "translation_mm": 0.053036224989626776,
+          "rotation_deg": 0.011436328749635762
+        },
+        {
+          "iteration": 5,
+          "correspondences": 7847,
+          "feature_correspondences": 3488,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944410321822327,
+          "median_point_to_plane_mm": 0.31079975513925984,
+          "translation_mm": 0.059938000008807,
+          "rotation_deg": 0.013283348357599803
+        },
+        {
+          "iteration": 6,
+          "correspondences": 7846,
+          "feature_correspondences": 3487,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944335227665845,
+          "median_point_to_plane_mm": 0.31107576515399,
+          "translation_mm": 0.07888296731670402,
+          "rotation_deg": 0.012518528487709471
+        },
+        {
+          "iteration": 7,
+          "correspondences": 7841,
+          "feature_correspondences": 3482,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944854309713903,
+          "median_point_to_plane_mm": 0.30801322991710206,
+          "translation_mm": 0.08077464669958107,
+          "rotation_deg": 0.012761317260663643
+        },
+        {
+          "iteration": 8,
+          "correspondences": 7837,
+          "feature_correspondences": 3478,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9945220401076509,
+          "median_point_to_plane_mm": 0.3080320128706983,
+          "translation_mm": 0.05514120859063654,
+          "rotation_deg": 0.009214203248395227
+        },
+        {
+          "iteration": 9,
+          "correspondences": 7837,
+          "feature_correspondences": 3478,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944905884671288,
+          "median_point_to_plane_mm": 0.30719909520837196,
+          "translation_mm": 0.05407225679177139,
+          "rotation_deg": 0.010116880754237837
+        },
+        {
+          "iteration": 10,
+          "correspondences": 7831,
+          "feature_correspondences": 3472,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944652144096104,
+          "median_point_to_plane_mm": 0.30770576940558114,
+          "translation_mm": 0.0868715630453851,
+          "rotation_deg": 0.006870395792260286
+        },
+        {
+          "iteration": 11,
+          "correspondences": 7829,
+          "feature_correspondences": 3470,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944643623001833,
+          "median_point_to_plane_mm": 0.30805199453272414,
+          "translation_mm": 0.02274226874783208,
+          "rotation_deg": 0.000526622067904306
+        },
+        {
+          "iteration": 12,
+          "correspondences": 7830,
+          "feature_correspondences": 3471,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944612036578253,
+          "median_point_to_plane_mm": 0.3084213349726941,
+          "translation_mm": 0.03457965340898107,
+          "rotation_deg": 0.0014412086473599834
+        },
+        {
+          "iteration": 13,
+          "correspondences": 7832,
+          "feature_correspondences": 3473,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944434691168803,
+          "median_point_to_plane_mm": 0.3083240235111671,
+          "translation_mm": 0.07856067717944258,
+          "rotation_deg": 0.0071986441689957355
+        },
+        {
+          "iteration": 14,
+          "correspondences": 7834,
+          "feature_correspondences": 3475,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.994414101526938,
+          "median_point_to_plane_mm": 0.3077317130910372,
+          "translation_mm": 0.11513719491554744,
+          "rotation_deg": 0.009961630572252227
+        },
+        {
+          "iteration": 15,
+          "correspondences": 7831,
+          "feature_correspondences": 3472,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9943274115512668,
+          "median_point_to_plane_mm": 0.30861385137651265,
+          "translation_mm": 0.12460685822018841,
+          "rotation_deg": 0.010515032413546264
+        },
+        {
+          "iteration": 16,
+          "correspondences": 7832,
+          "feature_correspondences": 3473,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9942697154857219,
+          "median_point_to_plane_mm": 0.3100807253039403,
+          "translation_mm": 0.12074495672167168,
+          "rotation_deg": 0.011657825844969322
+        },
+        {
+          "iteration": 17,
+          "correspondences": 7834,
+          "feature_correspondences": 3475,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9943174369322887,
+          "median_point_to_plane_mm": 0.31081758516334773,
+          "translation_mm": 0.09614042108417072,
+          "rotation_deg": 0.008398097104833054
+        },
+        {
+          "iteration": 18,
+          "correspondences": 7840,
+          "feature_correspondences": 3481,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9943351472814413,
+          "median_point_to_plane_mm": 0.3129472944375034,
+          "translation_mm": 0.2220055537100385,
+          "rotation_deg": 0.018954131300674498
+        },
+        {
+          "iteration": 19,
+          "correspondences": 7838,
+          "feature_correspondences": 3479,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9943877054053294,
+          "median_point_to_plane_mm": 0.3130920462842146,
+          "translation_mm": 0.14239125248064965,
+          "rotation_deg": 0.012143445455990963
+        },
+        {
+          "iteration": 20,
+          "correspondences": 7840,
+          "feature_correspondences": 3481,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944098524771801,
+          "median_point_to_plane_mm": 0.31323680375546875,
+          "translation_mm": 0.15766297308453928,
+          "rotation_deg": 0.015391549184016334
+        },
+        {
+          "iteration": 21,
+          "correspondences": 7844,
+          "feature_correspondences": 3485,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944250973824227,
+          "median_point_to_plane_mm": 0.3116959884637494,
+          "translation_mm": 0.11019963493152031,
+          "rotation_deg": 0.009576708409428992
+        },
+        {
+          "iteration": 22,
+          "correspondences": 7842,
+          "feature_correspondences": 3483,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9943314429381099,
+          "median_point_to_plane_mm": 0.31085431235048927,
+          "translation_mm": 0.171485741722847,
+          "rotation_deg": 0.012627765808529407
+        },
+        {
+          "iteration": 23,
+          "correspondences": 7831,
+          "feature_correspondences": 3472,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9942945372251438,
+          "median_point_to_plane_mm": 0.3108311855326174,
+          "translation_mm": 0.11156314419837955,
+          "rotation_deg": 0.0059667108857225995
+        },
+        {
+          "iteration": 24,
+          "correspondences": 7834,
+          "feature_correspondences": 3475,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9942849739477837,
+          "median_point_to_plane_mm": 0.3111940081517842,
+          "translation_mm": 0.06861758518587392,
+          "rotation_deg": 0.002908542389121238
+        },
+        {
+          "iteration": 25,
+          "correspondences": 7842,
+          "feature_correspondences": 3483,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.994393644154482,
+          "median_point_to_plane_mm": 0.31332447692621035,
+          "translation_mm": 0.09863204778964411,
+          "rotation_deg": 0.005148413036987262
+        },
+        {
+          "iteration": 26,
+          "correspondences": 7837,
+          "feature_correspondences": 3478,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9943059978524174,
+          "median_point_to_plane_mm": 0.31229035814721107,
+          "translation_mm": 0.06774097409616557,
+          "rotation_deg": 0.002492945339005004
+        },
+        {
+          "iteration": 27,
+          "correspondences": 7836,
+          "feature_correspondences": 3477,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9942892728268803,
+          "median_point_to_plane_mm": 0.3122685079418429,
+          "translation_mm": 0.0918034734870227,
+          "rotation_deg": 0.004456767201483769
+        },
+        {
+          "iteration": 28,
+          "correspondences": 7840,
+          "feature_correspondences": 3481,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9942419393862445,
+          "median_point_to_plane_mm": 0.31361972186369413,
+          "translation_mm": 0.04035492995594236,
+          "rotation_deg": 0.005482837726180259
+        },
+        {
+          "iteration": 29,
+          "correspondences": 7839,
+          "feature_correspondences": 3480,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9942402529604705,
+          "median_point_to_plane_mm": 0.3131641293768362,
+          "translation_mm": 0.03352422059262472,
+          "rotation_deg": 0.00469272284043093
+        },
+        {
+          "iteration": 30,
+          "correspondences": 7837,
+          "feature_correspondences": 3478,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9942400834931225,
+          "median_point_to_plane_mm": 0.31362854506856175,
+          "translation_mm": 0.06166607625430757,
+          "rotation_deg": 0.0049363923980564935
+        },
+        {
+          "iteration": 31,
+          "correspondences": 7837,
+          "feature_correspondences": 3478,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9942402438342455,
+          "median_point_to_plane_mm": 0.313190321426119,
+          "translation_mm": 0.13458529938970862,
+          "rotation_deg": 0.007891860014428162
+        },
+        {
+          "iteration": 32,
+          "correspondences": 7838,
+          "feature_correspondences": 3479,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9942715177900258,
+          "median_point_to_plane_mm": 0.31245818530649394,
+          "translation_mm": 0.08448434141728647,
+          "rotation_deg": 0.008379187516359668
+        },
+        {
+          "iteration": 33,
+          "correspondences": 7836,
+          "feature_correspondences": 3477,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9943065965610135,
+          "median_point_to_plane_mm": 0.31464895317241365,
+          "translation_mm": 0.19212373243023012,
+          "rotation_deg": 0.015650595151791926
+        },
+        {
+          "iteration": 34,
+          "correspondences": 7841,
+          "feature_correspondences": 3482,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9942052726294451,
+          "median_point_to_plane_mm": 0.3143991961767037,
+          "translation_mm": 0.08567264671139987,
+          "rotation_deg": 0.015970319219019518
+        },
+        {
+          "iteration": 35,
+          "correspondences": 7841,
+          "feature_correspondences": 3482,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9942734899797707,
+          "median_point_to_plane_mm": 0.31671985411027026,
+          "translation_mm": 0.07569623736014217,
+          "rotation_deg": 0.010231725135892142
+        },
+        {
+          "iteration": 36,
+          "correspondences": 7847,
+          "feature_correspondences": 3488,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9942943308244793,
+          "median_point_to_plane_mm": 0.31586401387224783,
+          "translation_mm": 0.1119815071687279,
+          "rotation_deg": 0.011931254350852136
+        },
+        {
+          "iteration": 37,
+          "correspondences": 7853,
+          "feature_correspondences": 3494,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9942586704692613,
+          "median_point_to_plane_mm": 0.31685137013698683,
+          "translation_mm": 0.09188697443266275,
+          "rotation_deg": 0.00805788046373434
+        },
+        {
+          "iteration": 38,
+          "correspondences": 7841,
+          "feature_correspondences": 3482,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9943457812753768,
+          "median_point_to_plane_mm": 0.3115718427890724,
+          "translation_mm": 0.0892007538125413,
+          "rotation_deg": 0.015896497592661946
+        },
+        {
+          "iteration": 39,
+          "correspondences": 7848,
+          "feature_correspondences": 3489,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.99433998819409,
+          "median_point_to_plane_mm": 0.3144562544837687,
+          "translation_mm": 0.062086712957070474,
+          "rotation_deg": 0.01375698829890349
+        },
+        {
+          "iteration": 40,
+          "correspondences": 7849,
+          "feature_correspondences": 3490,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9943411605181969,
+          "median_point_to_plane_mm": 0.31491134556080286,
+          "translation_mm": 0.06718478793748879,
+          "rotation_deg": 0.013818866316339306
+        },
+        {
+          "iteration": 41,
+          "correspondences": 7843,
+          "feature_correspondences": 3484,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9943822743605781,
+          "median_point_to_plane_mm": 0.313800250857314,
+          "translation_mm": 0.05831242218783944,
+          "rotation_deg": 0.006570071778304237
+        },
+        {
+          "iteration": 42,
+          "correspondences": 7845,
+          "feature_correspondences": 3486,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944099599188567,
+          "median_point_to_plane_mm": 0.3117988621656317,
+          "translation_mm": 0.05948860060064132,
+          "rotation_deg": 0.01017276365189682
+        },
+        {
+          "iteration": 43,
+          "correspondences": 7845,
+          "feature_correspondences": 3486,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944654338092549,
+          "median_point_to_plane_mm": 0.31071502587833427,
+          "translation_mm": 0.04779661199969867,
+          "rotation_deg": 0.00402730847934401
+        },
+        {
+          "iteration": 44,
+          "correspondences": 7844,
+          "feature_correspondences": 3485,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944614494007911,
+          "median_point_to_plane_mm": 0.3092813705331878,
+          "translation_mm": 0.0628526864257404,
+          "rotation_deg": 0.004946283940184633
+        },
+        {
+          "iteration": 45,
+          "correspondences": 7839,
+          "feature_correspondences": 3480,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944642417403103,
+          "median_point_to_plane_mm": 0.31099880867740104,
+          "translation_mm": 0.10685243928669858,
+          "rotation_deg": 0.011920173315577438
+        },
+        {
+          "iteration": 46,
+          "correspondences": 7841,
+          "feature_correspondences": 3482,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.994381732123959,
+          "median_point_to_plane_mm": 0.3097387207439377,
+          "translation_mm": 0.10881236923385176,
+          "rotation_deg": 0.00839675220722458
+        },
+        {
+          "iteration": 47,
+          "correspondences": 7846,
+          "feature_correspondences": 3487,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944061702775434,
+          "median_point_to_plane_mm": 0.30948642804720194,
+          "translation_mm": 0.08855729083364924,
+          "rotation_deg": 0.006147817526864705
+        },
+        {
+          "iteration": 48,
+          "correspondences": 7843,
+          "feature_correspondences": 3484,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.994449022649287,
+          "median_point_to_plane_mm": 0.30852522852591674,
+          "translation_mm": 0.023002116475270024,
+          "rotation_deg": 0.0021306975062250332
+        },
+        {
+          "iteration": 49,
+          "correspondences": 7844,
+          "feature_correspondences": 3485,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.994469256659486,
+          "median_point_to_plane_mm": 0.3078539120029183,
+          "translation_mm": 0.036000208033263634,
+          "rotation_deg": 0.0031414876661188295
+        },
+        {
+          "iteration": 50,
+          "correspondences": 7842,
+          "feature_correspondences": 3483,
+          "plane_correspondences": 4359,
+          "mean_similarity": 0.9944448147099278,
+          "median_point_to_plane_mm": 0.3071524411054577,
+          "translation_mm": 0.03593412382319246,
+          "rotation_deg": 0.0028524745202941943
+        }
+      ],
+      "transformed_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_7_transformed.pcd",
+      "after_global_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_7_after_global_icp.pcd",
+      "source_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_7_high_curvature.pcd",
+      "target_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/target_before_scan_7_high_curvature.pcd",
+      "kept": true,
+      "reject_reasons": [],
+      "target_points_after_registration": 121806
+    },
+    {
+      "step": 7,
+      "source_index": 7,
+      "source": "coarse_scan_8",
+      "source_global_name": "coarse:coarse_scan_8",
+      "target_frames_before_registration": [
+        "coarse_scan_1",
+        "coarse_scan_2",
+        "coarse_scan_3",
+        "coarse_scan_4",
+        "coarse_scan_7"
+      ],
+      "target_points_before_registration": 121806,
+      "global_fitness": 1.0,
+      "global_rmse_mm": 0.7127815484472062,
+      "global_translation_mm": 5.28616718378676,
+      "global_rotation_deg": 0.6805735518535744,
+      "T_global": [
+        [
+          0.9999422255137854,
+          -0.009944698467920574,
+          0.004080270446923209,
+          0.0023888219839742417
+        ],
+        [
+          0.009965193079227814,
+          0.9999376766921535,
+          -0.005033652589525296,
+          -0.0026101591677005873
+        ],
+        [
+          -0.004029957993776952,
+          0.0050740224556522105,
+          0.9999790066469834,
+          0.003927360709572523
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "delta_T_curvature_similarity": [
+        [
+          0.9999807742828714,
+          0.005981030967817385,
+          0.0016365613922626695,
+          -0.0014876229404510723
+        ],
+        [
+          -0.005977446229173198,
+          0.9999797442481301,
+          -0.002186602392216401,
+          0.005564524580548407
+        ],
+        [
+          -0.0016496063791033384,
+          0.002176777895494346,
+          0.9999962702114379,
+          0.0011404688947985091
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "refinement_translation_mm": 5.87176507708599,
+      "refinement_rotation_deg": 0.3766360332243108,
+      "T_final": [
+        [
+          0.9999760077621548,
+          -0.003955545114523368,
+          0.005686612604130232,
+          0.0008919690408052611
+        ],
+        [
+          0.0039967022572507584,
+          0.9999657712334067,
+          -0.0072444967144048855,
+          0.0029315516523013407
+        ],
+        [
+          -0.005657762024808854,
+          0.007267050600147684,
+          0.9999575889528739,
+          0.005058192603382699
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "final_translation_mm": 5.913959441252639,
+      "final_rotation_deg": 0.5747680473819086,
+      "final_rmse_mm": 0.7265935763474471,
+      "final_fitness": 1.0,
+      "final_overlap_ratio": 0.9999267747958848,
+      "source_curvature_threshold": 136.51963616256722,
+      "target_curvature_threshold": 557.4664484763605,
+      "refinement_iterations": [
+        {
+          "iteration": 1,
+          "correspondences": 8500,
+          "feature_correspondences": 3823,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9958924787627347,
+          "median_point_to_plane_mm": 0.26958986803061774,
+          "translation_mm": 1.1168523098711187,
+          "rotation_deg": 0.09540746768080925
+        },
+        {
+          "iteration": 2,
+          "correspondences": 8509,
+          "feature_correspondences": 3832,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9959276822952774,
+          "median_point_to_plane_mm": 0.2726637053868324,
+          "translation_mm": 0.9139361766911791,
+          "rotation_deg": 0.06937622599283928
+        },
+        {
+          "iteration": 3,
+          "correspondences": 8510,
+          "feature_correspondences": 3833,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9959225915144799,
+          "median_point_to_plane_mm": 0.26933013119740307,
+          "translation_mm": 0.765484826339762,
+          "rotation_deg": 0.051648362489356045
+        },
+        {
+          "iteration": 4,
+          "correspondences": 8509,
+          "feature_correspondences": 3832,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9961017304725006,
+          "median_point_to_plane_mm": 0.26874571228617977,
+          "translation_mm": 0.576864523904777,
+          "rotation_deg": 0.03733109950696606
+        },
+        {
+          "iteration": 5,
+          "correspondences": 8506,
+          "feature_correspondences": 3829,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.996003537250423,
+          "median_point_to_plane_mm": 0.26924214298148663,
+          "translation_mm": 0.46892077430840534,
+          "rotation_deg": 0.02934049149199958
+        },
+        {
+          "iteration": 6,
+          "correspondences": 8497,
+          "feature_correspondences": 3820,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9959950998863127,
+          "median_point_to_plane_mm": 0.2716500462349821,
+          "translation_mm": 0.527076951952952,
+          "rotation_deg": 0.03545580291768668
+        },
+        {
+          "iteration": 7,
+          "correspondences": 8500,
+          "feature_correspondences": 3823,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9960360282443901,
+          "median_point_to_plane_mm": 0.27098594097934625,
+          "translation_mm": 0.408666360113678,
+          "rotation_deg": 0.027377419344642138
+        },
+        {
+          "iteration": 8,
+          "correspondences": 8499,
+          "feature_correspondences": 3822,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9960884508645741,
+          "median_point_to_plane_mm": 0.2733002585133046,
+          "translation_mm": 0.17048405528177907,
+          "rotation_deg": 0.008171209671026218
+        },
+        {
+          "iteration": 9,
+          "correspondences": 8497,
+          "feature_correspondences": 3820,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9960496339760591,
+          "median_point_to_plane_mm": 0.27474364519337535,
+          "translation_mm": 0.2179034385126436,
+          "rotation_deg": 0.013547967644105607
+        },
+        {
+          "iteration": 10,
+          "correspondences": 8496,
+          "feature_correspondences": 3819,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9960352188733145,
+          "median_point_to_plane_mm": 0.26968923952034424,
+          "translation_mm": 0.15135239349497245,
+          "rotation_deg": 0.012471848695944214
+        },
+        {
+          "iteration": 11,
+          "correspondences": 8498,
+          "feature_correspondences": 3821,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9960307011739746,
+          "median_point_to_plane_mm": 0.26921216010197846,
+          "translation_mm": 0.06316772543770142,
+          "rotation_deg": 0.004383620003143323
+        },
+        {
+          "iteration": 12,
+          "correspondences": 8496,
+          "feature_correspondences": 3819,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9960661433639219,
+          "median_point_to_plane_mm": 0.2696775041732889,
+          "translation_mm": 0.047024871356036516,
+          "rotation_deg": 0.00512017677091592
+        },
+        {
+          "iteration": 13,
+          "correspondences": 8502,
+          "feature_correspondences": 3825,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9960643056200071,
+          "median_point_to_plane_mm": 0.27121468078144734,
+          "translation_mm": 0.07481375616187884,
+          "rotation_deg": 0.006566568963756731
+        },
+        {
+          "iteration": 14,
+          "correspondences": 8496,
+          "feature_correspondences": 3819,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9960674670044287,
+          "median_point_to_plane_mm": 0.2695678781621802,
+          "translation_mm": 0.04945696887493728,
+          "rotation_deg": 0.005406164664817149
+        },
+        {
+          "iteration": 15,
+          "correspondences": 8494,
+          "feature_correspondences": 3817,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9960577404454243,
+          "median_point_to_plane_mm": 0.2696234450913282,
+          "translation_mm": 0.04208049545586675,
+          "rotation_deg": 0.0019877924723080346
+        },
+        {
+          "iteration": 16,
+          "correspondences": 8501,
+          "feature_correspondences": 3824,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9960693553400645,
+          "median_point_to_plane_mm": 0.26971451052019474,
+          "translation_mm": 0.0462409909106606,
+          "rotation_deg": 0.00963924082326441
+        },
+        {
+          "iteration": 17,
+          "correspondences": 8506,
+          "feature_correspondences": 3829,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9960640649575075,
+          "median_point_to_plane_mm": 0.2695119179641198,
+          "translation_mm": 0.08176861908753595,
+          "rotation_deg": 0.008237168541652904
+        },
+        {
+          "iteration": 18,
+          "correspondences": 8503,
+          "feature_correspondences": 3826,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9960320573889265,
+          "median_point_to_plane_mm": 0.2699526255702372,
+          "translation_mm": 0.039945868653076505,
+          "rotation_deg": 0.0037294561283743514
+        },
+        {
+          "iteration": 19,
+          "correspondences": 8506,
+          "feature_correspondences": 3829,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9959929709351416,
+          "median_point_to_plane_mm": 0.27027614833707747,
+          "translation_mm": 0.10725349318830266,
+          "rotation_deg": 0.013658143398397332
+        },
+        {
+          "iteration": 20,
+          "correspondences": 8503,
+          "feature_correspondences": 3826,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9960004143547795,
+          "median_point_to_plane_mm": 0.2702743874952264,
+          "translation_mm": 0.11594289229232264,
+          "rotation_deg": 0.008254874610802553
+        },
+        {
+          "iteration": 21,
+          "correspondences": 8502,
+          "feature_correspondences": 3825,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9959471602571422,
+          "median_point_to_plane_mm": 0.2703179488924719,
+          "translation_mm": 0.10989560261160364,
+          "rotation_deg": 0.008489060340897152
+        },
+        {
+          "iteration": 22,
+          "correspondences": 8507,
+          "feature_correspondences": 3830,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9959372434459515,
+          "median_point_to_plane_mm": 0.2687992702651706,
+          "translation_mm": 0.13223656005618048,
+          "rotation_deg": 0.008747047325054479
+        },
+        {
+          "iteration": 23,
+          "correspondences": 8513,
+          "feature_correspondences": 3836,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9959544209107126,
+          "median_point_to_plane_mm": 0.26984821557061994,
+          "translation_mm": 0.09266262632171271,
+          "rotation_deg": 0.007127951985852151
+        },
+        {
+          "iteration": 24,
+          "correspondences": 8507,
+          "feature_correspondences": 3830,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9959880792327857,
+          "median_point_to_plane_mm": 0.2701068384553959,
+          "translation_mm": 0.12126921129189469,
+          "rotation_deg": 0.008474773937623012
+        },
+        {
+          "iteration": 25,
+          "correspondences": 8504,
+          "feature_correspondences": 3827,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9960187208509517,
+          "median_point_to_plane_mm": 0.2696402875793788,
+          "translation_mm": 0.03248245885438373,
+          "rotation_deg": 0.003168993471574695
+        },
+        {
+          "iteration": 26,
+          "correspondences": 8503,
+          "feature_correspondences": 3826,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9960128303059645,
+          "median_point_to_plane_mm": 0.2703082488474946,
+          "translation_mm": 0.028186555616439336,
+          "rotation_deg": 0.0037676663785834964
+        },
+        {
+          "iteration": 27,
+          "correspondences": 8505,
+          "feature_correspondences": 3828,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.9959851858562575,
+          "median_point_to_plane_mm": 0.26982794204823884,
+          "translation_mm": 0.037868526777815784,
+          "rotation_deg": 0.002887086969573182
+        },
+        {
+          "iteration": 28,
+          "correspondences": 8505,
+          "feature_correspondences": 3828,
+          "plane_correspondences": 4677,
+          "mean_similarity": 0.995989478765823,
+          "median_point_to_plane_mm": 0.27028545142948995,
+          "translation_mm": 0.009937740398240054,
+          "rotation_deg": 0.003050146110572037
+        }
+      ],
+      "transformed_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_8_transformed.pcd",
+      "after_global_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_8_after_global_icp.pcd",
+      "source_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_8_high_curvature.pcd",
+      "target_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/target_before_scan_8_high_curvature.pcd",
+      "kept": true,
+      "reject_reasons": [],
+      "target_points_after_registration": 149119
+    },
+    {
+      "step": 8,
+      "source_index": 8,
+      "source": "coarse_scan_9",
+      "source_global_name": "coarse:coarse_scan_9",
+      "target_frames_before_registration": [
+        "coarse_scan_1",
+        "coarse_scan_2",
+        "coarse_scan_3",
+        "coarse_scan_4",
+        "coarse_scan_7",
+        "coarse_scan_8"
+      ],
+      "target_points_before_registration": 149119,
+      "global_fitness": 1.0,
+      "global_rmse_mm": 0.5213557219732782,
+      "global_translation_mm": 2.4427200979559074,
+      "global_rotation_deg": 0.8509241059141659,
+      "T_global": [
+        [
+          0.999973217796308,
+          -0.0073176823157170825,
+          0.00012335162583330508,
+          0.001507541226963253
+        ],
+        [
+          0.007318665308794225,
+          0.9998897224732127,
+          -0.012922075318616047,
+          0.0017451797494823912
+        ],
+        [
+          -2.877838087968308e-05,
+          0.012922632006227501,
+          0.9999164988907009,
+          0.0008053251318321223
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "delta_T_curvature_similarity": [
+        [
+          0.9999900922322578,
+          0.004447612513490348,
+          -0.00018487901672937108,
+          -0.0003008964496651234
+        ],
+        [
+          -0.004447680349104045,
+          0.9999900412560349,
+          -0.0003681416381976465,
+          0.003379405740164612
+        ],
+        [
+          0.00018323982420979395,
+          0.0003689602735054683,
+          0.9999999151457385,
+          -0.00026269909769977175
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "refinement_translation_mm": 3.402930008979156,
+      "refinement_rotation_deg": 0.25592299581897854,
+      "T_final": [
+        [
+          0.9999958662018459,
+          -0.0028728768955369015,
+          -0.00011898555931968388,
+          0.0012142428365033583
+        ],
+        [
+          0.0028710417881775514,
+          0.9999075541803932,
+          -0.013290606157541178,
+          0.005117566574644762
+        ],
+        [
+          0.00015715683495981034,
+          0.013290209604344974,
+          0.9999116689140113,
+          0.0005435461093841842
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "final_translation_mm": 5.287656918233985,
+      "final_rotation_deg": 0.7791247566893303,
+      "final_rmse_mm": 0.5312736991739466,
+      "final_fitness": 1.0,
+      "final_overlap_ratio": 1.0,
+      "source_curvature_threshold": 130.17594039572964,
+      "target_curvature_threshold": 625.3270425890687,
+      "refinement_iterations": [
+        {
+          "iteration": 1,
+          "correspondences": 8569,
+          "feature_correspondences": 3898,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954588558533219,
+          "median_point_to_plane_mm": 0.22142676250407262,
+          "translation_mm": 0.8158179438461265,
+          "rotation_deg": 0.0648040969453247
+        },
+        {
+          "iteration": 2,
+          "correspondences": 8565,
+          "feature_correspondences": 3894,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954946788632545,
+          "median_point_to_plane_mm": 0.22104190894287473,
+          "translation_mm": 0.6535064643852483,
+          "rotation_deg": 0.05272577621237082
+        },
+        {
+          "iteration": 3,
+          "correspondences": 8569,
+          "feature_correspondences": 3898,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954686565626353,
+          "median_point_to_plane_mm": 0.2181052016972494,
+          "translation_mm": 0.4032613586899577,
+          "rotation_deg": 0.03340128289444845
+        },
+        {
+          "iteration": 4,
+          "correspondences": 8570,
+          "feature_correspondences": 3899,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954694148283569,
+          "median_point_to_plane_mm": 0.22070720973381255,
+          "translation_mm": 0.28077163002097233,
+          "rotation_deg": 0.02211054477503389
+        },
+        {
+          "iteration": 5,
+          "correspondences": 8572,
+          "feature_correspondences": 3901,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954837789271899,
+          "median_point_to_plane_mm": 0.22354304072784328,
+          "translation_mm": 0.2865157630156343,
+          "rotation_deg": 0.021916316851526507
+        },
+        {
+          "iteration": 6,
+          "correspondences": 8575,
+          "feature_correspondences": 3904,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954648312400012,
+          "median_point_to_plane_mm": 0.22327029126042464,
+          "translation_mm": 0.1937817092014901,
+          "rotation_deg": 0.01423000779722778
+        },
+        {
+          "iteration": 7,
+          "correspondences": 8574,
+          "feature_correspondences": 3903,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954960750827816,
+          "median_point_to_plane_mm": 0.22335031421496365,
+          "translation_mm": 0.1294057622800679,
+          "rotation_deg": 0.009228666038345695
+        },
+        {
+          "iteration": 8,
+          "correspondences": 8573,
+          "feature_correspondences": 3902,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954852264534639,
+          "median_point_to_plane_mm": 0.2230674646268645,
+          "translation_mm": 0.05818914931992358,
+          "rotation_deg": 0.0041274579216738425
+        },
+        {
+          "iteration": 9,
+          "correspondences": 8573,
+          "feature_correspondences": 3902,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954979592068466,
+          "median_point_to_plane_mm": 0.223786013377933,
+          "translation_mm": 0.04907659291862729,
+          "rotation_deg": 0.003221330355145646
+        },
+        {
+          "iteration": 10,
+          "correspondences": 8573,
+          "feature_correspondences": 3902,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954976715411299,
+          "median_point_to_plane_mm": 0.22374703426082357,
+          "translation_mm": 0.04184164367346154,
+          "rotation_deg": 0.003296251714451733
+        },
+        {
+          "iteration": 11,
+          "correspondences": 8573,
+          "feature_correspondences": 3902,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954990839749666,
+          "median_point_to_plane_mm": 0.22405828678007364,
+          "translation_mm": 0.07752181439503089,
+          "rotation_deg": 0.005547427096717906
+        },
+        {
+          "iteration": 12,
+          "correspondences": 8571,
+          "feature_correspondences": 3900,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954815538742062,
+          "median_point_to_plane_mm": 0.22522258004126774,
+          "translation_mm": 0.01995720890429362,
+          "rotation_deg": 0.0012765094478654013
+        },
+        {
+          "iteration": 13,
+          "correspondences": 8568,
+          "feature_correspondences": 3897,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954988635098908,
+          "median_point_to_plane_mm": 0.2262820848727422,
+          "translation_mm": 0.01933036290564076,
+          "rotation_deg": 0.0020083285165835587
+        },
+        {
+          "iteration": 14,
+          "correspondences": 8567,
+          "feature_correspondences": 3896,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954863441262576,
+          "median_point_to_plane_mm": 0.22542890571109273,
+          "translation_mm": 0.040456184883941294,
+          "rotation_deg": 0.0027617621426290766
+        },
+        {
+          "iteration": 15,
+          "correspondences": 8566,
+          "feature_correspondences": 3895,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954902885640875,
+          "median_point_to_plane_mm": 0.22511464334926395,
+          "translation_mm": 0.05549861856925372,
+          "rotation_deg": 0.004149712105226951
+        },
+        {
+          "iteration": 16,
+          "correspondences": 8563,
+          "feature_correspondences": 3892,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9955058579836235,
+          "median_point_to_plane_mm": 0.22654642545387937,
+          "translation_mm": 0.09111553196298239,
+          "rotation_deg": 0.008285312855404067
+        },
+        {
+          "iteration": 17,
+          "correspondences": 8564,
+          "feature_correspondences": 3893,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9955022327061528,
+          "median_point_to_plane_mm": 0.2261994890205269,
+          "translation_mm": 0.051687518094436745,
+          "rotation_deg": 0.006252163090978968
+        },
+        {
+          "iteration": 18,
+          "correspondences": 8566,
+          "feature_correspondences": 3895,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954817882029317,
+          "median_point_to_plane_mm": 0.2256495867000656,
+          "translation_mm": 0.04862590890930332,
+          "rotation_deg": 0.004755105737778008
+        },
+        {
+          "iteration": 19,
+          "correspondences": 8568,
+          "feature_correspondences": 3897,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954739757796234,
+          "median_point_to_plane_mm": 0.22553670403719478,
+          "translation_mm": 0.035598797358928604,
+          "rotation_deg": 0.004162316766637463
+        },
+        {
+          "iteration": 20,
+          "correspondences": 8566,
+          "feature_correspondences": 3895,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954801120876751,
+          "median_point_to_plane_mm": 0.22565852860128346,
+          "translation_mm": 0.04704523798175117,
+          "rotation_deg": 0.005436651804712125
+        },
+        {
+          "iteration": 21,
+          "correspondences": 8564,
+          "feature_correspondences": 3893,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954655334832192,
+          "median_point_to_plane_mm": 0.22503609503746294,
+          "translation_mm": 0.04269560297372413,
+          "rotation_deg": 0.004274093831787938
+        },
+        {
+          "iteration": 22,
+          "correspondences": 8564,
+          "feature_correspondences": 3893,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954731062787469,
+          "median_point_to_plane_mm": 0.2249904452453964,
+          "translation_mm": 0.020716449310334,
+          "rotation_deg": 0.003191151456049905
+        },
+        {
+          "iteration": 23,
+          "correspondences": 8565,
+          "feature_correspondences": 3894,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954759297346722,
+          "median_point_to_plane_mm": 0.22529998380091984,
+          "translation_mm": 0.01011100029765689,
+          "rotation_deg": 0.0009342790305606771
+        },
+        {
+          "iteration": 24,
+          "correspondences": 8565,
+          "feature_correspondences": 3894,
+          "plane_correspondences": 4671,
+          "mean_similarity": 0.9954758608062372,
+          "median_point_to_plane_mm": 0.2253591462977795,
+          "translation_mm": 0.006942452524979104,
+          "rotation_deg": 0.0005779124170103257
+        }
+      ],
+      "transformed_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_9_transformed.pcd",
+      "after_global_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_9_after_global_icp.pcd",
+      "source_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_9_high_curvature.pcd",
+      "target_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/target_before_scan_9_high_curvature.pcd",
+      "kept": true,
+      "reject_reasons": [],
+      "target_points_after_registration": 176606
+    },
+    {
+      "step": 9,
+      "source_index": 9,
+      "source": "coarse_scan_10",
+      "source_global_name": "coarse:coarse_scan_10",
+      "target_frames_before_registration": [
+        "coarse_scan_1",
+        "coarse_scan_2",
+        "coarse_scan_3",
+        "coarse_scan_4",
+        "coarse_scan_7",
+        "coarse_scan_8",
+        "coarse_scan_9"
+      ],
+      "target_points_before_registration": 176606,
+      "global_fitness": 1.0,
+      "global_rmse_mm": 1.5632858068413356,
+      "global_translation_mm": 30.907791526230596,
+      "global_rotation_deg": 1.9725282647030735,
+      "T_global": [
+        [
+          0.9994086151973115,
+          -0.03242077581496262,
+          0.011459195650151533,
+          -0.002873068752954189
+        ],
+        [
+          0.03240320822239208,
+          0.9994734059993661,
+          0.0017154582251419942,
+          -0.020162666261815277
+        ],
+        [
+          -0.011508777793007342,
+          -0.0013431290265050093,
+          0.9999328697658306,
+          0.02324874065803105
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "delta_T_curvature_similarity": [
+        [
+          0.9997188944758915,
+          0.021419755624276268,
+          0.010164944510242468,
+          -0.00013189359512113584
+        ],
+        [
+          -0.02160510890057727,
+          0.9995956019220961,
+          0.018489237069059535,
+          0.012894151843643169
+        ],
+        [
+          -0.00976479888652196,
+          -0.018703654375495003,
+          0.9997773862294081,
+          0.006696099576966478
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "refinement_translation_mm": 14.529772786661571,
+      "refinement_rotation_deg": 1.7266728437315124,
+      "T_final": [
+        [
+          0.9997047586286574,
+          -0.011016838878340192,
+          0.02165698123805581,
+          -0.0031997119379177453
+        ],
+        [
+          0.010584983938765943,
+          0.9997448418362019,
+          0.019955183209443953,
+          -0.00676843623382057
+        ],
+        [
+          -0.02187129832069592,
+          -0.01972005281522084,
+          0.9995662888606895,
+          0.030344835224787328
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "final_translation_mm": 31.25474220588681,
+      "final_rotation_deg": 1.7974731565835436,
+      "final_rmse_mm": 1.7414190690961546,
+      "final_fitness": 1.0,
+      "final_overlap_ratio": 1.0,
+      "source_curvature_threshold": 136.31415318445144,
+      "target_curvature_threshold": 693.0026178570881,
+      "refinement_iterations": [
+        {
+          "iteration": 1,
+          "correspondences": 2408,
+          "feature_correspondences": 1062,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968567559615698,
+          "median_point_to_plane_mm": 0.7848648368765276,
+          "translation_mm": 7.762126709710871,
+          "rotation_deg": 0.9791301525352625
+        },
+        {
+          "iteration": 2,
+          "correspondences": 2416,
+          "feature_correspondences": 1070,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9969373757651285,
+          "median_point_to_plane_mm": 0.6951839117095625,
+          "translation_mm": 3.5585377037912984,
+          "rotation_deg": 0.41025631401630896
+        },
+        {
+          "iteration": 3,
+          "correspondences": 2418,
+          "feature_correspondences": 1072,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.996705842418679,
+          "median_point_to_plane_mm": 0.6736112268885426,
+          "translation_mm": 0.9888408401284845,
+          "rotation_deg": 0.1642652830283848
+        },
+        {
+          "iteration": 4,
+          "correspondences": 2417,
+          "feature_correspondences": 1071,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968007762122998,
+          "median_point_to_plane_mm": 0.6741942995355857,
+          "translation_mm": 0.9403374919048629,
+          "rotation_deg": 0.08797821901631388
+        },
+        {
+          "iteration": 5,
+          "correspondences": 2419,
+          "feature_correspondences": 1073,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9969254851064625,
+          "median_point_to_plane_mm": 0.6693273866131331,
+          "translation_mm": 0.9279585793756724,
+          "rotation_deg": 0.07913763497483449
+        },
+        {
+          "iteration": 6,
+          "correspondences": 2421,
+          "feature_correspondences": 1075,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968708439824505,
+          "median_point_to_plane_mm": 0.6782642334495461,
+          "translation_mm": 0.2664700146447704,
+          "rotation_deg": 0.024747135258056177
+        },
+        {
+          "iteration": 7,
+          "correspondences": 2426,
+          "feature_correspondences": 1080,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968539178701576,
+          "median_point_to_plane_mm": 0.6862021270361542,
+          "translation_mm": 0.13975901724530188,
+          "rotation_deg": 0.020193405377833075
+        },
+        {
+          "iteration": 8,
+          "correspondences": 2428,
+          "feature_correspondences": 1082,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968754156800721,
+          "median_point_to_plane_mm": 0.6858705645221543,
+          "translation_mm": 0.07321722901994665,
+          "rotation_deg": 0.01560913686497951
+        },
+        {
+          "iteration": 9,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.996897643796004,
+          "median_point_to_plane_mm": 0.679852491393606,
+          "translation_mm": 0.024523160518640556,
+          "rotation_deg": 0.0019563293504110016
+        },
+        {
+          "iteration": 10,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968915199141735,
+          "median_point_to_plane_mm": 0.6811226674693087,
+          "translation_mm": 0.06613211922560408,
+          "rotation_deg": 0.005738050488525455
+        },
+        {
+          "iteration": 11,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968911646095792,
+          "median_point_to_plane_mm": 0.6838580785895609,
+          "translation_mm": 0.06276658464445264,
+          "rotation_deg": 0.007159073428785406
+        },
+        {
+          "iteration": 12,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9969016390852227,
+          "median_point_to_plane_mm": 0.6818118621832158,
+          "translation_mm": 0.10208046431495241,
+          "rotation_deg": 0.009939140047059413
+        },
+        {
+          "iteration": 13,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968937229453595,
+          "median_point_to_plane_mm": 0.6822463463070171,
+          "translation_mm": 0.10149554050420592,
+          "rotation_deg": 0.01191195309965766
+        },
+        {
+          "iteration": 14,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9969038370594544,
+          "median_point_to_plane_mm": 0.6807313389335459,
+          "translation_mm": 0.06179080799200701,
+          "rotation_deg": 0.013891918945148667
+        },
+        {
+          "iteration": 15,
+          "correspondences": 2428,
+          "feature_correspondences": 1082,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968937830784759,
+          "median_point_to_plane_mm": 0.684435241649906,
+          "translation_mm": 0.08694192917369403,
+          "rotation_deg": 0.018247534391648907
+        },
+        {
+          "iteration": 16,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9969035511590936,
+          "median_point_to_plane_mm": 0.682410316986432,
+          "translation_mm": 0.10565446630424395,
+          "rotation_deg": 0.015980490672907077
+        },
+        {
+          "iteration": 17,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968932182078105,
+          "median_point_to_plane_mm": 0.685535408951881,
+          "translation_mm": 0.12818549448235253,
+          "rotation_deg": 0.013397422021571658
+        },
+        {
+          "iteration": 18,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9969034444415181,
+          "median_point_to_plane_mm": 0.6818089208962815,
+          "translation_mm": 0.14726015047797605,
+          "rotation_deg": 0.0143639858332515
+        },
+        {
+          "iteration": 19,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968883587684375,
+          "median_point_to_plane_mm": 0.681402639144837,
+          "translation_mm": 0.11091533177555454,
+          "rotation_deg": 0.01148647663727671
+        },
+        {
+          "iteration": 20,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968776895146328,
+          "median_point_to_plane_mm": 0.6812243236622352,
+          "translation_mm": 0.09140454807907056,
+          "rotation_deg": 0.012029255297230805
+        },
+        {
+          "iteration": 21,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968935766794881,
+          "median_point_to_plane_mm": 0.6820388866577987,
+          "translation_mm": 0.11883548740326634,
+          "rotation_deg": 0.016463586849227267
+        },
+        {
+          "iteration": 22,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9969037667929644,
+          "median_point_to_plane_mm": 0.6822575618406359,
+          "translation_mm": 0.11445879063130707,
+          "rotation_deg": 0.013919396964743959
+        },
+        {
+          "iteration": 23,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968932971962605,
+          "median_point_to_plane_mm": 0.6832799413480035,
+          "translation_mm": 0.08262366471624358,
+          "rotation_deg": 0.010848073856001188
+        },
+        {
+          "iteration": 24,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9969023396777531,
+          "median_point_to_plane_mm": 0.680709803058231,
+          "translation_mm": 0.09721832318499955,
+          "rotation_deg": 0.01406951757185144
+        },
+        {
+          "iteration": 25,
+          "correspondences": 2428,
+          "feature_correspondences": 1082,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968948295838181,
+          "median_point_to_plane_mm": 0.68571089908489,
+          "translation_mm": 0.15737636240060798,
+          "rotation_deg": 0.019332591316214558
+        },
+        {
+          "iteration": 26,
+          "correspondences": 2430,
+          "feature_correspondences": 1084,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968720153171253,
+          "median_point_to_plane_mm": 0.6823365642265729,
+          "translation_mm": 0.19036902089642882,
+          "rotation_deg": 0.01820468432990824
+        },
+        {
+          "iteration": 27,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968960879438841,
+          "median_point_to_plane_mm": 0.6801705529633317,
+          "translation_mm": 0.12775169010937099,
+          "rotation_deg": 0.012235414645004042
+        },
+        {
+          "iteration": 28,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9969037111496909,
+          "median_point_to_plane_mm": 0.6804735014842036,
+          "translation_mm": 0.09348391880360958,
+          "rotation_deg": 0.012690492524854591
+        },
+        {
+          "iteration": 29,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968932182078105,
+          "median_point_to_plane_mm": 0.6853749855833812,
+          "translation_mm": 0.1301297535234562,
+          "rotation_deg": 0.014485246526527856
+        },
+        {
+          "iteration": 30,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9969034444415181,
+          "median_point_to_plane_mm": 0.6813269133924944,
+          "translation_mm": 0.14810294189369316,
+          "rotation_deg": 0.014406994231297576
+        },
+        {
+          "iteration": 31,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968883587684375,
+          "median_point_to_plane_mm": 0.6825221935839952,
+          "translation_mm": 0.11270920174831695,
+          "rotation_deg": 0.011963240838779013
+        },
+        {
+          "iteration": 32,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968775390347767,
+          "median_point_to_plane_mm": 0.681521099287889,
+          "translation_mm": 0.11433176912430726,
+          "rotation_deg": 0.011958534188976848
+        },
+        {
+          "iteration": 33,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968883587684375,
+          "median_point_to_plane_mm": 0.681402339233561,
+          "translation_mm": 0.11585225887371983,
+          "rotation_deg": 0.012042883872531515
+        },
+        {
+          "iteration": 34,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968776895146328,
+          "median_point_to_plane_mm": 0.6812243501058421,
+          "translation_mm": 0.09139979955927259,
+          "rotation_deg": 0.012020618587017775
+        },
+        {
+          "iteration": 35,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968935766794881,
+          "median_point_to_plane_mm": 0.6820388834886818,
+          "translation_mm": 0.11883556095675844,
+          "rotation_deg": 0.01646382456716242
+        },
+        {
+          "iteration": 36,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9969037667929644,
+          "median_point_to_plane_mm": 0.6822575618566118,
+          "translation_mm": 0.1144587902775443,
+          "rotation_deg": 0.013919391698011716
+        },
+        {
+          "iteration": 37,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968932971962605,
+          "median_point_to_plane_mm": 0.6832799413496005,
+          "translation_mm": 0.08262366487836947,
+          "rotation_deg": 0.010848074028524194
+        },
+        {
+          "iteration": 38,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9969023396777531,
+          "median_point_to_plane_mm": 0.6807098030581971,
+          "translation_mm": 0.09721832317947188,
+          "rotation_deg": 0.014069517566780085
+        },
+        {
+          "iteration": 39,
+          "correspondences": 2428,
+          "feature_correspondences": 1082,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968948295838181,
+          "median_point_to_plane_mm": 0.6857108990850611,
+          "translation_mm": 0.15737636240058342,
+          "rotation_deg": 0.01933259131633556
+        },
+        {
+          "iteration": 40,
+          "correspondences": 2430,
+          "feature_correspondences": 1084,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968720153171253,
+          "median_point_to_plane_mm": 0.6823365642266147,
+          "translation_mm": 0.19036902089645164,
+          "rotation_deg": 0.01820468432990874
+        },
+        {
+          "iteration": 41,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968960879438841,
+          "median_point_to_plane_mm": 0.6801705529632223,
+          "translation_mm": 0.12775169010939746,
+          "rotation_deg": 0.012235414645006258
+        },
+        {
+          "iteration": 42,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9969037111496909,
+          "median_point_to_plane_mm": 0.680473501484159,
+          "translation_mm": 0.09348391880360414,
+          "rotation_deg": 0.012690492524849828
+        },
+        {
+          "iteration": 43,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968932182078105,
+          "median_point_to_plane_mm": 0.6853749855834741,
+          "translation_mm": 0.13012975352346104,
+          "rotation_deg": 0.014485246526526658
+        },
+        {
+          "iteration": 44,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9969034444415181,
+          "median_point_to_plane_mm": 0.6813269133925491,
+          "translation_mm": 0.14810294189367926,
+          "rotation_deg": 0.014406994231295846
+        },
+        {
+          "iteration": 45,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968883587684375,
+          "median_point_to_plane_mm": 0.6825221935841074,
+          "translation_mm": 0.11270920174828644,
+          "rotation_deg": 0.011963240838776848
+        },
+        {
+          "iteration": 46,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968775390347767,
+          "median_point_to_plane_mm": 0.6815210992879435,
+          "translation_mm": 0.11433176912428603,
+          "rotation_deg": 0.011958534188976808
+        },
+        {
+          "iteration": 47,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968883587684375,
+          "median_point_to_plane_mm": 0.6814023392335579,
+          "translation_mm": 0.11585225887370829,
+          "rotation_deg": 0.012042883872530457
+        },
+        {
+          "iteration": 48,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968776895146328,
+          "median_point_to_plane_mm": 0.6812243501058968,
+          "translation_mm": 0.09139979955927259,
+          "rotation_deg": 0.012020618587015768
+        },
+        {
+          "iteration": 49,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9968935766794881,
+          "median_point_to_plane_mm": 0.6820388834887429,
+          "translation_mm": 0.11883556095678768,
+          "rotation_deg": 0.01646382456716431
+        },
+        {
+          "iteration": 50,
+          "correspondences": 2429,
+          "feature_correspondences": 1083,
+          "plane_correspondences": 1346,
+          "mean_similarity": 0.9969037667929644,
+          "median_point_to_plane_mm": 0.6822575618566532,
+          "translation_mm": 0.11445879027752595,
+          "rotation_deg": 0.013919391698012068
+        }
+      ],
+      "transformed_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_10_transformed.pcd",
+      "after_global_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_10_after_global_icp.pcd",
+      "source_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_10_high_curvature.pcd",
+      "target_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/target_before_scan_10_high_curvature.pcd",
+      "kept": true,
+      "reject_reasons": [],
+      "target_points_after_registration": 184459
+    },
+    {
+      "step": 10,
+      "source_index": 10,
+      "source": "coarse_scan_11",
+      "source_global_name": "coarse:coarse_scan_11",
+      "target_frames_before_registration": [
+        "coarse_scan_1",
+        "coarse_scan_2",
+        "coarse_scan_3",
+        "coarse_scan_4",
+        "coarse_scan_7",
+        "coarse_scan_8",
+        "coarse_scan_9",
+        "coarse_scan_10"
+      ],
+      "target_points_before_registration": 184459,
+      "global_fitness": 1.0,
+      "global_rmse_mm": 0.7800650133537417,
+      "global_translation_mm": 34.35478437153113,
+      "global_rotation_deg": 2.637494966252067,
+      "T_global": [
+        [
+          0.9990852468534849,
+          -0.011148675090672092,
+          0.04128409576864601,
+          -0.0005698768517322384
+        ],
+        [
+          0.01044491073882583,
+          0.9997971067555375,
+          0.01722350611561902,
+          -0.004596294247636581
+        ],
+        [
+          -0.041467738778116034,
+          -0.016776542163969083,
+          0.998998986122434,
+          0.034041159333627315
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "delta_T_curvature_similarity": [
+        [
+          0.9999508443743623,
+          0.004088430353239165,
+          0.009032916043416233,
+          0.0003921321295091566
+        ],
+        [
+          -0.004200737253986141,
+          0.9999136808644769,
+          0.01244928217115643,
+          0.0022679987013073622
+        ],
+        [
+          -0.008981238306807514,
+          -0.012486615125838272,
+          0.9998817039036048,
+          0.006226843249085036
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "refinement_translation_mm": 6.638611493738819,
+      "refinement_rotation_deg": 0.9127421327302733,
+      "T_final": [
+        [
+          0.9987042648803188,
+          -0.007212067329098907,
+          0.05037635749738379,
+          0.00011098259579685589
+        ],
+        [
+          0.005730870945746293,
+          0.9995487818811143,
+          0.029485416025305328,
+          -0.0019017168972842759
+        ],
+        [
+          -0.050566277577718456,
+          -0.029158510332708616,
+          0.9982949628477105,
+          0.0403264860035327
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "final_translation_mm": 40.371454242906644,
+      "final_rotation_deg": 3.366820067697816,
+      "final_rmse_mm": 0.807155308608228,
+      "final_fitness": 1.0,
+      "final_overlap_ratio": 0.9999555555555556,
+      "source_curvature_threshold": 127.88849493865466,
+      "target_curvature_threshold": 701.9235778139603,
+      "refinement_iterations": [
+        {
+          "iteration": 1,
+          "correspondences": 7001,
+          "feature_correspondences": 3163,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9958483196582834,
+          "median_point_to_plane_mm": 0.3771166846174131,
+          "translation_mm": 2.545169830452336,
+          "rotation_deg": 0.3540267875526869
+        },
+        {
+          "iteration": 2,
+          "correspondences": 7003,
+          "feature_correspondences": 3165,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959936858336186,
+          "median_point_to_plane_mm": 0.36401211238037023,
+          "translation_mm": 1.5867695930253083,
+          "rotation_deg": 0.23178092516252785
+        },
+        {
+          "iteration": 3,
+          "correspondences": 6999,
+          "feature_correspondences": 3161,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.996007157287003,
+          "median_point_to_plane_mm": 0.3552457345744081,
+          "translation_mm": 0.9311902129398009,
+          "rotation_deg": 0.13393220034853098
+        },
+        {
+          "iteration": 4,
+          "correspondences": 7003,
+          "feature_correspondences": 3165,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959142216932599,
+          "median_point_to_plane_mm": 0.3512056596370499,
+          "translation_mm": 0.5228236470930527,
+          "rotation_deg": 0.06293008838893402
+        },
+        {
+          "iteration": 5,
+          "correspondences": 6997,
+          "feature_correspondences": 3159,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959454534890735,
+          "median_point_to_plane_mm": 0.3519745370430449,
+          "translation_mm": 0.2677540424501444,
+          "rotation_deg": 0.029777698529735885
+        },
+        {
+          "iteration": 6,
+          "correspondences": 7000,
+          "feature_correspondences": 3162,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959892472362152,
+          "median_point_to_plane_mm": 0.35307878773811274,
+          "translation_mm": 0.24647753424856048,
+          "rotation_deg": 0.028400439942017103
+        },
+        {
+          "iteration": 7,
+          "correspondences": 7004,
+          "feature_correspondences": 3166,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959918928466154,
+          "median_point_to_plane_mm": 0.3553896259675497,
+          "translation_mm": 0.14031437175155967,
+          "rotation_deg": 0.010398441047656528
+        },
+        {
+          "iteration": 8,
+          "correspondences": 7011,
+          "feature_correspondences": 3173,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9960235100143023,
+          "median_point_to_plane_mm": 0.35391032012891444,
+          "translation_mm": 0.13990415537453837,
+          "rotation_deg": 0.012007020349357148
+        },
+        {
+          "iteration": 9,
+          "correspondences": 7009,
+          "feature_correspondences": 3171,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.995992815542547,
+          "median_point_to_plane_mm": 0.35486877343569906,
+          "translation_mm": 0.11776360142327437,
+          "rotation_deg": 0.010533187201692485
+        },
+        {
+          "iteration": 10,
+          "correspondences": 7013,
+          "feature_correspondences": 3175,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9960053129681239,
+          "median_point_to_plane_mm": 0.3562084314862948,
+          "translation_mm": 0.10782351481613173,
+          "rotation_deg": 0.01495368709459391
+        },
+        {
+          "iteration": 11,
+          "correspondences": 7016,
+          "feature_correspondences": 3178,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959516425989264,
+          "median_point_to_plane_mm": 0.3551931185767727,
+          "translation_mm": 0.0510242163661589,
+          "rotation_deg": 0.005804760802477191
+        },
+        {
+          "iteration": 12,
+          "correspondences": 7017,
+          "feature_correspondences": 3179,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959400713769012,
+          "median_point_to_plane_mm": 0.35631675549993036,
+          "translation_mm": 0.045801704703984106,
+          "rotation_deg": 0.004638307599469911
+        },
+        {
+          "iteration": 13,
+          "correspondences": 7017,
+          "feature_correspondences": 3179,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959013348670089,
+          "median_point_to_plane_mm": 0.3573945971258801,
+          "translation_mm": 0.024986501832271822,
+          "rotation_deg": 0.0019185122848561721
+        },
+        {
+          "iteration": 14,
+          "correspondences": 7019,
+          "feature_correspondences": 3181,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959221272361929,
+          "median_point_to_plane_mm": 0.35801263858231314,
+          "translation_mm": 0.03606946278151315,
+          "rotation_deg": 0.008835762785768933
+        },
+        {
+          "iteration": 15,
+          "correspondences": 7021,
+          "feature_correspondences": 3183,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959045625771508,
+          "median_point_to_plane_mm": 0.359613376119691,
+          "translation_mm": 0.01587974946090299,
+          "rotation_deg": 0.004059780021319454
+        },
+        {
+          "iteration": 16,
+          "correspondences": 7022,
+          "feature_correspondences": 3184,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959016500275545,
+          "median_point_to_plane_mm": 0.3603094820058749,
+          "translation_mm": 0.024038085331242277,
+          "rotation_deg": 0.003064582628498662
+        },
+        {
+          "iteration": 17,
+          "correspondences": 7024,
+          "feature_correspondences": 3186,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.995917901318724,
+          "median_point_to_plane_mm": 0.3604346569395353,
+          "translation_mm": 0.020051464213039705,
+          "rotation_deg": 0.0021694217918925914
+        },
+        {
+          "iteration": 18,
+          "correspondences": 7025,
+          "feature_correspondences": 3187,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959107724846886,
+          "median_point_to_plane_mm": 0.36070858626930036,
+          "translation_mm": 0.037189336650419576,
+          "rotation_deg": 0.007764477577837476
+        },
+        {
+          "iteration": 19,
+          "correspondences": 7025,
+          "feature_correspondences": 3187,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959118633159212,
+          "median_point_to_plane_mm": 0.3614943393587218,
+          "translation_mm": 0.014810438246112896,
+          "rotation_deg": 0.002873736006053042
+        },
+        {
+          "iteration": 20,
+          "correspondences": 7024,
+          "feature_correspondences": 3186,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959131418421853,
+          "median_point_to_plane_mm": 0.361246333112373,
+          "translation_mm": 0.01490303392274465,
+          "rotation_deg": 0.003102248040571317
+        },
+        {
+          "iteration": 21,
+          "correspondences": 7025,
+          "feature_correspondences": 3187,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959109190269037,
+          "median_point_to_plane_mm": 0.3613929325075299,
+          "translation_mm": 0.011013396406194058,
+          "rotation_deg": 0.0024283015884243382
+        },
+        {
+          "iteration": 22,
+          "correspondences": 7024,
+          "feature_correspondences": 3186,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959109757124466,
+          "median_point_to_plane_mm": 0.36146481331790614,
+          "translation_mm": 0.016829177771267214,
+          "rotation_deg": 0.00279619164181573
+        },
+        {
+          "iteration": 23,
+          "correspondences": 7025,
+          "feature_correspondences": 3187,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959118203889359,
+          "median_point_to_plane_mm": 0.36115728343450876,
+          "translation_mm": 0.011252839508059689,
+          "rotation_deg": 0.002102783148158787
+        },
+        {
+          "iteration": 24,
+          "correspondences": 7024,
+          "feature_correspondences": 3186,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959125486720153,
+          "median_point_to_plane_mm": 0.3608602479129962,
+          "translation_mm": 0.010952572400681775,
+          "rotation_deg": 0.0015914219214440918
+        },
+        {
+          "iteration": 25,
+          "correspondences": 7025,
+          "feature_correspondences": 3187,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959128426443398,
+          "median_point_to_plane_mm": 0.3616710779392801,
+          "translation_mm": 0.014825306860205794,
+          "rotation_deg": 0.002190541387797148
+        },
+        {
+          "iteration": 26,
+          "correspondences": 7024,
+          "feature_correspondences": 3186,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.9959123809948174,
+          "median_point_to_plane_mm": 0.3615760415421399,
+          "translation_mm": 0.017209178607732065,
+          "rotation_deg": 0.0040912291876382895
+        },
+        {
+          "iteration": 27,
+          "correspondences": 7026,
+          "feature_correspondences": 3188,
+          "plane_correspondences": 3838,
+          "mean_similarity": 0.995909729228156,
+          "median_point_to_plane_mm": 0.361111840047898,
+          "translation_mm": 0.009927539505114592,
+          "rotation_deg": 0.0033438259960236086
+        }
+      ],
+      "transformed_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_11_transformed.pcd",
+      "after_global_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_11_after_global_icp.pcd",
+      "source_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_11_high_curvature.pcd",
+      "target_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/target_before_scan_11_high_curvature.pcd",
+      "kept": false,
+      "reject_reasons": [
+        "final translation 40.371 mm > 35.0 mm"
+      ],
+      "target_points_after_registration": 184459
+    },
+    {
+      "step": 11,
+      "source_index": 11,
+      "source": "coarse_scan_12",
+      "source_global_name": "coarse:coarse_scan_12",
+      "target_frames_before_registration": [
+        "coarse_scan_1",
+        "coarse_scan_2",
+        "coarse_scan_3",
+        "coarse_scan_4",
+        "coarse_scan_7",
+        "coarse_scan_8",
+        "coarse_scan_9",
+        "coarse_scan_10"
+      ],
+      "target_points_before_registration": 184459,
+      "global_fitness": 0.9992581602373887,
+      "global_rmse_mm": 1.4967703061527162,
+      "global_translation_mm": 68.11059964855356,
+      "global_rotation_deg": 9.718434048404042,
+      "T_global": [
+        [
+          0.9960847804190295,
+          -0.02226907631600758,
+          0.08555231415692421,
+          -0.0011116638486294095
+        ],
+        [
+          0.009696883702668227,
+          0.9894357778042181,
+          0.14464719854673558,
+          -0.01746932947430194
+        ],
+        [
+          -0.0878696800041411,
+          -0.14325128216177904,
+          0.985777860116049,
+          0.0658227963223341
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "delta_T_curvature_similarity": [
+        [
+          0.9999726827087173,
+          -0.002661858791379052,
+          -0.0068955307341915986,
+          -0.0019501361137280663
+        ],
+        [
+          0.0026997232742281604,
+          0.9999812982172539,
+          0.0054876871245345534,
+          -0.0014432115796929694
+        ],
+        [
+          0.006880794327257115,
+          -0.00550615324059816,
+          0.9999611677189858,
+          -0.005385055436196886
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "refinement_translation_mm": 5.90632818058224,
+      "refinement_rotation_deg": 0.5277807658308249,
+      "T_final": [
+        [
+          0.9966376664248797,
+          -0.02391441268995749,
+          0.07836748515082267,
+          -0.003469151821522735
+        ],
+        [
+          0.01190365430686191,
+          0.9885710350309422,
+          0.15028510143055712,
+          -0.018554000619276693
+        ],
+        [
+          -0.08106580584508329,
+          -0.1488469333360434,
+          0.9855317983500804,
+          0.06052372451160583
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "final_translation_mm": 63.39879480004057,
+      "final_rotation_deg": 9.81266512986366,
+      "final_rmse_mm": 1.4805446027947722,
+      "final_fitness": 0.9990727002967359,
+      "final_overlap_ratio": 0.9968471810089021,
+      "source_curvature_threshold": 228.11190653582275,
+      "target_curvature_threshold": 701.9235778139603,
+      "refinement_iterations": [
+        {
+          "iteration": 1,
+          "correspondences": 1675,
+          "feature_correspondences": 761,
+          "plane_correspondences": 914,
+          "mean_similarity": 0.9946793775870464,
+          "median_point_to_plane_mm": 0.4308649245072439,
+          "translation_mm": 4.014500052456962,
+          "rotation_deg": 0.33145969347435933
+        },
+        {
+          "iteration": 2,
+          "correspondences": 1673,
+          "feature_correspondences": 759,
+          "plane_correspondences": 914,
+          "mean_similarity": 0.9949366599906686,
+          "median_point_to_plane_mm": 0.4293065578069336,
+          "translation_mm": 0.3394340487659976,
+          "rotation_deg": 0.13332054343366206
+        },
+        {
+          "iteration": 3,
+          "correspondences": 1676,
+          "feature_correspondences": 762,
+          "plane_correspondences": 914,
+          "mean_similarity": 0.9949746699974865,
+          "median_point_to_plane_mm": 0.4331133278563499,
+          "translation_mm": 0.7422140370327613,
+          "rotation_deg": 0.09055320068232368
+        },
+        {
+          "iteration": 4,
+          "correspondences": 1674,
+          "feature_correspondences": 761,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9948959236029334,
+          "median_point_to_plane_mm": 0.4379889642626284,
+          "translation_mm": 0.6730430086599611,
+          "rotation_deg": 0.058271094326844367
+        },
+        {
+          "iteration": 5,
+          "correspondences": 1674,
+          "feature_correspondences": 761,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9948107354136428,
+          "median_point_to_plane_mm": 0.4271410853885217,
+          "translation_mm": 1.2623965935370771,
+          "rotation_deg": 0.13369908444104922
+        },
+        {
+          "iteration": 6,
+          "correspondences": 1677,
+          "feature_correspondences": 764,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9950278359571322,
+          "median_point_to_plane_mm": 0.41565895992771057,
+          "translation_mm": 0.4740631140117237,
+          "rotation_deg": 0.07676286171006497
+        },
+        {
+          "iteration": 7,
+          "correspondences": 1678,
+          "feature_correspondences": 765,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9952660793953783,
+          "median_point_to_plane_mm": 0.4247451122714224,
+          "translation_mm": 0.3954218608907946,
+          "rotation_deg": 0.09594377516251754
+        },
+        {
+          "iteration": 8,
+          "correspondences": 1676,
+          "feature_correspondences": 763,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9954676693280379,
+          "median_point_to_plane_mm": 0.42825166634525486,
+          "translation_mm": 0.41716483884139105,
+          "rotation_deg": 0.1366530228040454
+        },
+        {
+          "iteration": 9,
+          "correspondences": 1671,
+          "feature_correspondences": 758,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9954359412393721,
+          "median_point_to_plane_mm": 0.4188850498864728,
+          "translation_mm": 0.49289495776248055,
+          "rotation_deg": 0.039972980410946456
+        },
+        {
+          "iteration": 10,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.995460994865458,
+          "median_point_to_plane_mm": 0.42030082152848586,
+          "translation_mm": 0.2545664582867655,
+          "rotation_deg": 0.06298490871503186
+        },
+        {
+          "iteration": 11,
+          "correspondences": 1668,
+          "feature_correspondences": 755,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9954410628561241,
+          "median_point_to_plane_mm": 0.4183595389259911,
+          "translation_mm": 0.501113563870631,
+          "rotation_deg": 0.04867140273033159
+        },
+        {
+          "iteration": 12,
+          "correspondences": 1671,
+          "feature_correspondences": 758,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955795708076424,
+          "median_point_to_plane_mm": 0.4222930362486659,
+          "translation_mm": 0.24771044644751536,
+          "rotation_deg": 0.03089686349203112
+        },
+        {
+          "iteration": 13,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955103405834455,
+          "median_point_to_plane_mm": 0.4217242789477389,
+          "translation_mm": 0.17616934390747485,
+          "rotation_deg": 0.04466921675555555
+        },
+        {
+          "iteration": 14,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955821604167103,
+          "median_point_to_plane_mm": 0.42254273191485064,
+          "translation_mm": 0.2028755651070791,
+          "rotation_deg": 0.03130782017169775
+        },
+        {
+          "iteration": 15,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955763504669225,
+          "median_point_to_plane_mm": 0.41990940692157847,
+          "translation_mm": 0.09679754708007747,
+          "rotation_deg": 0.024230480766925362
+        },
+        {
+          "iteration": 16,
+          "correspondences": 1669,
+          "feature_correspondences": 756,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955371375164423,
+          "median_point_to_plane_mm": 0.42269238555134153,
+          "translation_mm": 0.11156016056791924,
+          "rotation_deg": 0.022696107862278374
+        },
+        {
+          "iteration": 17,
+          "correspondences": 1671,
+          "feature_correspondences": 758,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955775326626013,
+          "median_point_to_plane_mm": 0.42396541931559656,
+          "translation_mm": 0.13505502320904217,
+          "rotation_deg": 0.022068746152850434
+        },
+        {
+          "iteration": 18,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955094253900887,
+          "median_point_to_plane_mm": 0.42504826185693756,
+          "translation_mm": 0.23637124951068694,
+          "rotation_deg": 0.038037622869422735
+        },
+        {
+          "iteration": 19,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.995577662003513,
+          "median_point_to_plane_mm": 0.4209183787410011,
+          "translation_mm": 0.2650251222897489,
+          "rotation_deg": 0.031006309436724645
+        },
+        {
+          "iteration": 20,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955763504669225,
+          "median_point_to_plane_mm": 0.4205535290913294,
+          "translation_mm": 0.10054754591990558,
+          "rotation_deg": 0.03353176326837367
+        },
+        {
+          "iteration": 21,
+          "correspondences": 1669,
+          "feature_correspondences": 756,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955371375164423,
+          "median_point_to_plane_mm": 0.4224439626648742,
+          "translation_mm": 0.11560545117230572,
+          "rotation_deg": 0.024489150591370648
+        },
+        {
+          "iteration": 22,
+          "correspondences": 1671,
+          "feature_correspondences": 758,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955775326626013,
+          "median_point_to_plane_mm": 0.42396879610373017,
+          "translation_mm": 0.13682066769123982,
+          "rotation_deg": 0.022676646019819467
+        },
+        {
+          "iteration": 23,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955094253900887,
+          "median_point_to_plane_mm": 0.42504793162617566,
+          "translation_mm": 0.2362765195219718,
+          "rotation_deg": 0.038003536707735465
+        },
+        {
+          "iteration": 24,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.995577662003513,
+          "median_point_to_plane_mm": 0.4209183843825725,
+          "translation_mm": 0.26503008190347993,
+          "rotation_deg": 0.031008006459870896
+        },
+        {
+          "iteration": 25,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955763504669225,
+          "median_point_to_plane_mm": 0.420553530298357,
+          "translation_mm": 0.10054719067395589,
+          "rotation_deg": 0.03353165021161195
+        },
+        {
+          "iteration": 26,
+          "correspondences": 1669,
+          "feature_correspondences": 756,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955371375164423,
+          "median_point_to_plane_mm": 0.42244396260941763,
+          "translation_mm": 0.11560544924686697,
+          "rotation_deg": 0.0244891561568247
+        },
+        {
+          "iteration": 27,
+          "correspondences": 1671,
+          "feature_correspondences": 758,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955775326626013,
+          "median_point_to_plane_mm": 0.42396879610554983,
+          "translation_mm": 0.13682066841582236,
+          "rotation_deg": 0.02267664635369391
+        },
+        {
+          "iteration": 28,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955094253900887,
+          "median_point_to_plane_mm": 0.4250479316260102,
+          "translation_mm": 0.2362765194734418,
+          "rotation_deg": 0.03800353668898466
+        },
+        {
+          "iteration": 29,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.995577662003513,
+          "median_point_to_plane_mm": 0.4209183843825017,
+          "translation_mm": 0.2650300819062834,
+          "rotation_deg": 0.03100800646081472
+        },
+        {
+          "iteration": 30,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955763504669225,
+          "median_point_to_plane_mm": 0.42055353029836734,
+          "translation_mm": 0.1005471906737863,
+          "rotation_deg": 0.0335316502115544
+        },
+        {
+          "iteration": 31,
+          "correspondences": 1669,
+          "feature_correspondences": 756,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955371375164423,
+          "median_point_to_plane_mm": 0.422443962609375,
+          "translation_mm": 0.11560544924681374,
+          "rotation_deg": 0.024489156156826307
+        },
+        {
+          "iteration": 32,
+          "correspondences": 1671,
+          "feature_correspondences": 758,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955775326626013,
+          "median_point_to_plane_mm": 0.4239687961055132,
+          "translation_mm": 0.13682066841587492,
+          "rotation_deg": 0.022676646353698458
+        },
+        {
+          "iteration": 33,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955094253900887,
+          "median_point_to_plane_mm": 0.42504793162601145,
+          "translation_mm": 0.23627651947345407,
+          "rotation_deg": 0.03800353668898747
+        },
+        {
+          "iteration": 34,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.995577662003513,
+          "median_point_to_plane_mm": 0.420918384382443,
+          "translation_mm": 0.2650300819062462,
+          "rotation_deg": 0.031008006460810613
+        },
+        {
+          "iteration": 35,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955763504669225,
+          "median_point_to_plane_mm": 0.4205535302983405,
+          "translation_mm": 0.10054719067380395,
+          "rotation_deg": 0.03353165021155309
+        },
+        {
+          "iteration": 36,
+          "correspondences": 1669,
+          "feature_correspondences": 756,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955371375164423,
+          "median_point_to_plane_mm": 0.4224439626093397,
+          "translation_mm": 0.11560544924690158,
+          "rotation_deg": 0.024489156156824336
+        },
+        {
+          "iteration": 37,
+          "correspondences": 1671,
+          "feature_correspondences": 758,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955775326626013,
+          "median_point_to_plane_mm": 0.4239687961054766,
+          "translation_mm": 0.13682066841582857,
+          "rotation_deg": 0.022676646353698513
+        },
+        {
+          "iteration": 38,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955094253900887,
+          "median_point_to_plane_mm": 0.42504793162602805,
+          "translation_mm": 0.2362765194734769,
+          "rotation_deg": 0.038003536688989786
+        },
+        {
+          "iteration": 39,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.995577662003513,
+          "median_point_to_plane_mm": 0.4209183843823857,
+          "translation_mm": 0.2650300819062466,
+          "rotation_deg": 0.031008006460809756
+        },
+        {
+          "iteration": 40,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955763504669225,
+          "median_point_to_plane_mm": 0.42055353029834563,
+          "translation_mm": 0.10054719067380107,
+          "rotation_deg": 0.03353165021154971
+        },
+        {
+          "iteration": 41,
+          "correspondences": 1669,
+          "feature_correspondences": 756,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955371375164423,
+          "median_point_to_plane_mm": 0.42244396260924993,
+          "translation_mm": 0.1156054492468814,
+          "rotation_deg": 0.024489156156822005
+        },
+        {
+          "iteration": 42,
+          "correspondences": 1671,
+          "feature_correspondences": 758,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955775326626013,
+          "median_point_to_plane_mm": 0.42396879610540894,
+          "translation_mm": 0.13682066841582888,
+          "rotation_deg": 0.02267664635369486
+        },
+        {
+          "iteration": 43,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955094253900887,
+          "median_point_to_plane_mm": 0.4250479316260311,
+          "translation_mm": 0.23627651947348643,
+          "rotation_deg": 0.03800353668898863
+        },
+        {
+          "iteration": 44,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.995577662003513,
+          "median_point_to_plane_mm": 0.42091838438231144,
+          "translation_mm": 0.265030081906256,
+          "rotation_deg": 0.03100800646081118
+        },
+        {
+          "iteration": 45,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955763504669225,
+          "median_point_to_plane_mm": 0.42055353029833364,
+          "translation_mm": 0.1005471906737801,
+          "rotation_deg": 0.033531650211549024
+        },
+        {
+          "iteration": 46,
+          "correspondences": 1669,
+          "feature_correspondences": 756,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955371375164423,
+          "median_point_to_plane_mm": 0.4224439626091887,
+          "translation_mm": 0.11560544924683072,
+          "rotation_deg": 0.024489156156822452
+        },
+        {
+          "iteration": 47,
+          "correspondences": 1671,
+          "feature_correspondences": 758,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955775326626013,
+          "median_point_to_plane_mm": 0.42396879610538146,
+          "translation_mm": 0.13682066841587076,
+          "rotation_deg": 0.02267664635370087
+        },
+        {
+          "iteration": 48,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955094253900887,
+          "median_point_to_plane_mm": 0.42504793162605137,
+          "translation_mm": 0.23627651947350156,
+          "rotation_deg": 0.03800353668899415
+        },
+        {
+          "iteration": 49,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.995577662003513,
+          "median_point_to_plane_mm": 0.4209183843823116,
+          "translation_mm": 0.26503008190627125,
+          "rotation_deg": 0.03100800646081241
+        },
+        {
+          "iteration": 50,
+          "correspondences": 1670,
+          "feature_correspondences": 757,
+          "plane_correspondences": 913,
+          "mean_similarity": 0.9955763504669225,
+          "median_point_to_plane_mm": 0.42055353029829684,
+          "translation_mm": 0.10054719067379335,
+          "rotation_deg": 0.033531650211549774
+        }
+      ],
+      "transformed_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_12_transformed.pcd",
+      "after_global_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_12_after_global_icp.pcd",
+      "source_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_12_high_curvature.pcd",
+      "target_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/target_before_scan_12_high_curvature.pcd",
+      "kept": false,
+      "reject_reasons": [
+        "final translation 63.399 mm > 35.0 mm"
+      ],
+      "target_points_after_registration": 184459
+    },
+    {
+      "step": 12,
+      "source_index": 12,
+      "source": "coarse_scan_13",
+      "source_global_name": "coarse:coarse_scan_13",
+      "target_frames_before_registration": [
+        "coarse_scan_1",
+        "coarse_scan_2",
+        "coarse_scan_3",
+        "coarse_scan_4",
+        "coarse_scan_7",
+        "coarse_scan_8",
+        "coarse_scan_9",
+        "coarse_scan_10"
+      ],
+      "target_points_before_registration": 184459,
+      "global_fitness": 1.0,
+      "global_rmse_mm": 1.632640508344074,
+      "global_translation_mm": 84.85881279289322,
+      "global_rotation_deg": 12.235477938215855,
+      "T_global": [
+        [
+          0.9935145179015258,
+          -0.015505646438800279,
+          0.11264314292229591,
+          0.00012660225363213352
+        ],
+        [
+          -0.004991216087491537,
+          0.9837563573450098,
+          0.17943945258845861,
+          -0.010437166663848885
+        ],
+        [
+          -0.11359573267013966,
+          -0.17883792749803562,
+          0.9772988310682366,
+          0.08421441463621127
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "delta_T_curvature_similarity": [
+        [
+          0.9999619030720245,
+          -0.001811750513593943,
+          -0.00853873319940868,
+          3.3421108890048885e-05
+        ],
+        [
+          0.001836368026544388,
+          0.9999941779340227,
+          0.002876082496959282,
+          -0.0012676516373867851
+        ],
+        [
+          0.008533472742399621,
+          -0.002891653183686132,
+          0.9999594082685659,
+          -0.006351539643429991
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "refinement_translation_mm": 6.476890726757062,
+      "refinement_rotation_deg": 0.5267203240804209,
+      "T_final": [
+        [
+          0.9944556745426663,
+          -0.015760327458134892,
+          0.10396885806962125,
+          -0.0005401563366940474
+        ],
+        [
+          -0.0034934394321819995,
+          0.983207803144171,
+          0.1824560542085328,
+          -0.011462317443105201
+        ],
+        [
+          -0.10509855969908621,
+          -0.18180766737083937,
+          0.9777015213419443,
+          0.07789071760697215
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "final_translation_mm": 78.73144466706849,
+      "final_rotation_deg": 12.127504073384925,
+      "final_rmse_mm": 1.6259561829083022,
+      "final_fitness": 1.0,
+      "final_overlap_ratio": 1.0,
+      "source_curvature_threshold": 212.12631304271147,
+      "target_curvature_threshold": 701.9235778139603,
+      "refinement_iterations": [
+        {
+          "iteration": 1,
+          "correspondences": 2434,
+          "feature_correspondences": 1107,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963568657227815,
+          "median_point_to_plane_mm": 0.649422643455348,
+          "translation_mm": 2.835630897657757,
+          "rotation_deg": 0.4457394084269544
+        },
+        {
+          "iteration": 2,
+          "correspondences": 2440,
+          "feature_correspondences": 1113,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963854333983078,
+          "median_point_to_plane_mm": 0.6383679132205685,
+          "translation_mm": 1.7587745355263835,
+          "rotation_deg": 0.14148819236479038
+        },
+        {
+          "iteration": 3,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9962676330907818,
+          "median_point_to_plane_mm": 0.6299243508183949,
+          "translation_mm": 0.9432095835056529,
+          "rotation_deg": 0.08961695121039222
+        },
+        {
+          "iteration": 4,
+          "correspondences": 2444,
+          "feature_correspondences": 1117,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9961695570795375,
+          "median_point_to_plane_mm": 0.6399994549117415,
+          "translation_mm": 0.5337196041616195,
+          "rotation_deg": 0.10732267611313578
+        },
+        {
+          "iteration": 5,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9962557849015392,
+          "median_point_to_plane_mm": 0.6511063957734519,
+          "translation_mm": 0.3857163056519129,
+          "rotation_deg": 0.03951442020880298
+        },
+        {
+          "iteration": 6,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963513336146503,
+          "median_point_to_plane_mm": 0.6458423228345762,
+          "translation_mm": 0.334755276864485,
+          "rotation_deg": 0.05353140956605853
+        },
+        {
+          "iteration": 7,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963349480945716,
+          "median_point_to_plane_mm": 0.6468646482380835,
+          "translation_mm": 0.15302438182846928,
+          "rotation_deg": 0.047551960528958444
+        },
+        {
+          "iteration": 8,
+          "correspondences": 2442,
+          "feature_correspondences": 1115,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963515484351508,
+          "median_point_to_plane_mm": 0.6483419234453597,
+          "translation_mm": 0.20439237758295345,
+          "rotation_deg": 0.0188141059094782
+        },
+        {
+          "iteration": 9,
+          "correspondences": 2444,
+          "feature_correspondences": 1117,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963421917417545,
+          "median_point_to_plane_mm": 0.6468902605840461,
+          "translation_mm": 0.06690946477575974,
+          "rotation_deg": 0.005641710839431002
+        },
+        {
+          "iteration": 10,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.996359081729114,
+          "median_point_to_plane_mm": 0.6470533253803776,
+          "translation_mm": 0.018127146412771883,
+          "rotation_deg": 0.008263613437713742
+        },
+        {
+          "iteration": 11,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963598585935834,
+          "median_point_to_plane_mm": 0.6492102173273702,
+          "translation_mm": 0.03186121241434651,
+          "rotation_deg": 0.0027625523130068094
+        },
+        {
+          "iteration": 12,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963579895656945,
+          "median_point_to_plane_mm": 0.6484975774705464,
+          "translation_mm": 0.10005792223330495,
+          "rotation_deg": 0.017815637367438877
+        },
+        {
+          "iteration": 13,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.996339781476145,
+          "median_point_to_plane_mm": 0.6489125266286656,
+          "translation_mm": 0.03938609891605973,
+          "rotation_deg": 0.006984061480709577
+        },
+        {
+          "iteration": 14,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.996356908184878,
+          "median_point_to_plane_mm": 0.646232587468665,
+          "translation_mm": 0.10130841135848392,
+          "rotation_deg": 0.034686732828007695
+        },
+        {
+          "iteration": 15,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963210802696909,
+          "median_point_to_plane_mm": 0.6479460176226046,
+          "translation_mm": 0.051309067985794356,
+          "rotation_deg": 0.015689782325111232
+        },
+        {
+          "iteration": 16,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963579784317204,
+          "median_point_to_plane_mm": 0.6482685977502007,
+          "translation_mm": 0.09552193767174114,
+          "rotation_deg": 0.01943054001198917
+        },
+        {
+          "iteration": 17,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963396461864832,
+          "median_point_to_plane_mm": 0.6490856454886226,
+          "translation_mm": 0.03499762981771192,
+          "rotation_deg": 0.004610659661772838
+        },
+        {
+          "iteration": 18,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.996356634236343,
+          "median_point_to_plane_mm": 0.6479139277183071,
+          "translation_mm": 0.12093754350985267,
+          "rotation_deg": 0.037409382978948025
+        },
+        {
+          "iteration": 19,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.996319196408225,
+          "median_point_to_plane_mm": 0.646016557704748,
+          "translation_mm": 0.08660990233755339,
+          "rotation_deg": 0.03371502507823584
+        },
+        {
+          "iteration": 20,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963455819684927,
+          "median_point_to_plane_mm": 0.6488886802848066,
+          "translation_mm": 0.030836622526719086,
+          "rotation_deg": 0.0043670650909576015
+        },
+        {
+          "iteration": 21,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963569224539514,
+          "median_point_to_plane_mm": 0.6476195789490554,
+          "translation_mm": 0.08029806124212804,
+          "rotation_deg": 0.0271207366068169
+        },
+        {
+          "iteration": 22,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.996317983471575,
+          "median_point_to_plane_mm": 0.6452175860591745,
+          "translation_mm": 0.07334612667685556,
+          "rotation_deg": 0.03029252368061252
+        },
+        {
+          "iteration": 23,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963459013113598,
+          "median_point_to_plane_mm": 0.6484504510400805,
+          "translation_mm": 0.05473785217431702,
+          "rotation_deg": 0.01854082697669256
+        },
+        {
+          "iteration": 24,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.996321417595055,
+          "median_point_to_plane_mm": 0.6482296560932777,
+          "translation_mm": 0.07221773501571674,
+          "rotation_deg": 0.02334929785618407
+        },
+        {
+          "iteration": 25,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963420015046108,
+          "median_point_to_plane_mm": 0.6479648762615593,
+          "translation_mm": 0.03995731749292883,
+          "rotation_deg": 0.015436434258945397
+        },
+        {
+          "iteration": 26,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.996357667165691,
+          "median_point_to_plane_mm": 0.6475279174916787,
+          "translation_mm": 0.0694135344086043,
+          "rotation_deg": 0.01538548298452447
+        },
+        {
+          "iteration": 27,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.99632388742735,
+          "median_point_to_plane_mm": 0.6468533345648398,
+          "translation_mm": 0.1050546605912538,
+          "rotation_deg": 0.0340472852109521
+        },
+        {
+          "iteration": 28,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963420015046108,
+          "median_point_to_plane_mm": 0.6479789346885152,
+          "translation_mm": 0.048173741361791825,
+          "rotation_deg": 0.01962929055169368
+        },
+        {
+          "iteration": 29,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963589799673025,
+          "median_point_to_plane_mm": 0.647582821836297,
+          "translation_mm": 0.06452833498562253,
+          "rotation_deg": 0.013820065019363727
+        },
+        {
+          "iteration": 30,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963227320190546,
+          "median_point_to_plane_mm": 0.6459714065583133,
+          "translation_mm": 0.07341774353055534,
+          "rotation_deg": 0.0243140670009067
+        },
+        {
+          "iteration": 31,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963455819684927,
+          "median_point_to_plane_mm": 0.6488869480554063,
+          "translation_mm": 0.028438030790169495,
+          "rotation_deg": 0.0035394559276613444
+        },
+        {
+          "iteration": 32,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963569224539514,
+          "median_point_to_plane_mm": 0.6476191644048818,
+          "translation_mm": 0.08015407212784846,
+          "rotation_deg": 0.027071004684024135
+        },
+        {
+          "iteration": 33,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.996317983471575,
+          "median_point_to_plane_mm": 0.6452175680597533,
+          "translation_mm": 0.07335472758996693,
+          "rotation_deg": 0.03029574512293091
+        },
+        {
+          "iteration": 34,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963459013113598,
+          "median_point_to_plane_mm": 0.648450450059073,
+          "translation_mm": 0.05473743199248784,
+          "rotation_deg": 0.018540619613895772
+        },
+        {
+          "iteration": 35,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.996321417595055,
+          "median_point_to_plane_mm": 0.648229656148364,
+          "translation_mm": 0.07221777074098722,
+          "rotation_deg": 0.023349311514286354
+        },
+        {
+          "iteration": 36,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963420015046108,
+          "median_point_to_plane_mm": 0.6479648762593857,
+          "translation_mm": 0.03995731559787203,
+          "rotation_deg": 0.01543643337849405
+        },
+        {
+          "iteration": 37,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.996357667165691,
+          "median_point_to_plane_mm": 0.6475279174919654,
+          "translation_mm": 0.06941353424429991,
+          "rotation_deg": 0.015385482927471366
+        },
+        {
+          "iteration": 38,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.99632388742735,
+          "median_point_to_plane_mm": 0.6468533345649545,
+          "translation_mm": 0.10505466060193308,
+          "rotation_deg": 0.03404728521469494
+        },
+        {
+          "iteration": 39,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963420015046108,
+          "median_point_to_plane_mm": 0.6479789346885197,
+          "translation_mm": 0.048173741361172515,
+          "rotation_deg": 0.019629290551448915
+        },
+        {
+          "iteration": 40,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963589799673025,
+          "median_point_to_plane_mm": 0.647582821836297,
+          "translation_mm": 0.06452833498554808,
+          "rotation_deg": 0.013820065019341517
+        },
+        {
+          "iteration": 41,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963227320190546,
+          "median_point_to_plane_mm": 0.6459714065583285,
+          "translation_mm": 0.07341774353056617,
+          "rotation_deg": 0.02431406700090845
+        },
+        {
+          "iteration": 42,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963455819684927,
+          "median_point_to_plane_mm": 0.648886948055394,
+          "translation_mm": 0.028438030790241556,
+          "rotation_deg": 0.003539455927658414
+        },
+        {
+          "iteration": 43,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963569224539514,
+          "median_point_to_plane_mm": 0.6476191644047399,
+          "translation_mm": 0.08015407212782162,
+          "rotation_deg": 0.027071004684017536
+        },
+        {
+          "iteration": 44,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.996317983471575,
+          "median_point_to_plane_mm": 0.6452175680597751,
+          "translation_mm": 0.07335472758994817,
+          "rotation_deg": 0.030295745122925797
+        },
+        {
+          "iteration": 45,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963459013113598,
+          "median_point_to_plane_mm": 0.6484504500590336,
+          "translation_mm": 0.05473743199249272,
+          "rotation_deg": 0.018540619613902878
+        },
+        {
+          "iteration": 46,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.996321417595055,
+          "median_point_to_plane_mm": 0.6482296561483264,
+          "translation_mm": 0.07221777074101116,
+          "rotation_deg": 0.02334931151429155
+        },
+        {
+          "iteration": 47,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963420015046108,
+          "median_point_to_plane_mm": 0.647964876259383,
+          "translation_mm": 0.0399573155978696,
+          "rotation_deg": 0.015436433378498654
+        },
+        {
+          "iteration": 48,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.996357667165691,
+          "median_point_to_plane_mm": 0.6475279174919747,
+          "translation_mm": 0.0694135342442628,
+          "rotation_deg": 0.015385482927460305
+        },
+        {
+          "iteration": 49,
+          "correspondences": 2441,
+          "feature_correspondences": 1114,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.99632388742735,
+          "median_point_to_plane_mm": 0.6468533345649266,
+          "translation_mm": 0.10505466060195993,
+          "rotation_deg": 0.03404728521470011
+        },
+        {
+          "iteration": 50,
+          "correspondences": 2443,
+          "feature_correspondences": 1116,
+          "plane_correspondences": 1327,
+          "mean_similarity": 0.9963420015046108,
+          "median_point_to_plane_mm": 0.6479789346885432,
+          "translation_mm": 0.048173741361233716,
+          "rotation_deg": 0.01962929055145171
+        }
+      ],
+      "transformed_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_13_transformed.pcd",
+      "after_global_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_13_after_global_icp.pcd",
+      "source_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/scan_13_high_curvature.pcd",
+      "target_high_curvature_cloud": "/home/smmg/AAM/data/runs/20261125_152330/inspection_001/construction/coarse_scan/debug/target_before_scan_13_high_curvature.pcd",
+      "kept": false,
+      "reject_reasons": [
+        "final translation 78.731 mm > 35.0 mm"
+      ],
+      "target_points_after_registration": 184459
+    }
+  ]
+}

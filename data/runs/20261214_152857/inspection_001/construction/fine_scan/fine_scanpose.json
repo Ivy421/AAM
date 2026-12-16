@@ -1,0 +1,839 @@
+[
+  {
+    "cube_name": "front_low",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": false,
+    "min_joint_limit_margin_deg": 3.5512,
+    "raw_min_joint_limit_margin_deg": 3.5512,
+    "look_angle_deg": 0.0,
+    "cube_outside_err_mm": 0.0,
+    "camera_position_base_m": [
+      0.29418,
+      -0.03066,
+      0.09387
+    ],
+    "cube_center_base_m": [
+      0.30605,
+      -0.06061,
+      0.06398
+    ],
+    "look_target_base_m": [
+      0.57793,
+      0.00631,
+      0.06398
+    ],
+    "is_dev_view": false,
+    "direction_from_defect_center": [
+      -0.97102,
+      -0.23898,
+      0.0
+    ],
+    "yaw_deg": 0.0,
+    "elevation_deg": 0.0,
+    "radius_m": 0.28,
+    "cube_size_m": [
+      0.06,
+      0.06,
+      0.06
+    ],
+    "endpose": [
+      280.87,
+      36.34,
+      156.22,
+      114.63,
+      -36.77,
+      66.26
+    ],
+    "joint_degrees": [
+      13.99,
+      96.03,
+      -28.18,
+      29.94,
+      -45.99,
+      115.45
+    ],
+    "raw_joint_degrees": [
+      13.99,
+      96.03,
+      -28.18,
+      29.94,
+      -45.99,
+      115.45
+    ],
+    "jointctrl_args": [
+      13988,
+      96034,
+      -28179,
+      29935,
+      -45994,
+      115449
+    ],
+    "score": 9884.054291274253,
+    "idx": 0,
+    "defect_center_base_m": [
+      0.577933,
+      0.006309,
+      0.063978
+    ],
+    "dev_center_base_m": [
+      0.627933,
+      0.006309,
+      0.063978
+    ],
+    "dev_look_offset_m": 0.05,
+    "defect_bbox_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ],
+    "defect_bbox_diag_m": 0.259808,
+    "fine_radius_scale": 1.2,
+    "fine_radius_m": 0.28,
+    "target_frame_name_for_front": "coarse_scan_1"
+  },
+  {
+    "cube_name": "front_mid",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": false,
+    "min_joint_limit_margin_deg": 29.4548,
+    "raw_min_joint_limit_margin_deg": 29.4548,
+    "look_angle_deg": 0.0,
+    "cube_outside_err_mm": 0.0,
+    "camera_position_base_m": [
+      0.30152,
+      -0.06155,
+      0.20798
+    ],
+    "cube_center_base_m": [
+      0.33152,
+      -0.05434,
+      0.18231
+    ],
+    "look_target_base_m": [
+      0.57793,
+      0.00631,
+      0.06398
+    ],
+    "is_dev_view": false,
+    "direction_from_defect_center": [
+      -0.88005,
+      -0.21659,
+      0.42262
+    ],
+    "yaw_deg": 0.0,
+    "elevation_deg": 25.0,
+    "radius_m": 0.28,
+    "cube_size_m": [
+      0.06,
+      0.06,
+      0.06
+    ],
+    "endpose": [
+      266.31,
+      23.92,
+      205.05,
+      114.02,
+      13.05,
+      87.21
+    ],
+    "joint_degrees": [
+      11.17,
+      81.97,
+      -30.45,
+      41.16,
+      -28.06,
+      46.2
+    ],
+    "raw_joint_degrees": [
+      11.17,
+      81.97,
+      -30.45,
+      41.16,
+      -28.06,
+      46.2
+    ],
+    "jointctrl_args": [
+      11170,
+      81973,
+      -30455,
+      41159,
+      -28061,
+      46201
+    ],
+    "score": 9999.959647717838,
+    "idx": 1,
+    "defect_center_base_m": [
+      0.577933,
+      0.006309,
+      0.063978
+    ],
+    "dev_center_base_m": [
+      0.627933,
+      0.006309,
+      0.063978
+    ],
+    "dev_look_offset_m": 0.05,
+    "defect_bbox_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ],
+    "defect_bbox_diag_m": 0.259808,
+    "fine_radius_scale": 1.2,
+    "fine_radius_m": 0.28,
+    "target_frame_name_for_front": "coarse_scan_1"
+  },
+  {
+    "cube_name": "front_up",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": false,
+    "min_joint_limit_margin_deg": 40.7767,
+    "raw_min_joint_limit_margin_deg": 40.7767,
+    "look_angle_deg": 0.0,
+    "cube_outside_err_mm": 0.0,
+    "camera_position_base_m": [
+      0.37317,
+      -0.0067,
+      0.29105
+    ],
+    "cube_center_base_m": [
+      0.40317,
+      -0.0367,
+      0.27847
+    ],
+    "look_target_base_m": [
+      0.57793,
+      0.00631,
+      0.06398
+    ],
+    "is_dev_view": false,
+    "direction_from_defect_center": [
+      -0.62416,
+      -0.15361,
+      0.76604
+    ],
+    "yaw_deg": 0.0,
+    "elevation_deg": 50.0,
+    "radius_m": 0.28,
+    "cube_size_m": [
+      0.06,
+      0.06,
+      0.06
+    ],
+    "endpose": [
+      297.66,
+      1.48,
+      238.27,
+      167.18,
+      61.65,
+      165.67
+    ],
+    "joint_degrees": [
+      0.33,
+      82.23,
+      -41.78,
+      1.06,
+      -7.87,
+      5.85
+    ],
+    "raw_joint_degrees": [
+      0.33,
+      82.23,
+      -41.78,
+      1.06,
+      -7.87,
+      5.85
+    ],
+    "jointctrl_args": [
+      329,
+      82230,
+      -41777,
+      1058,
+      -7867,
+      5855
+    ],
+    "score": 9999.955747275562,
+    "idx": 2,
+    "defect_center_base_m": [
+      0.577933,
+      0.006309,
+      0.063978
+    ],
+    "dev_center_base_m": [
+      0.627933,
+      0.006309,
+      0.063978
+    ],
+    "dev_look_offset_m": 0.05,
+    "defect_bbox_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ],
+    "defect_bbox_diag_m": 0.259808,
+    "fine_radius_scale": 1.2,
+    "fine_radius_m": 0.28,
+    "target_frame_name_for_front": "coarse_scan_1"
+  },
+  {
+    "cube_name": "left_front_up",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": false,
+    "min_joint_limit_margin_deg": 24.0968,
+    "raw_min_joint_limit_margin_deg": 24.0968,
+    "look_angle_deg": 0.0,
+    "cube_outside_err_mm": 0.0,
+    "camera_position_base_m": [
+      0.42241,
+      -0.17116,
+      0.1759
+    ],
+    "cube_center_base_m": [
+      0.45241,
+      -0.20116,
+      0.20398
+    ],
+    "look_target_base_m": [
+      0.57793,
+      0.00631,
+      0.06398
+    ],
+    "is_dev_view": false,
+    "direction_from_defect_center": [
+      -0.44828,
+      -0.74097,
+      0.5
+    ],
+    "yaw_deg": 45.0,
+    "elevation_deg": 30.0,
+    "radius_m": 0.28,
+    "cube_size_m": [
+      0.06,
+      0.06,
+      0.06
+    ],
+    "endpose": [
+      372.91,
+      -111.89,
+      226.79,
+      127.99,
+      -19.38,
+      103.5
+    ],
+    "joint_degrees": [
+      -25.51,
+      105.4,
+      -70.63,
+      68.05,
+      44.9,
+      15.52
+    ],
+    "raw_joint_degrees": [
+      -25.51,
+      105.4,
+      -70.63,
+      68.05,
+      44.9,
+      15.52
+    ],
+    "jointctrl_args": [
+      -25513,
+      105400,
+      -70634,
+      68054,
+      44903,
+      15524
+    ],
+    "score": 9999.949124563247,
+    "idx": 3,
+    "defect_center_base_m": [
+      0.577933,
+      0.006309,
+      0.063978
+    ],
+    "dev_center_base_m": [
+      0.627933,
+      0.006309,
+      0.063978
+    ],
+    "dev_look_offset_m": 0.05,
+    "defect_bbox_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ],
+    "defect_bbox_diag_m": 0.259808,
+    "fine_radius_scale": 1.2,
+    "fine_radius_m": 0.28,
+    "target_frame_name_for_front": "coarse_scan_1"
+  },
+  {
+    "cube_name": "left_front_side",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": true,
+    "min_joint_limit_margin_deg": 2.0,
+    "raw_min_joint_limit_margin_deg": 0.0,
+    "look_angle_deg": 3.9737,
+    "cube_outside_err_mm": 0.3787,
+    "camera_position_base_m": [
+      0.47075,
+      -0.2329,
+      0.14233
+    ],
+    "cube_center_base_m": [
+      0.50112,
+      -0.25852,
+      0.1126
+    ],
+    "look_target_base_m": [
+      0.57793,
+      0.00631,
+      0.06398
+    ],
+    "is_dev_view": false,
+    "direction_from_defect_center": [
+      -0.27432,
+      -0.94583,
+      0.17365
+    ],
+    "yaw_deg": 60.0,
+    "elevation_deg": 10.0,
+    "radius_m": 0.28,
+    "cube_size_m": [
+      0.06,
+      0.06,
+      0.06
+    ],
+    "endpose": [
+      397.17,
+      -192.55,
+      181.22,
+      117.11,
+      -15.09,
+      124.01
+    ],
+    "joint_degrees": [
+      -36.3,
+      124.53,
+      -87.97,
+      72.53,
+      67.0,
+      -8.32
+    ],
+    "raw_joint_degrees": [
+      -36.3,
+      124.53,
+      -87.97,
+      72.53,
+      69.0,
+      -8.32
+    ],
+    "jointctrl_args": [
+      -36297,
+      124534,
+      -87967,
+      72527,
+      67000,
+      -8320
+    ],
+    "score": 8606.305647531308,
+    "idx": 4,
+    "defect_center_base_m": [
+      0.577933,
+      0.006309,
+      0.063978
+    ],
+    "dev_center_base_m": [
+      0.627933,
+      0.006309,
+      0.063978
+    ],
+    "dev_look_offset_m": 0.05,
+    "defect_bbox_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ],
+    "defect_bbox_diag_m": 0.259808,
+    "fine_radius_scale": 1.2,
+    "fine_radius_m": 0.28,
+    "target_frame_name_for_front": "coarse_scan_1"
+  },
+  {
+    "cube_name": "left_side_up_dev",
+    "success": false,
+    "least_squares_success": true,
+    "joint_limit_adjusted": true,
+    "min_joint_limit_margin_deg": 2.0,
+    "raw_min_joint_limit_margin_deg": 0.0,
+    "look_angle_deg": 16.3123,
+    "cube_outside_err_mm": 15.6015,
+    "camera_position_base_m": [
+      0.59662,
+      -0.21862,
+      0.18845
+    ],
+    "cube_center_base_m": [
+      0.64168,
+      -0.2527,
+      0.21798
+    ],
+    "look_target_base_m": [
+      0.62793,
+      0.00631,
+      0.06398
+    ],
+    "is_dev_view": true,
+    "direction_from_defect_center": [
+      0.20696,
+      -0.84093,
+      0.5
+    ],
+    "yaw_deg": 90.0,
+    "elevation_deg": 30.0,
+    "radius_m": 0.308,
+    "cube_size_m": [
+      0.06,
+      0.06,
+      0.06
+    ],
+    "endpose": [
+      509.71,
+      -187.17,
+      191.93,
+      119.17,
+      10.99,
+      136.01
+    ],
+    "joint_degrees": [
+      -28.01,
+      146.39,
+      -133.71,
+      62.15,
+      67.0,
+      -8.75
+    ],
+    "raw_joint_degrees": [
+      -28.01,
+      146.39,
+      -133.71,
+      62.15,
+      69.0,
+      -8.75
+    ],
+    "jointctrl_args": [
+      -28006,
+      146389,
+      -133709,
+      62147,
+      67000,
+      -8753
+    ],
+    "score": -4487.509164937095,
+    "idx": 5,
+    "defect_center_base_m": [
+      0.577933,
+      0.006309,
+      0.063978
+    ],
+    "dev_center_base_m": [
+      0.627933,
+      0.006309,
+      0.063978
+    ],
+    "dev_look_offset_m": 0.05,
+    "defect_bbox_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ],
+    "defect_bbox_diag_m": 0.259808,
+    "fine_radius_scale": 1.2,
+    "fine_radius_m": 0.28,
+    "target_frame_name_for_front": "coarse_scan_1"
+  },
+  {
+    "cube_name": "right_front_up",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": false,
+    "min_joint_limit_margin_deg": 26.8281,
+    "raw_min_joint_limit_margin_deg": 26.8281,
+    "look_angle_deg": 0.0,
+    "cube_outside_err_mm": 0.0,
+    "camera_position_base_m": [
+      0.34046,
+      0.10183,
+      0.205
+    ],
+    "cube_center_base_m": [
+      0.37046,
+      0.13183,
+      0.20398
+    ],
+    "look_target_base_m": [
+      0.57793,
+      0.00631,
+      0.06398
+    ],
+    "is_dev_view": false,
+    "direction_from_defect_center": [
+      -0.74097,
+      0.44828,
+      0.5
+    ],
+    "yaw_deg": -45.0,
+    "elevation_deg": 30.0,
+    "radius_m": 0.28,
+    "cube_size_m": [
+      0.06,
+      0.06,
+      0.06
+    ],
+    "endpose": [
+      300.36,
+      19.25,
+      216.21,
+      -118.31,
+      6.97,
+      -92.32
+    ],
+    "joint_degrees": [
+      4.48,
+      85.73,
+      -39.61,
+      11.83,
+      -13.28,
+      -92.17
+    ],
+    "raw_joint_degrees": [
+      4.48,
+      85.73,
+      -39.61,
+      11.83,
+      -13.28,
+      -92.17
+    ],
+    "jointctrl_args": [
+      4479,
+      85735,
+      -39609,
+      11830,
+      -13281,
+      -92172
+    ],
+    "score": 9999.95756126521,
+    "idx": 6,
+    "defect_center_base_m": [
+      0.577933,
+      0.006309,
+      0.063978
+    ],
+    "dev_center_base_m": [
+      0.627933,
+      0.006309,
+      0.063978
+    ],
+    "dev_look_offset_m": 0.05,
+    "defect_bbox_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ],
+    "defect_bbox_diag_m": 0.259808,
+    "fine_radius_scale": 1.2,
+    "fine_radius_m": 0.28,
+    "target_frame_name_for_front": "coarse_scan_1"
+  },
+  {
+    "cube_name": "right_front_side",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": false,
+    "min_joint_limit_margin_deg": 12.2124,
+    "raw_min_joint_limit_margin_deg": 12.2124,
+    "look_angle_deg": 0.0,
+    "cube_outside_err_mm": 0.0,
+    "camera_position_base_m": [
+      0.37411,
+      0.17524,
+      0.1426
+    ],
+    "cube_center_base_m": [
+      0.38699,
+      0.20524,
+      0.1126
+    ],
+    "look_target_base_m": [
+      0.57793,
+      0.00631,
+      0.06398
+    ],
+    "is_dev_view": false,
+    "direction_from_defect_center": [
+      -0.68195,
+      0.71048,
+      0.17365
+    ],
+    "yaw_deg": -60.0,
+    "elevation_deg": 10.0,
+    "radius_m": 0.28,
+    "cube_size_m": [
+      0.06,
+      0.06,
+      0.06
+    ],
+    "endpose": [
+      336.56,
+      118.7,
+      205.42,
+      -124.52,
+      -29.93,
+      -93.33
+    ],
+    "joint_degrees": [
+      29.48,
+      101.57,
+      -57.26,
+      -86.79,
+      43.25,
+      -7.42
+    ],
+    "raw_joint_degrees": [
+      29.48,
+      101.57,
+      -57.26,
+      -86.79,
+      43.25,
+      -7.42
+    ],
+    "jointctrl_args": [
+      29484,
+      101569,
+      -57257,
+      -86788,
+      43250,
+      -7419
+    ],
+    "score": 9999.955660620988,
+    "idx": 7,
+    "defect_center_base_m": [
+      0.577933,
+      0.006309,
+      0.063978
+    ],
+    "dev_center_base_m": [
+      0.627933,
+      0.006309,
+      0.063978
+    ],
+    "dev_look_offset_m": 0.05,
+    "defect_bbox_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ],
+    "defect_bbox_diag_m": 0.259808,
+    "fine_radius_scale": 1.2,
+    "fine_radius_m": 0.28,
+    "target_frame_name_for_front": "coarse_scan_1"
+  },
+  {
+    "cube_name": "right_side_up_dev",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": false,
+    "min_joint_limit_margin_deg": 5.4199,
+    "raw_min_joint_limit_margin_deg": 5.4199,
+    "look_angle_deg": 0.0,
+    "cube_outside_err_mm": 0.0,
+    "camera_position_base_m": [
+      0.48419,
+      0.23532,
+      0.24798
+    ],
+    "cube_center_base_m": [
+      0.51419,
+      0.26532,
+      0.21798
+    ],
+    "look_target_base_m": [
+      0.62793,
+      0.00631,
+      0.06398
+    ],
+    "is_dev_view": true,
+    "direction_from_defect_center": [
+      -0.20696,
+      0.84093,
+      0.5
+    ],
+    "yaw_deg": -90.0,
+    "elevation_deg": 30.0,
+    "radius_m": 0.308,
+    "cube_size_m": [
+      0.06,
+      0.06,
+      0.06
+    ],
+    "endpose": [
+      410.33,
+      185.2,
+      272.22,
+      -126.34,
+      1.4,
+      -123.87
+    ],
+    "joint_degrees": [
+      32.83,
+      117.61,
+      -100.93,
+      -55.06,
+      63.58,
+      -3.12
+    ],
+    "raw_joint_degrees": [
+      32.83,
+      117.61,
+      -100.93,
+      -55.06,
+      63.58,
+      -3.12
+    ],
+    "jointctrl_args": [
+      32830,
+      117611,
+      -100932,
+      -55060,
+      63580,
+      -3119
+    ],
+    "score": 9999.948038488796,
+    "idx": 8,
+    "defect_center_base_m": [
+      0.577933,
+      0.006309,
+      0.063978
+    ],
+    "dev_center_base_m": [
+      0.627933,
+      0.006309,
+      0.063978
+    ],
+    "dev_look_offset_m": 0.05,
+    "defect_bbox_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ],
+    "defect_bbox_diag_m": 0.259808,
+    "fine_radius_scale": 1.2,
+    "fine_radius_m": 0.28,
+    "target_frame_name_for_front": "coarse_scan_1"
+  }
+]
