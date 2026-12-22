@@ -1,0 +1,61 @@
+{
+  "move": true,
+  "executed": true,
+  "coordinate_frame_before": "robot_base_before_mark1",
+  "coordinate_frame_after": "robot_base_after_mark1",
+  "position_unit": "m",
+  "contact_x_target_m": 0.38,
+  "initial_fix_curve_max_x_m": 0.5921177268028259,
+  "planned_delta_base_m": [
+    0.21211772680282592,
+    0.0
+  ],
+  "final_delta_base_m": [
+    0.2289982758621476,
+    7.759541403363351e-05
+  ],
+  "final_delta_yaw_rad": 0.0017045454545452365,
+  "final_fix_curve_max_x_m": 0.3631194509406783,
+  "odom_before": [
+    0.4112827214912158,
+    -0.020181881129989553,
+    -0.08034446022727273
+  ],
+  "odom_after": [
+    0.639548503990491,
+    -0.038483490591403685,
+    -0.0786399147727273
+  ],
+  "source_fix_points_curve": "/home/smmg/AAM/data/runs/20261221_092036/inspection_001/completion/fix_points_curve.pcd",
+  "output_fix_points_curve": "/home/smmg/AAM/data/runs/20261221_092036/inspection_001/completion/fix_points_curve_motion.pcd",
+  "source_raycast_result": "/home/smmg/AAM/data/runs/20261221_092036/inspection_001/completion/step3/raycast_result.npz",
+  "output_raycast_result": "/home/smmg/AAM/data/runs/20261221_092036/inspection_001/completion/step3/raycast_result_motion.npz",
+  "transformed_raycast_fields": [
+    "fine_first_hit_points",
+    "fine_tube_points",
+    "fine_tube_points_before_dedup",
+    "gt_hit_points",
+    "gt_top_hit_points",
+    "merged_boundary_points",
+    "repair_point_center",
+    "roi_center_world",
+    "stage1_fine_first_hit_points",
+    "stage1_fine_tube_points",
+    "stage1_gt_hit_points",
+    "stage1_hit_points",
+    "stage1_ray_origin_world",
+    "stage2_fine_first_hit_points",
+    "stage2_fine_tube_points",
+    "stage2_gt_hit_points",
+    "stage2_hit_points",
+    "stage2_ray_origin_world",
+    "top_plane_center",
+    "top_plane_model"
+  ],
+  "transformed_pcds": [
+    "/home/smmg/AAM/data/runs/20261221_092036/inspection_001/completion/fix_points_curve_motion.pcd",
+    "/home/smmg/AAM/data/runs/20261221_092036/inspection_001/completion/step1/top_plane_motion.pcd",
+    "/home/smmg/AAM/data/runs/20261221_092036/inspection_001/completion/step1/rest_motion.pcd",
+    "/home/smmg/AAM/data/runs/20261221_092036/inspection_001/completion/fine_fuse_motion.pcd"
+  ]
+}

@@ -22,7 +22,7 @@ from Piper.piper_ctrl import connect_right
 
 DEFAULT_URDF = PROJECT_ROOT / "config" / "piper" / "piper_description.urdf"
 
-TAG_P_BRUSH_CENTER_M = np.array([0.0, 0.0, -0.06], dtype=float)  #-0.086
+TAG_P_BRUSH_CENTER_M = np.array([0.0, 0.0, -0.04], dtype=float)  #-0.06
 BRUSH_RADIUS_M = 0.017
 PRESS_DEPTH_M = 0.0
 
@@ -42,9 +42,9 @@ TRAVEL_SPEED = 20
 CONTACT_SPEED = 5
 SWEEP_SPEED = 6
 
-GRIPPER_HOLD_MM = -3.0
+GRIPPER_HOLD_MM = 0.0
 GRIPPER_OPEN_MM = 30.0
-GRIPPER_FORCE = 1.5
+GRIPPER_FORCE = 1.8
 
 PICK_ABOVE_Z_MM = 40.0
 

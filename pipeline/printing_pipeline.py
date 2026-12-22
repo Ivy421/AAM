@@ -11,8 +11,8 @@ PROJECT_ROOT = Path('/home/smmg/AAM')
 MODEL2PRINT_DIR = PROJECT_ROOT / "model2print"
 PRINTING_CONFIG_DIR = PROJECT_ROOT / "config" / "printing"
 DEFAULT_PRINTER_SERIAL= "0300AA642100117" # 双臂系统专用"0300AA642100117"   公用“0309AA441000235“
-DEFAULT_PRINTER_IP="10.41.0.221" # 双臂系统专用 "10.41.3.121"  共用 "10.41.3.35"
-DEFAUL_ACCESS_CODE="eae7cddd"
+DEFAULT_PRINTER_IP="10.41.2.73" # 双臂系统专用 "10.41.3.121"  共用 "10.41.3.35"
+DEFAUL_ACCESS_CODE="50825abb"
 
 SCRIPTS = {
     "get_gcode": MODEL2PRINT_DIR / "get_gcode.py",
@@ -48,11 +48,11 @@ def resolve_paths(args):
 
     if run_dir is not None:
         output_dir = output_dir or (run_dir / "model2print")
-        stl_path = Path(args.stl_path).resolve() if args.stl_path else run_dir / "completion" / "depression" / "model_oriented.stl"
+        stl_path = Path(args.stl_path).resolve() if args.stl_path else run_dir / "completion"  / "model_oriented.stl"
         orientation_meta = (
             Path(args.orientation_meta).resolve()
             if args.orientation_meta
-            else run_dir / "completion" / "depression" / "orientation_meta.npz"
+            else run_dir / "completion" / "orientation_meta.npz"
         )
     else:
         output_dir = output_dir or (PROJECT_ROOT / "data" / "temp" / "model2print")

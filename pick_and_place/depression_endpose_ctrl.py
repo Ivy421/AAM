@@ -82,7 +82,7 @@ LEAVE_SPEED = 8
 FIX_SPEED = 5
 RETREAT_SPEED = 8
 
-GRIPPER_CLOSE_MM = -6
+GRIPPER_CLOSE_MM = 0
 GRIPPER_OPEN_MM = 30
 GRIPPER_FORCE = 1.5
 
@@ -155,6 +155,7 @@ def main():
         time.sleep(3)
 
         print("Move to grab")
+        piper.move_gripper(GRIPPER_OPEN_MM, GRIPPER_FORCE )
         move_joint(piper, grab_joint, GRAB_SPEED)
         time.sleep(6)
 

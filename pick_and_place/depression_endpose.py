@@ -51,9 +51,9 @@ from Piper.endpose_reachability_safe import (
 # Configuration
 # ============================================================
 
-ARM_GRIPPER_LENGTH_Z_MM = 147  # 142.5
+ARM_GRIPPER_LENGTH_Z_MM = 143  # 142.5
 
-PRINTER_CENTER_BASE_MM = np.array( [-263.374, 166.14,  60.8],  dtype=float ) 
+PRINTER_CENTER_BASE_MM = np.array( [-231.625, 162.513,  60.8],  dtype=float )  # -233.807, 162.245
 
 PRINT_YAW_DEG = 90.0
 
@@ -61,7 +61,7 @@ UNIT_SCALE = 1000.0
 
 FIX_X_OFFSET = 0.00  # mm
 FIX_Y_OFFSET = 0.00  # mm
-fix_z_offset = 0.012  # mm
+fix_z_offset = 10  # mm
 
 
 # ============================================================
@@ -1498,7 +1498,7 @@ def calculate_pick_and_fix(
         if not grab_reachability[
             "reachable"
         ]:
-            print('!!!!!!!!!grab poss not reachable!!!!!!!!!!')
+            print('!!!!!!!!! grab pose not reachable!!!!!!!!!!')
             continue
         
         print(grab_endpose)
@@ -1545,7 +1545,7 @@ def calculate_pick_and_fix(
                 base_T_end_fix
             )
         )
-        print('理想的fix endpose:',fix_endpose)
+        print('IDEAL FIX endpose:',fix_endpose)
 
         fix_reachability = (
             reachability_test(

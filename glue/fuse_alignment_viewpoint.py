@@ -3,10 +3,10 @@ fuse_alignment_viewpoint.py
 
 1. Load Part-1 top/rest geometry and Part-2 defect surface.
 2. Estimate defect surface center and outward normal by PCA.
-3. Optimize J_area + J_obs inside a 45-degree spherical cap around the defect normal.
-4. Build a 10 x 10 x 10 mm cube around the theoretical optimal camera position.
-5. Search Piper joint space for a reachable camera pose inside the cube.
-6. If no reachable solution exists, use fixed fallback joint degrees.
+3. Optimize J_area + J_obs inside a 45-degree cone around the defect normal.
+4. Optimize positive working distance along each candidate direction.
+5. Search Piper joint space for a reachable camera pose near the optimized ray, then across the cone if necessary.
+6. Verify the rounded joint command against the full object and gripper boundary.
 """
 
 import argparse
@@ -19,6 +19,7 @@ import numpy as np
 import open3d as o3d
 import pinocchio as pin
 from scipy import ndimage
+from scipy.spatial import ConvexHull, QhullError
 from scipy.optimize import differential_evolution, least_squares
 from scipy.spatial.transform import Rotation as R
 
@@ -30,15 +31,17 @@ CAMERA_CONFIG_PATH = PROJECT_ROOT / "config" / "calibration" / "right_camera" / 
 HAND_EYE_PATH = PROJECT_ROOT / "config" / "calibration" / "right_camera" / "ecT.npy"
 OUTPUT_NAME = "fuse_alignment_viewpoint.json"
 
-CAMERA_WORK_DISTANCE_M = 0.25
-SPHERICAL_CAP_MAX_ANGLE_DEG = 20
-FOV_MARGIN_PX = 20
+MAX_NORMAL_ANGLE_DEG = 45
+HORIZONTAL_MARGIN_PX = 10
+VERTICAL_MARGIN_PX = 20
+# Fingertips begin near row 380 in the 640 x 480 color stream.
+GRIPPER_Y_LIMIT_PX = 370
 MIN_DEPTH_M = 0.05
 
 W_TOP = 0.45
 W_SIDE = 0.55
-LAMBDA_AREA = 0.40
-LAMBDA_OBS = 0.60
+LAMBDA_AREA = 0.5
+LAMBDA_OBS = 0.5
 W_MASK = 0.30
 W_CONTOUR = 0.40
 W_DEPTH = 0.30
@@ -52,7 +55,7 @@ VIEW_OPT_MAXITER = 20
 VIEW_OPT_POPSIZE = 8
 VIEW_OPT_SEED = 1
 
-CUBE_SIZE_M = np.array([0.010, 0.010, 0.010], dtype=float)
+LATERAL_TOL_M = 0.005
 LOOK_ANGLE_TOL_DEG = 10.0
 IK_RANDOM_SEEDS = 30
 IK_MAX_NFEV = 500
@@ -127,7 +130,41 @@ def look_at_camera_pose(camera_position, target):
     return T
 
 
-def render_points(top_points, side_points, T_base_cam, intr, check_fov=False):
+def projection_bounds(points, pose, intr):
+    """Return full-cloud extrema BEFORE clipping, rounding or occlusion removal."""
+    cam = (points - pose[:3, 3]) @ pose[:3, :3]
+    z = cam[:, 2]
+    depth = np.maximum(z, MIN_DEPTH_M)
+    u = intr["fx"] * cam[:, 0] / depth + intr["cx"]
+    v = intr["fy"] * cam[:, 1] / depth + intr["cy"]
+    return np.array([u.min(), v.min(), u.max(), v.max(), z.min()])
+
+
+def framing_error(bounds, intr, padding=0.0):
+    """Positive violations in pixels, with depth scaled to comparable units."""
+    left, top, right, bottom, near = bounds
+    limit = min(intr["height"] - VERTICAL_MARGIN_PX, intr["gripper_y_limit"])
+    return np.maximum([
+        HORIZONTAL_MARGIN_PX + padding - left, VERTICAL_MARGIN_PX + padding - top,
+        right - (intr["width"] - HORIZONTAL_MARGIN_PX - padding) + 1e-6,
+        bottom - (limit - padding) + 1e-6,
+        (MIN_DEPTH_M - near) * 1000 + 1e-6,
+    ], 0.0)
+
+
+def fits_frame(bounds, intr):
+    return bool(np.all(framing_error(bounds, intr) == 0))
+
+
+def framing_vertices(points):
+    # The pinhole frustum is convex. Only hull vertices are needed during IK.
+    try:
+        return points[ConvexHull(points).vertices]
+    except QhullError:
+        return points
+
+
+def render_points(top_points, side_points, T_base_cam, intr):
     points = np.vstack([top_points, side_points])
     labels = np.concatenate([np.ones(len(top_points), dtype=np.uint8), np.full(len(side_points), 2, dtype=np.uint8)])
     Rcb = T_base_cam[:3, :3].T
@@ -136,10 +173,6 @@ def render_points(top_points, side_points, T_base_cam, intr, check_fov=False):
     z = cam[:, 2]
     u = intr["fx"] * cam[:, 0] / np.maximum(z, 1e-9) + intr["cx"]
     v = intr["fy"] * cam[:, 1] / np.maximum(z, 1e-9) + intr["cy"]
-    if check_fov:
-        inside_margin = (z > MIN_DEPTH_M) & (u >= FOV_MARGIN_PX) & (u < intr["width"] - FOV_MARGIN_PX) & (v >= FOV_MARGIN_PX) & (v < intr["height"] - FOV_MARGIN_PX)
-        if not np.all(inside_margin):
-            return None
     valid = (z > MIN_DEPTH_M) & (u >= 0) & (u < intr["width"]) & (v >= 0) & (v < intr["height"])
     if not np.any(valid):
         return None
@@ -201,7 +234,7 @@ def observability_score(top_points, side_points, center, T_base_cam, intr, nomin
     for mode in ("x", "y", "z", "yaw"):
         top_p = perturb_points(top_points, center, mode)
         side_p = perturb_points(side_points, center, mode)
-        perturbed = render_points(top_p, side_p, T_base_cam, intr, check_fov=False)
+        perturbed = render_points(top_p, side_p, T_base_cam, intr)
         if perturbed is None:
             values.append(1e-6)
             continue
@@ -212,11 +245,40 @@ def observability_score(top_points, side_points, center, T_base_cam, intr, nomin
     return float(np.prod(values) ** 0.25)
 
 
-def viewpoint_score(params, top_points, side_points, object_center, defect_center, defect_normal, radius, intr):
+def working_distance(fraction, scale):
+    # Map (0, 1) onto all positive distances. Scale sets the median, not a bound.
+    return scale * fraction / (1.0 - fraction)
+
+
+def deviation_deg(position, center, normal):
+    delta = position - center
+    if np.linalg.norm(delta) == 0:
+        return 180.0
+    return float(np.degrees(np.arctan2(np.linalg.norm(np.cross(delta, normal)), delta @ normal)))
+
+
+def candidate_pose(params, object_center, defect_center, defect_normal, distance_scale):
     radial = spherical_cap_direction(defect_normal, params[0], params[1])
-    camera_position = defect_center + radius * radial
-    T_base_cam = look_at_camera_pose(camera_position, object_center)
-    nominal = render_points(top_points, side_points, T_base_cam, intr, check_fov=True)
+    radius = working_distance(params[3], distance_scale)
+    pose = look_at_camera_pose(defect_center + radius * radial, object_center)
+    # Pitch toward camera +Y to move the object upward in the image.
+    pose[:3, :3] = pose[:3, :3] @ R.from_euler("x", -params[2], degrees=True).as_matrix()
+    return pose
+
+
+def viewpoint_score(params, top_points, side_points, object_center, defect_center, defect_normal, distance_scale, intr, vertices):
+    if not 0.0 < params[3] < 1.0:
+        return -1e6
+    T_base_cam = candidate_pose(params, object_center, defect_center, defect_normal, distance_scale)
+    bounds = projection_bounds(vertices, T_base_cam, intr)
+    if not fits_frame(bounds, intr):
+        # Guide the search toward the valid window even if all initial poses miss.
+        return -1.0 - float(np.linalg.norm(framing_error(bounds, intr)))
+    return image_score(top_points, side_points, object_center, T_base_cam, intr)
+
+
+def image_score(top_points, side_points, object_center, T_base_cam, intr):
+    nominal = render_points(top_points, side_points, T_base_cam, intr)
     if nominal is None:
         return -1e6
     top_area = nominal["top_area"] / max(len(top_points), 1)
@@ -226,19 +288,25 @@ def viewpoint_score(params, top_points, side_points, object_center, defect_cente
     return float(LAMBDA_AREA * j_area + LAMBDA_OBS * j_obs)
 
 
-def optimize_viewpoint(top_points, side_points, object_center, defect_center, defect_normal, radius, intr):
-    objective = lambda x: -viewpoint_score(x, top_points, side_points, object_center, defect_center, defect_normal, radius, intr)
-    bounds = [(-180.0, 180.0), (0.0, SPHERICAL_CAP_MAX_ANGLE_DEG)]
+def optimize_viewpoint(top_points, side_points, object_center, defect_center, defect_normal, intr, vertices):
+    distance_scale = max(float(np.linalg.norm(np.ptp(vertices, axis=0))), MIN_DEPTH_M)
+    objective = lambda x: -viewpoint_score(x, top_points, side_points, object_center, defect_center, defect_normal, distance_scale, intr, vertices)
+    bounds = [(-180.0, 180.0), (0.0, MAX_NORMAL_ANGLE_DEG), (0.0, LOOK_ANGLE_TOL_DEG), (0.0, 1.0)]
     result = differential_evolution(objective, bounds, maxiter=VIEW_OPT_MAXITER, popsize=VIEW_OPT_POPSIZE, seed=VIEW_OPT_SEED, polish=True, workers=1)
     azimuth_deg = float(result.x[0])
-    deviation_deg = float(result.x[1])
-    radial = spherical_cap_direction(defect_normal, azimuth_deg, deviation_deg)
-    camera_position = defect_center + radius * radial
-    T_base_cam = look_at_camera_pose(camera_position, object_center)
+    if result.fun > 0:
+        print("No valid theoretical viewpoint found within the search region.")
+        return None
+    print(f"Best working distance [mm]: {working_distance(result.x[3], distance_scale)*1000:.2f}")
+    T_base_cam = candidate_pose(result.x, object_center, defect_center, defect_normal, distance_scale)
+    if not fits_frame(projection_bounds(vertices, T_base_cam, intr), intr):
+        print("No valid theoretical viewpoint found within the search region.")
+        return None
+    print(f"Camera downward pitch [deg]: {result.x[2]:.2f}")
     print("Defect center [m]:", np.round(defect_center, 6).tolist())
     print("Defect outward normal:", np.round(defect_normal, 6).tolist())
     print(f"Best cap azimuth [deg]: {azimuth_deg:.2f}")
-    print(f"Best normal deviation [deg]: {deviation_deg:.2f}")
+    print(f"Best normal deviation [deg]: {result.x[1]:.2f}")
     return T_base_cam
 
 
@@ -256,8 +324,10 @@ def q_to_camera_pose(model, data, frame_id, q, T_ee_cam):
     return T_base_ee, T_base_ee @ T_ee_cam
 
 
-def cube_outside_vector(position, cube_center):
-    return np.maximum(np.abs(position - cube_center) - CUBE_SIZE_M / 2.0, 0.0)
+def lateral_error(position, center, direction):
+    delta = position - center
+    offset = delta - (delta @ direction) * direction
+    return np.maximum(np.abs(offset) - LATERAL_TOL_M, 0.0)
 
 
 def camera_look_angle_deg(T_base_cam, target):
@@ -266,40 +336,101 @@ def camera_look_angle_deg(T_base_cam, target):
     return float(np.rad2deg(np.arccos(np.clip(np.dot(z_cam, target_dir), -1.0, 1.0))))
 
 
-def search_reachable_pose(best_T_base_cam, target, T_ee_cam):
+def search_reachable_pose(best_T_base_cam, target, T_ee_cam, points, vertices, intr,
+                          defect_center, defect_normal, top_points, side_points):
     model = load_arm_model()
     frame_id = model.getFrameId(DEFAULT_EE_FRAME)
-    lb, ub = get_safe_bounds(model)
-    cube_center = best_T_base_cam[:3, 3]
-    rng = np.random.default_rng(IK_SEED)
-    fallback_q = np.deg2rad(np.asarray(FALLBACK_JOINT_DEGREES, dtype=float))
-    seeds = [np.clip(pin.neutral(model), lb, ub), np.clip(fallback_q, lb, ub)]
-    for _ in range(IK_RANDOM_SEEDS):
-        seeds.append(rng.uniform(lb, ub))
-    best = None
-    for q0 in seeds:
-        data = model.createData()
-        def residual(q):
-            _, T_base_cam = q_to_camera_pose(model, data, frame_id, q, T_ee_cam)
-            p_cam = T_base_cam[:3, 3]
-            target_dir = normalize(target - p_cam)
-            r_cube = cube_outside_vector(p_cam, cube_center) / 0.005
-            r_look = (T_base_cam[:3, 2] - target_dir) / 0.05
-            return np.concatenate([r_cube, r_look])
-        res = least_squares(residual, q0, bounds=(lb, ub), max_nfev=IK_MAX_NFEV)
-        q = res.x
-        T_base_ee, T_base_cam = q_to_camera_pose(model, data, frame_id, q, T_ee_cam)
-        cube_err = float(np.linalg.norm(cube_outside_vector(T_base_cam[:3, 3], cube_center)))
-        look_angle = camera_look_angle_deg(T_base_cam, target)
-        feasible = cube_err <= 1e-6 and look_angle <= LOOK_ANGLE_TOL_DEG
-        score = look_angle + 1000.0 * cube_err + float(np.linalg.norm(T_base_cam[:3, 3] - cube_center))
-        if feasible and (best is None or score < best["score"]):
-            best = {"q": q.copy(), "T_base_ee": T_base_ee.copy(), "score": score}
-    if best is not None:
-        return True, best["T_base_ee"], np.rad2deg(best["q"]).tolist()
     data = model.createData()
-    fallback_T_base_ee, _ = q_to_camera_pose(model, data, frame_id, fallback_q, T_ee_cam)
-    return False, fallback_T_base_ee, FALLBACK_JOINT_DEGREES
+    lb, ub = get_safe_bounds(model)
+    # Optimize inside the range representable by the 0.01-degree command.
+    lower = np.ceil(np.rad2deg(lb) * 100) / 100
+    upper = np.floor(np.rad2deg(ub) * 100) / 100
+    lb, ub = np.deg2rad(lower), np.deg2rad(upper)
+    rng = np.random.default_rng(IK_SEED)
+    fallback_q = np.deg2rad(FALLBACK_JOINT_DEGREES)
+    seeds = [np.clip(pin.neutral(model), lb, ub), np.clip(fallback_q, lb, ub)]
+    seeds.extend(rng.uniform(lb, ub) for _ in range(IK_RANDOM_SEEDS))
+    if best_T_base_cam is not None:
+        preferred = best_T_base_cam[:3, 3]
+        direction = normalize(preferred - defect_center)
+
+    def evaluate(q):
+        ee, cam = q_to_camera_pose(model, data, frame_id, q, T_ee_cam)
+        angle = deviation_deg(cam[:3, 3], defect_center, defect_normal)
+        look = camera_look_angle_deg(cam, target)
+        return ee, cam, angle, look
+
+    def residual(q, local):
+        _, cam, angle, look = evaluate(q)
+        frame = framing_error(projection_bounds(vertices, cam, intr), intr, padding=1.0)
+        # Small interior targets compensate for rounding. Final tests use exact limits.
+        errors = [frame / 5.0, [max(0., angle - MAX_NORMAL_ANGLE_DEG + 0.1),
+                                max(0., look - LOOK_ANGLE_TOL_DEG + 0.1)]]
+        if local:
+            position = cam[:3, 3]
+            errors.extend([lateral_error(position, defect_center, direction) / LATERAL_TOL_M,
+                           (cam[:3, 2] - best_T_base_cam[:3, 2]) / 0.05,
+                           [(position - preferred) @ direction]])
+        return np.concatenate(errors)
+
+    def check(q, local):
+        ee, cam, angle, look = evaluate(q)
+        bounds = projection_bounds(points, cam, intr)
+        errors = framing_error(bounds, intr)
+        failures = [name for name, err in zip(
+            ("left", "top", "right", "bottom/gripper", "depth"), errors) if not err <= 0]
+        if not np.all((lb <= q) & (q <= ub)):
+            failures.append("joint_limits")
+        if not angle <= MAX_NORMAL_ANGLE_DEG:
+            failures.append("normal")
+        if not look <= LOOK_ANGLE_TOL_DEG:
+            failures.append("look")
+        if local and np.linalg.norm(lateral_error(cam[:3, 3], defect_center, direction)) > 1e-6:
+            failures.append("lateral")
+        summary = (f"normal={angle:.3f} deg, look={look:.3f} deg, "
+                   f"x=[{bounds[0]:.2f},{bounds[2]:.2f}], y=[{bounds[1]:.2f},{bounds[3]:.2f}], "
+                   f"min_depth={bounds[4]*1000:.2f} mm")
+        return ee, cam, failures, summary
+
+    # Retry from both local solutions and independent starts without the ray constraint.
+    local_solutions = []
+    for local in (True, False):
+        if local and best_T_base_cam is None:
+            continue
+        stage = "near ray" if local else "full cone"
+        starts = seeds if local else local_solutions + seeds
+        counts = {}
+        best = None
+        closest = None
+        accepted = 0
+        for q0 in starts:
+            res = least_squares(residual, q0, args=(local,), bounds=(lb, ub), max_nfev=IK_MAX_NFEV)
+            if local:
+                local_solutions.append(res.x)
+            degrees = np.round(np.rad2deg(res.x), 2)
+            ee, cam, failures, summary = check(np.deg2rad(degrees), local)
+            if failures:
+                for reason in failures:
+                    counts[reason] = counts.get(reason, 0) + 1
+                if closest is None or res.cost < closest[0]:
+                    closest = (res.cost, failures, summary)
+                continue
+            accepted += 1
+            score = image_score(top_points, side_points, target, cam, intr)
+            if best is None or score > best[0]:
+                best = (score, ee, degrees.tolist())
+        print(f"IK {stage}: {accepted}/{len(starts)} valid, rejection counts (overlap): {counts}")
+        if best is not None:
+            print(f"Selected {stage} image score: {best[0]:.6f}")
+            return True, best[1], best[2]
+        if closest is not None:
+            print(f"Lowest residual ({stage}): {closest[2]}, failed {closest[1]}")
+
+    ee, _, failures, summary = check(fallback_q, False)
+    print(f"Fallback: {summary}, failed {failures}")
+    if failures:
+        raise RuntimeError(f"No valid viewpoint found. See IK diagnostics above. Fallback failed: {failures}")
+    return False, ee, FALLBACK_JOINT_DEGREES
 
 
 def parse_args():
@@ -310,6 +441,8 @@ def parse_args():
     parser.add_argument("--plane-pcd", type=Path)
     parser.add_argument("--rest-pcd", type=Path)
     parser.add_argument("--defect-pcd", type=Path)
+    parser.add_argument("--gripper-y-limit", type=int,
+                        help="Exclusive upper bound for image y in color pixels (default 370 at 480p).")
     parser.add_argument("--output-json", type=Path, default=None)
     return parser.parse_args()
 
@@ -330,13 +463,29 @@ def main():
     if len(defect_points) < 3:
         raise ValueError(f"Need at least three defect points: {defect_surface_path}")
     object_center = np.vstack([top_points, side_points]).mean(axis=0)
-    inward_normal= np.array([1.0, 0.0, 0], dtype=float)  # Assuming the inward normal is along negative Z-axis
+    inward_normal = np.array([1.0, 0.0, 0.0])  # Base +X is the inward reference.
     defect_center, defect_normal = estimate_defect_surface_frame(defect_points, inward_normal)
 
     intr = load_camera_intrinsic(args.camera_config)
+    limit = args.gripper_y_limit
+    if limit is None:
+        limit = int(GRIPPER_Y_LIMIT_PX * intr["height"] / 480)
+    if not VERTICAL_MARGIN_PX < limit <= intr["height"]:
+        raise ValueError(f"Invalid gripper y limit: {limit}")
+    intr["gripper_y_limit"] = limit
+    # Only Fine Fuse must fit the frame. Other clouds define geometry and scores.
+    points = load_points(completion_dir / "fine_fuse_motion.pcd")
+    vertices = framing_vertices(points)
     T_ee_cam = load_matrix(args.hand_eye)
-    best_T_base_cam = optimize_viewpoint(top_points, side_points, object_center, defect_center, defect_normal, CAMERA_WORK_DISTANCE_M, intr)
-    found, T_base_ee, joint_degrees = search_reachable_pose(best_T_base_cam, object_center, T_ee_cam)
+    best_T_base_cam = optimize_viewpoint(top_points, side_points, object_center, defect_center, defect_normal, intr, vertices)
+    found, T_base_ee, joint_degrees = search_reachable_pose(best_T_base_cam, object_center, T_ee_cam, points, vertices, intr, defect_center, defect_normal, top_points, side_points)
+    camera = T_base_ee @ T_ee_cam
+    position = camera[:3, 3]
+    print(f"Final working distance [mm]: {1000*np.linalg.norm(position-defect_center):.2f}")
+    print(f"Final normal deviation [deg]: {deviation_deg(position, defect_center, defect_normal):.2f}")
+    bounds = projection_bounds(points, camera, intr)
+    print(f"Fine Fuse projection x=[{bounds[0]:.2f}, {bounds[2]:.2f}], "
+          f"y=[{bounds[1]:.2f}, {bounds[3]:.2f}], required y < {limit} px")
 
     result = {"best viewpoint exist": "yes" if found else "no", "endpose": matrix_to_endpose_mm_deg(T_base_ee), "joint degrees": [round(float(v), 2) for v in joint_degrees]}
     output_path.parent.mkdir(parents=True, exist_ok=True)

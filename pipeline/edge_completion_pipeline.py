@@ -17,7 +17,7 @@ COMPLETION_CODE_DIR = PROJECT_ROOT / "completion"
 SCRIPTS = {
     "step1_topframe": COMPLETION_CODE_DIR / "step1_topframe.py",
     "step2_geometry": COMPLETION_CODE_DIR / "step2_select_geometry.py",
-    "step2_5_center": COMPLETION_CODE_DIR / "step2.5_center_offset.py",
+    "step2_5_center": COMPLETION_CODE_DIR / "step2.5_raycast_origin.py",             # "step2.5_center_offset.py"
     "step3_gt": COMPLETION_CODE_DIR / "step3_stage1_GT_generation.py",
     "step3_skeleton": COMPLETION_CODE_DIR / "step3_stage2_skeleton_filling.py",
     "step3_raycast": COMPLETION_CODE_DIR / "step3_stage3_raycast.py",
@@ -27,6 +27,7 @@ SCRIPTS = {
     "step5_contact": COMPLETION_CODE_DIR / "step5_glue_contact_boundary.py",
     "mark1_close_to_defect": COMPLETION_CODE_DIR / "mark1_close_to_defect.py",
     "glue_applicate_path": COMPLETION_CODE_DIR / "depression_glue_applicate_path_brush_adaptive.py",
+    "printing": PROJECT_ROOT / "pipeline" / "printing_pipeline.py",
 }
 
 
@@ -34,7 +35,7 @@ SCRIPTS = {
 # Pipeline utilities
 # ============================================================
 
-def run_script(script_path, *args, dry_run=False):
+def run_script(script_path, *args,  dry_run=False):
     script_path = Path(script_path)
     if not script_path.exists():
         raise FileNotFoundError(f"Pipeline script not found: {script_path}")
@@ -99,7 +100,7 @@ def run_edge_completion(run_dir, dry_run=False):
     frame_result = step1_dir / "stage1_plane_rest_result.npz"
     rest_pcd = step1_dir / "rest.pcd"
     geometry_result = step2_dir / "step2_geometry_result.npz"
-    center_result = step2_dir / "step2_5_center_offset_result.npz"
+    center_result = step2_dir / "step2_5_origin_test.npz"
 
     synthetic_gt = step3_dir / "synthetic_GT.pcd"
 
@@ -180,11 +181,8 @@ def run_edge_completion(run_dir, dry_run=False):
     # --------------------------------------------------------
     run_script(
         SCRIPTS["step2_5_center"],
-        "--top-result", top_result,
-        "--frame-result", frame_result,
-        "--geometry-result", geometry_result,
-        "--pcd", fine_pcd,
-        "--output-dir", completion_dir,
+        "--completion-dir", completion_dir,
+        # "--no-vis",
         dry_run=dry_run,
     )
     require_files(

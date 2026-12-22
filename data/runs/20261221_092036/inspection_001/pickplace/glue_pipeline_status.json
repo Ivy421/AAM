@@ -1,0 +1,25 @@
+{
+  "run_dir": "/home/smmg/AAM/data/runs/20261221_092036/inspection_001",
+  "mode": "execute",
+  "started_at": "2026-12-21T09:39:57",
+  "status": "completed",
+  "current_stage": null,
+  "stages": {
+    "alignment": {
+      "status": "completed",
+      "started_at": "2026-12-21T09:39:57",
+      "finished_at": "2026-12-21T09:47:00"
+    },
+    "brush_pick": {
+      "status": "completed",
+      "started_at": "2026-12-21T09:47:00",
+      "finished_at": "2026-12-21T09:47:16"
+    },
+    "glue_execute": {
+      "status": "completed",
+      "started_at": "2026-12-21T09:47:16",
+      "finished_at": "2026-12-21T09:47:52"
+    }
+  },
+  "finished_at": "2026-12-21T09:47:52"
+}

@@ -33,7 +33,7 @@ ROI_HEIGHT_PADDING = 0.010
 # Ray sampling.
 NUM_RAYS = 15000
 IGNORE_START = 0.00          # 0 mm
-RAY_STEP = 0.00025           # 0.5 mm
+RAY_STEP = 0.0005           # 0.5 mm
 HIT_THRESHOLD = 0.0008         # 0.8 mm
 
 # GT-only adaptive second-pass sampling.
@@ -67,7 +67,7 @@ RAY_TUBE_HALF_LENGTH = 0.002  # +/- 3 mm along the ray
 NUM_DISPLAY_RAYS = 6
 NUM_PURPLE_HIT_POINTS = 150
 SHOW_ROI_VISUALIZATION = False
-SHOW_RAY_VISUALIZATION = True
+SHOW_RAY_VISUALIZATION = False
 SHOW_FINAL_BOUNDARY = True
 
 # Output files. Existing Stage 1 files in step3 are not modified.
@@ -88,6 +88,10 @@ def parse_args(argv=None):
     parser.add_argument("--synthetic-gt", default=None, help="Synthetic ground-truth point cloud.")
     parser.add_argument("--fine-pcd", default=None, help="Fine-fuse point cloud used for raycasting.")
     parser.add_argument("--output-dir", default=None, help="Completion output root containing stage subdirectories.")
+    parser.add_argument("--compare-origins", action="store_true",
+                        help="Run Stage 1 and compare origins only, without writing production results.")
+    parser.add_argument("--no-comparison-window", action="store_true",
+                        help="Save comparison data without opening the Open3D window.")
     return parser.parse_args(argv)
 
 
@@ -609,7 +613,7 @@ def visualize_rays_and_hits(gt_roi, fine_roi, ray_origin, directions,
         make_cloud(gt_hits, [0.10, 0.75, 0.25]),
         make_cloud(fine_first_hits, [0.10, 0.35, 1.00]),
         make_cloud(purple_points, [0.75, 0.05, 0.85]),
-        make_sphere(ray_origin, 0.001, [1.0, 0.05, 0.05]),
+        make_sphere(ray_origin, 0.004, [1.0, 0.05, 0.05]),
     ]
 
     if len(display_ray_indices):
@@ -810,7 +814,107 @@ def save_results(
 # Main
 # ============================================================
 
-def main():
+def compare_origins(initial, centroid, selected, directions, distances, sources,
+                    gt_hits, obs_hits, gt_roi, fine_roi, roi_center, normal, height, show):
+    """Estimate a maximum-clearance sphere on sampled Stage 1 ray interiors."""
+    valid = np.isin(sources, [1, 2]) & np.isfinite(distances) & (distances > 0)
+    if not valid.any() or not len(gt_hits) or not len(obs_hits):
+        raise RuntimeError("Comparison needs positive ray lengths and both GT and OBS first hits.")
+    # First hits are sparse. Check all observed/GT samples as well, including
+    # surfaces hidden from the initial viewpoint. Never extend a missed ray.
+    hits = cKDTree(np.unique(np.vstack((gt_hits, obs_hits)), axis=0))
+    surfaces = cKDTree(np.vstack((gt_roi, fine_roi)))
+
+    def clearance(points):
+        relative = points - roi_center
+        depth = relative @ normal
+        radial = np.linalg.norm(relative - depth[:, None] * normal, axis=1)
+        limit = np.minimum(np.minimum(depth, height - depth), ROI_RADIUS - radial)
+        first = hits.query(points, workers=-1)[0]
+        full = surfaces.query(points, workers=-1)[0]
+        return np.minimum(np.minimum(first, full), limit)
+
+    best = initial.copy()
+    initial_r, centroid_r, selected_r = clearance(np.array([initial, centroid, selected]))
+    radius = initial_r
+    # Keep one real ray sample per 0.5 mm cell. A voxel centroid could lie
+    # off the ray or on the other side of a thin wall.
+    visited = set()
+    ids = np.flatnonzero(valid)
+    for start in range(0, len(ids), 4096):
+        batch = ids[start:start + 4096]
+        lengths = distances[batch]
+        steps = np.arange(RAY_STEP, lengths.max(), RAY_STEP)
+        row, col = np.nonzero(steps[None, :] < lengths[:, None])
+        offsets = directions[batch[row]] * steps[col, None]
+        cells = np.rint(offsets / RAY_STEP).astype(np.int32)
+        cell_type = np.dtype((np.void, cells.strides[0]))
+        keys, indices = np.unique(cells.view(cell_type).ravel(), return_index=True)
+        keys = keys.tolist()
+        fresh = [idx for key, idx in zip(keys, indices) if key not in visited]
+        if not fresh:
+            continue
+        visited.update(keys)
+        candidates = initial + offsets[fresh]
+        radii = clearance(candidates)
+        winner = np.argmax(radii)
+        if radii[winner] > radius:
+            radius = radii[winner]
+            best = candidates[winner]
+
+    # Refine inside the current sphere so the search stays in the same gap.
+    grid = np.indices((5, 5, 5)).reshape(3, -1).T - 2
+    for scale in (0.5, 0.25, 0.125, 0.0625):
+        offsets = grid * (scale * RAY_STEP)
+        candidates = best + offsets[np.linalg.norm(offsets, axis=1) < radius]
+        if not len(candidates):
+            break
+        radii = clearance(candidates)
+        winner = np.argmax(radii)
+        if radii[winner] > radius:
+            best, radius = candidates[winner], radii[winner]
+
+    if radius <= HIT_THRESHOLD:
+        raise RuntimeError("No sphere candidate clears the ray hit threshold.")
+    path = os.path.join(OUTPUT_DIR, "origin_comparison.npz")
+    np.savez_compressed(
+        path, stage1_ray_origin_world=initial, centroid_world=centroid,
+        original_stage2_origin_world=selected, sphere_center_world=best,
+        sphere_radius_m=radius, initial_clearance_m=initial_r,
+        centroid_clearance_m=centroid_r, original_stage2_clearance_m=selected_r,
+        stage1_gt_hit_points=gt_hits, stage1_fine_first_hit_points=obs_hits,
+        sample_step_m=RAY_STEP, valid_ray_count=len(ids),
+    )
+    print("\nOrigin comparison only (no Stage 2 raycast)")
+    for name, point, gap in (("Initial", initial, initial_r), ("Centroid", centroid, centroid_r),
+                             ("Original Stage 2", selected, selected_r), ("Sphere", best, radius)):
+        print(f"{name}: {point} m, clearance {gap * 1000:.3f} mm")
+    print(f"Sphere vs original Stage 2: {np.linalg.norm(best-selected)*1000:.3f} mm")
+    print(f"Saved: {path}")
+    if not show:
+        return
+    size = min(0.001, radius / 5)
+    wire = o3d.geometry.LineSet.create_from_triangle_mesh(
+        o3d.geometry.TriangleMesh.create_sphere(radius=float(radius), resolution=12)
+    )
+    wire.translate(best)
+    wire.paint_uniform_color([1., .83, 0.])
+    objects = [
+        make_cloud(obs_hits, [.08, .42, 1.]), make_cloud(gt_hits, [.05, .8, .25]),
+        make_sphere(initial, size, [.7, .05, 1.]),
+        make_sphere(centroid, size, [1., .45, 0.]),
+        make_sphere(best, size, [1., .02, .02]), wire,
+    ]
+    if np.linalg.norm(selected - centroid) > 1e-8:
+        print("Cyan: original Stage 2 origin after clearance adjustment")
+        objects.append(make_sphere(selected, size, [0., 1., 1.]))
+    o3d.visualization.draw_geometries(
+        objects, window_name="Blue OBS | Green GT | Purple initial | Orange centroid | Red sphere center",
+        width=1280, height=900,
+    )
+
+
+def main(compare=False, show_comparison=True):
     (
         gt_points, fine_points, roi_center, ray_origin,
         plane_origin, u_axis, v_axis, n_axis, gt_height,
@@ -907,7 +1011,16 @@ def main():
     recentered_origin = estimate_recentered_origin(
         gt_center_points, obs_center_points
     )
-    recentered_origin = select_stage2_origin(ray_origin, recentered_origin, gt_roi, fine_roi)
+    centroid_origin = recentered_origin
+    recentered_origin = select_stage2_origin(ray_origin, centroid_origin, gt_roi, fine_roi)
+    if compare:
+        compare_origins(
+            ray_origin, centroid_origin, recentered_origin, stage1_directions,
+            stage1_hit_distances, stage1_hit_source, stage1_gt_hits,
+            stage1_fine_first_hits, gt_roi, fine_roi, roi_center, n_axis,
+            gt_height, show_comparison,
+        )
+        return
     stage2_max_distance = calculate_max_ray_distance(
         recentered_origin, roi_center, u_axis, v_axis, n_axis, roi_height
     )
@@ -1113,5 +1226,6 @@ def main():
 
 
 if __name__ == "__main__":
-    configure_paths(parse_args())
-    main()
+    args = parse_args()
+    configure_paths(args)
+    main(compare=args.compare_origins, show_comparison=not args.no_comparison_window)

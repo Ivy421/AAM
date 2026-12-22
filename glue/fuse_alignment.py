@@ -113,7 +113,10 @@ def capture_alignment_frame():
     piper = connect_right()
     piper.enable()
     piper.set_speed(15)
-    #piper.move_joint(*[0, -10, 43, 0, 10, -10])
+
+
+    #piper.move_joint(*[0.236, 3.458, -23.454, 4.425, 46.638, -19.95])
+
     piper.move_joint(*joint_degrees)
     time.sleep(7.0)
 
