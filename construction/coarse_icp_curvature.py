@@ -1,9 +1,13 @@
+import sys
 import argparse, json, os
 from pathlib import Path
 import numpy as np
 import open3d as o3d
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as R
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from timed_visualization import show_point_cloud_for_three_seconds
 
 PROJECT_ROOT=Path(os.getenv("AAM_PROJECT_ROOT",Path(__file__).resolve().parents[1]))
 DATA_DIR=PROJECT_ROOT/"construction"/"data"; COARSE_DIR=DATA_DIR/"coarse_scan"
@@ -239,7 +243,7 @@ def main():
 
 
     if VISUALIZE:
-        vis=copy_pcd(current_target); vis.paint_uniform_color([0.2,0.7,1.0]); o3d.visualization.draw_geometries([vis],window_name="Curvature coarse ICP fused point cloud")
+        vis=copy_pcd(current_target); vis.paint_uniform_color([0.2,0.7,1.0]); show_point_cloud_for_three_seconds([vis],window_name="Curvature coarse ICP fused point cloud")
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()

@@ -171,14 +171,13 @@ if __name__ == "__main__":
     
     r_piper.clear_error()
     r_piper.enable()
-    r_piper.set_speed(10)
+    r_piper.set_speed(20)
     
     print(r_piper.get_joint())
     print(r_piper.get_endpose())
-    r_piper.move_gripper( 40, 1.5)
-    r_piper.move_joint(   
-    0, 80.551, -60.412, -1.403, 68.915, 4.984
-
+    r_piper.move_gripper( 0, 1.5)
+    r_piper.move_joint(  
+      -90,40,-30,0,10,0
 
     )  #  0,40,-30,0,20,0   # 0, 30, -40, 0, 40, -10 
 

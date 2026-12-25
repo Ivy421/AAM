@@ -47,7 +47,7 @@ def _convert_messages_for_qwen_api(messages):
 
 def qwen3_inference(
     messages,
-    model_name="qwen3-8b",
+    model_name="qwen3.8-max",
     max_tokens=256,
     temperature=0.0,
 ):

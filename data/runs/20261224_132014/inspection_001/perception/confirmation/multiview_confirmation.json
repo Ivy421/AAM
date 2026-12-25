@@ -1,0 +1,11 @@
+{
+    "is_defect": "yes",
+    "defect_type": "depression",
+    "defect_object": "rectangular wooden board",
+    "defect_region": "chipped and irregular bottom-left corner with missing material volume",
+    "segmentation_text_prompt": {
+        "long_defect_prompt": "wooden board with a chipped and jagged bottom-left corner missing a chunk of material",
+        "short_object_prompt": "rectangular wooden board",
+        "balanced_prompt": "wooden board with damaged bottom-left corner"
+    }
+}

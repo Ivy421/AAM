@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from uuid import uuid4
 
 
 PROJECT_ROOT = Path('/home/smmg/AAM')
@@ -12,7 +13,7 @@ MODEL2PRINT_DIR = PROJECT_ROOT / "model2print"
 PRINTING_CONFIG_DIR = PROJECT_ROOT / "config" / "printing"
 DEFAULT_PRINTER_SERIAL= "0300AA642100117" # 双臂系统专用"0300AA642100117"   公用“0309AA441000235“
 DEFAULT_PRINTER_IP="10.41.2.73" # 双臂系统专用 "10.41.3.121"  共用 "10.41.3.35"
-DEFAUL_ACCESS_CODE="50825abb"
+DEFAUL_ACCESS_CODE="de0fac30"
 
 SCRIPTS = {
     "get_gcode": MODEL2PRINT_DIR / "get_gcode.py",
@@ -70,6 +71,7 @@ def resolve_paths(args):
         "assemble_list": output_dir / "assemble_list.json",
         "output_3mf": output_dir / "print_sliced.3mf",
         "result_json": output_dir / "print_result.json",
+        "job_id": uuid4().hex,
     }
 
 
@@ -148,6 +150,7 @@ def run_printer_control_monitor(args, paths):
         "--cooldown-bed-temp", args.cooldown_bed_temp,
         "--cooldown-timeout-sec", args.cooldown_timeout_sec,
         "--result-json", paths["result_json"],
+        "--job-id", paths["job_id"],
         "--start-grace-sec", args.start_grace_sec,
         "--failed-confirm-count", args.failed_confirm_count,
     ]
@@ -166,31 +169,38 @@ def run_printer_control_monitor(args, paths):
         f"exit code {return_code}."  )
 
 
-def should_continue_to_fix(print_result):
-    return bool(print_result.get("success") and print_result.get("finished") and print_result.get("cooldown_ready"))
-
-
-def check_print_result_and_reserve_fix(paths, dry_run=False):
-    result_json = paths["result_json"]
-
+def run_glue_after_cooldown(paths, dry_run=False, fix_model=False):
     if dry_run:
         return
 
-    if not result_json.exists():
+    result_json = paths["result_json"]
+    if not result_json.is_file():
         raise FileNotFoundError(f"Missing print result JSON: {result_json}")
 
     result = load_json(result_json)
+    if result.get("job_id") != paths["job_id"]:
+        raise RuntimeError(f"Print result does not belong to this job: {result_json}")
+
     print("\n========== Print Result ==========")
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    if not (result.get("success") and result.get("finished")):
+        raise RuntimeError("Print did not finish successfully.")
 
-    if should_continue_to_fix(result):
-        print("\nPrint succeeded and cooldown condition reached.")
-        print("\n Robotic execution begin!")
-        # Future hook:
-        run_script(SCRIPTS["glue_pipeline"], "--run-dir", paths["run_dir"])
+    cooldown_reason = result.get("cooldown_reason")
+    if not result.get("cooldown_ready") or cooldown_reason not in {
+        "target_temperature_reached", "timeout",
+    }:
+        raise RuntimeError(f"Printer cooldown did not complete: {cooldown_reason!r}")
+
+    if paths["run_dir"] is None:
+        print("Standalone print complete. Glue requires --run-dir.")
         return
 
-    raise RuntimeError("Print did not finish successfully or cooldown_ready is false.")
+    print(f"\nPrint succeeded. Cooldown ended with {cooldown_reason}. Starting glue application.")
+    glue_args = ["--run-dir", paths["run_dir"]]
+    if fix_model:
+        glue_args.append("--fix-model")
+    run_script(SCRIPTS["glue_pipeline"], *glue_args)
 
 
 def run_pipeline(args):
@@ -198,8 +208,11 @@ def run_pipeline(args):
     prepare_print_inputs(paths, dry_run=args.dry_run)
     run_get_gcode(args, paths)
     run_printer_control_monitor(args, paths)
-    check_print_result_and_reserve_fix(paths, dry_run=args.dry_run)
+    run_glue_after_cooldown(paths, dry_run=args.dry_run, fix_model=args.fix_model)
     print("\nPRINTING PIPELINE COMPLETE")
+    if sys.stdout.isatty():
+        sys.stdout.flush()
+        subprocess.run(["clear", "-x"], check = False )
 
 
 def parse_args():
@@ -208,6 +221,7 @@ def parse_args():
     parser.add_argument("--stl-path", type=Path, default=None, help="Oriented STL path. Debug/manual mode.")
     parser.add_argument("--orientation-meta", type=Path, default=None, help="orientation_meta.npz path.")
     parser.add_argument("--output-dir", type=Path, default=None, help="Output directory. Defaults to run-dir/model2print.")
+    parser.add_argument("--fix-model", action="store_true", help="Install the repair model after gluing.")
     parser.add_argument("--dry-run", action="store_true", help="Print commands without executing them.")
 
     parser.add_argument("--bambu", default="/home/smmg/BambuStudio_ubuntu-22.04.AppImage", help="Bambu Studio AppImage path.")
@@ -231,7 +245,10 @@ def parse_args():
     parser.add_argument("--pause-on-error", action="store_true", help="Pause instead of stop on printer error.")
 
     parser.set_defaults(use_xvfb=True)
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.fix_model and args.run_dir is None:
+        parser.error("--fix-model requires --run-dir")
+    return args
 
 
 def main():

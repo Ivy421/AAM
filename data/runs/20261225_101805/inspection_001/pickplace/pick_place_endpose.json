@@ -1,0 +1,98 @@
+{
+  "grab_joint_degrees": [
+    143.768,
+    90.139,
+    -61.51,
+    -0.0,
+    66.37,
+    -72.564
+  ],
+  "fix_joint_degrees": [
+    4.296,
+    105.573,
+    -79.286,
+    -0.874,
+    69.0,
+    14.179
+  ],
+  "grab_endpose": [
+    -224.0157826693424,
+    164.14884264134864,
+    233.94248373072247,
+    180.0,
+    0.0,
+    36.33213199526057
+  ],
+  "fix_endpose": [
+    353.25387259941914,
+    25.241421305670805,
+    223.33778015338805,
+    -179.04377889183024,
+    -0.462784242171864,
+    170.4261479830493
+  ],
+  "leave_clearance_endpose": [
+    -204.01578267314935,
+    157.78606533972211,
+    238.942526713958,
+    180.0,
+    0.0,
+    36.33213199526057
+  ],
+  "leave_clearance_joint_degrees": [
+    142.282,
+    85.944,
+    -58.006,
+    -0.0,
+    67.062,
+    -74.051
+  ],
+  "leave_clearance_status": {
+    "success": true,
+    "reason": "pre_grab_failed_leave_clearance_found",
+    "dz_mm": 5.000042983235531,
+    "xy_err_mm": 20.98773296089447,
+    "tilt_err_deg": 0.0,
+    "yaw_err_deg": 2.5444437451708134e-14
+  },
+  "pre_fix_joint_degrees": [
+    3.691,
+    102.119,
+    -74.371,
+    -0.89,
+    67.924,
+    13.601
+  ],
+  "delta_T_base": [
+    [
+      0.9980299166713004,
+      0.06273982331085017,
+      0.0,
+      0.014739451012471639
+    ],
+    [
+      -0.06273982331085017,
+      0.9980299166713004,
+      0.0,
+      0.029740463017725777
+    ],
+    [
+      0.0,
+      0.0,
+      0.9999999999999999,
+      -0.008092472442467418
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "data_chain": {
+    "orientation_meta": "/home/smmg/AAM/data/runs/20261225_101805/inspection_001/completion/orientation_meta.npz",
+    "fix_points": "/home/smmg/AAM/data/runs/20261225_101805/inspection_001/completion/fix_points_curve_motion.pcd",
+    "segments": "/home/smmg/AAM/data/runs/20261225_101805/inspection_001/completion/glue_brush_adaptive_segments.json",
+    "alignment": "/home/smmg/AAM/data/runs/20261225_101805/inspection_001/pickplace/iterative_correction.json"
+  }
+}

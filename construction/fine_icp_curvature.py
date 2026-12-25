@@ -1,3 +1,4 @@
+import sys
 import argparse
 import json
 from pathlib import Path
@@ -8,6 +9,9 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as R
 
 import fine_icp as base
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from timed_visualization import show_point_cloud_for_three_seconds
 
 
 OUTPUT_FUSED_PCD = base.FINE_DIR / "fine_fuse.pcd"
@@ -256,7 +260,7 @@ def main():
 
     vis = base.copy_pcd(fused)
     vis.paint_uniform_color([0.2, 0.7, 1.0])
-    o3d.visualization.draw_geometries([vis], window_name="fine_icp_curvature")
+    show_point_cloud_for_three_seconds([vis], window_name="fine_icp_curvature")
 
 
 if __name__ == "__main__":

@@ -51,9 +51,9 @@ from Piper.endpose_reachability_safe import (
 # Configuration
 # ============================================================
 
-ARM_GRIPPER_LENGTH_Z_MM = 143  # 142.5
+ARM_GRIPPER_LENGTH_Z_MM = 141  # 142.5
 
-PRINTER_CENTER_BASE_MM = np.array( [-231.625, 162.513,  60.8],  dtype=float )  # -233.807, 162.245
+PRINTER_CENTER_BASE_MM = np.array( [-231.625, 162.513,  60.8],  dtype=float ) 
 
 PRINT_YAW_DEG = 90.0
 
@@ -61,7 +61,8 @@ UNIT_SCALE = 1000.0
 
 FIX_X_OFFSET = 0.00  # mm
 FIX_Y_OFFSET = 0.00  # mm
-fix_z_offset = 10  # mm
+fix_z_offset = 0  # mm
+FIX_OUTWARD_OFFSET_MM = 10.0  # Along the aligned 3D boundary normal. Set to 0 to disable.
 
 
 # ============================================================
@@ -588,70 +589,25 @@ def find_leave_clearance(grab_endpose, grab_joint_degrees):
 # Pre-fix
 # ============================================================
 
+def aligned_boundary_normal(segments_path, delta_T_base):
+    """Mean segment direction in the corrected Base frame, shared by Fix and Pre-fix."""
+    segments = json.loads(segments_path.read_text(encoding="utf-8"))["segments"]
+    normals = np.asarray([seg["outward_normal_unit"] for seg in segments], dtype=float)
+    if normals.shape != (len(segments), 3) or not np.isfinite(normals).all():
+        raise ValueError(f"Missing or invalid outward normals: {segments_path}")
+    normal = normals.sum(axis=0)
+    if np.linalg.norm(normal) < 1e-9:
+        raise ValueError(f"Undefined mean outward normal: {segments_path}")
+    return transform_vector_by_delta(normal, delta_T_base)
+
+
 def find_pre_fix(
     fix_endpose,
-    segments_path,
+    normal,
     fix_points_path,
     delta_T_base,
 ):
-    """
-    Search joint space for an EE pose
-    inside the continuous pre-fix box.
-
-    Input geometry:
-        fix_points_curve_motion.pcd
-        adaptive segments generated from motion PCD
-
-    Mark1 motion is already included.
-
-    Only apply fuse alignment here.
-    """
-
-    # --------------------------------------------------------
-    # Load adaptive segments
-    # --------------------------------------------------------
-
-    segment_data = json.loads(
-        segments_path.read_text(
-            encoding="utf-8"
-        )
-    )
-
-    # --------------------------------------------------------
-    # Average outward normal
-    #
-    # Segment normals are already after Mark1 motion.
-    # Only rotate them by delta_T_base.
-    # --------------------------------------------------------
-
-    normal = np.asarray(
-        [
-            segment[
-                "outward_normal_unit"
-            ]
-            for segment
-            in segment_data[
-                "segments"
-            ]
-        ],
-        dtype=float,
-    ).sum(
-        axis=0
-    )
-
-    normal_norm = np.linalg.norm(
-        normal
-    )
-
-    normal /= normal_norm
-
-    normal = (
-        transform_vector_by_delta(
-            normal,
-            delta_T_base,
-        )
-    )
-
+    """Search the pre-fix box using the aligned normal and final Fix height."""
     points = np.asarray(
         o3d.io.read_point_cloud(
             str(
@@ -1463,6 +1419,12 @@ def calculate_pick_and_fix(
     base_T_object_fix[ 0,3 ] += FIX_X_OFFSET
     base_T_object_fix[ 1,3 ] += FIX_Y_OFFSET
     base_T_object_fix[ 2, 3] += fix_z_offset
+
+    # Shift the ideal target once, in mm, before solving any grab/fix IK pair.
+    normal = aligned_boundary_normal(segments_path, delta_T_base)
+    fix_offset_mm = FIX_OUTWARD_OFFSET_MM * normal
+    base_T_object_fix[:3, 3] += fix_offset_mm
+    print("Fix outward offset in Base [mm]:", fix_offset_mm)
     # ========================================================
     # Jointly reachable Grab + Fix
     # ========================================================
@@ -1498,7 +1460,7 @@ def calculate_pick_and_fix(
         if not grab_reachability[
             "reachable"
         ]:
-            print('!!!!!!!!! grab pose not reachable!!!!!!!!!!')
+            print('!!!!!!!!!grab poss not reachable!!!!!!!!!!')
             continue
         
         print(grab_endpose)
@@ -1545,7 +1507,7 @@ def calculate_pick_and_fix(
                 base_T_end_fix
             )
         )
-        print('IDEAL FIX endpose:',fix_endpose)
+        print('理想的fix endpose:',fix_endpose)
 
         fix_reachability = (
             reachability_test(
@@ -1561,6 +1523,9 @@ def calculate_pick_and_fix(
 
         selected = (grab_endpose,grab_reachability,fix_endpose,fix_reachability,)
         break
+
+    if selected is None:
+        raise RuntimeError(f"No reachable Grab/Fix pair with outward offset {FIX_OUTWARD_OFFSET_MM} mm.")
 
     (
         grab_endpose,
@@ -1598,8 +1563,7 @@ def calculate_pick_and_fix(
         fix_endpose=
             fix_endpose,
 
-        segments_path=
-            segments_path,
+        normal=normal,
 
         fix_points_path=
             fix_points_path,

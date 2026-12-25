@@ -1,0 +1,211 @@
+{
+  "object_center_base_m": [
+    0.801265,
+    -0.007397,
+    0.014443
+  ],
+  "object_size_base_m": [
+    0.299145,
+    0.296045,
+    0.029177
+  ],
+  "valid_png_names": [
+    "coarse_scan_1",
+    "coarse_scan_2",
+    "coarse_scan_3",
+    "coarse_scan_4",
+    "coarse_scan_5",
+    "coarse_scan_6"
+  ],
+  "records": [
+    {
+      "name": "coarse_scan_1",
+      "success": true,
+      "segmentation_mode": "point_fallback",
+      "text_prompt": "a dark wooden block",
+      "point_prompts_xy": [
+        [
+          320.41,
+          255.16
+        ]
+      ],
+      "selected_mask_idx": 2,
+      "selected_score": 0.9805,
+      "selected_box_xyxy": [
+        143.0,
+        141.0,
+        485.0,
+        349.0
+      ],
+      "raw_points_count": 40860,
+      "filtered_points_count": 36574,
+      "min_valid_depth_points": 500,
+      "max_valid_depth_points": 100000,
+      "cluster_eps": 0.015,
+      "cluster_min_points": 30,
+      "reason": "ok"
+    },
+    {
+      "name": "coarse_scan_2",
+      "success": true,
+      "segmentation_mode": "point_fallback",
+      "text_prompt": "a dark wooden block",
+      "point_prompts_xy": [
+        [
+          320.62,
+          256.29
+        ]
+      ],
+      "selected_mask_idx": 2,
+      "selected_score": 0.9844,
+      "selected_box_xyxy": [
+        178.0,
+        53.0,
+        433.0,
+        407.0
+      ],
+      "raw_points_count": 49092,
+      "filtered_points_count": 39957,
+      "min_valid_depth_points": 500,
+      "max_valid_depth_points": 100000,
+      "cluster_eps": 0.015,
+      "cluster_min_points": 30,
+      "reason": "ok"
+    },
+    {
+      "name": "coarse_scan_3",
+      "success": true,
+      "segmentation_mode": "point_fallback",
+      "text_prompt": "a dark wooden block",
+      "point_prompts_xy": [
+        [
+          320.27,
+          255.64
+        ]
+      ],
+      "selected_mask_idx": 1,
+      "selected_score": 0.9883,
+      "selected_box_xyxy": [
+        203.0,
+        93.0,
+        463.0,
+        397.0
+      ],
+      "raw_points_count": 52928,
+      "filtered_points_count": 41235,
+      "min_valid_depth_points": 500,
+      "max_valid_depth_points": 100000,
+      "cluster_eps": 0.015,
+      "cluster_min_points": 30,
+      "reason": "ok"
+    },
+    {
+      "name": "coarse_scan_4",
+      "success": true,
+      "segmentation_mode": "point_fallback",
+      "text_prompt": "a dark wooden block",
+      "point_prompts_xy": [
+        [
+          388.21,
+          314.1
+        ]
+      ],
+      "selected_mask_idx": 2,
+      "selected_score": 0.957,
+      "selected_box_xyxy": [
+        340.0,
+        179.0,
+        509.0,
+        440.0
+      ],
+      "raw_points_count": 25480,
+      "filtered_points_count": 19620,
+      "min_valid_depth_points": 500,
+      "max_valid_depth_points": 100000,
+      "cluster_eps": 0.015,
+      "cluster_min_points": 30,
+      "reason": "ok"
+    },
+    {
+      "name": "coarse_scan_5",
+      "success": true,
+      "segmentation_mode": "point_fallback",
+      "text_prompt": "a dark wooden block",
+      "point_prompts_xy": [
+        [
+          318.65,
+          302.44
+        ]
+      ],
+      "selected_mask_idx": 2,
+      "selected_score": 0.9844,
+      "selected_box_xyxy": [
+        105.0,
+        128.0,
+        500.0,
+        454.0
+      ],
+      "raw_points_count": 60867,
+      "filtered_points_count": 51013,
+      "min_valid_depth_points": 500,
+      "max_valid_depth_points": 100000,
+      "cluster_eps": 0.015,
+      "cluster_min_points": 30,
+      "reason": "ok"
+    },
+    {
+      "name": "coarse_scan_6",
+      "success": true,
+      "segmentation_mode": "point_fallback",
+      "text_prompt": "a dark wooden block",
+      "point_prompts_xy": [
+        [
+          320.99,
+          257.0
+        ]
+      ],
+      "selected_mask_idx": 2,
+      "selected_score": 0.9688,
+      "selected_box_xyxy": [
+        176.0,
+        229.0,
+        476.0,
+        284.0
+      ],
+      "raw_points_count": 10150,
+      "filtered_points_count": 9407,
+      "min_valid_depth_points": 500,
+      "max_valid_depth_points": 100000,
+      "cluster_eps": 0.015,
+      "cluster_min_points": 30,
+      "reason": "ok"
+    },
+    {
+      "name": "coarse_scan_7",
+      "success": false,
+      "segmentation_mode": "point_fallback",
+      "text_prompt": "a dark wooden block",
+      "point_prompts_xy": [
+        [
+          248.42,
+          310.92
+        ]
+      ],
+      "selected_mask_idx": 0,
+      "selected_score": 0.8477,
+      "selected_box_xyxy": [
+        242.0,
+        305.0,
+        249.0,
+        313.0
+      ],
+      "raw_points_count": 61,
+      "filtered_points_count": 0,
+      "min_valid_depth_points": 500,
+      "max_valid_depth_points": 100000,
+      "cluster_eps": 0.015,
+      "cluster_min_points": 30,
+      "reason": "valid depth point count out of range or empty after filtering"
+    }
+  ]
+}

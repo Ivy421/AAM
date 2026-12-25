@@ -18,12 +18,14 @@ from pathlib import Path
 
 import pandas as pd
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 ROOT = Path(os.getenv('AAM_PROJECT_ROOT', Path(__file__).resolve().parents[1]))
 sys.path.append(str(ROOT))
-from Mark1.motion_ctrl import mark1_ctrl
-from Piper.piper_ctrl import connect_right
-import camera.camera_functions as camera_functions
+from pipeline.continuous_patrol import (
+    add_continuous_arguments, armbase_t_flange_from_capture, read_json,
+    reproject_target, run_continuous_patrol, validate_continuous_arguments, write_json,
+)
 
 PERCEPTION = ROOT / 'perception'
 CONSTRUCTION = ROOT / 'construction'
@@ -37,11 +39,11 @@ SCRIPTS = {
 }
 
 
-def call_script(path, *args, dry_run=False):
-    cmd = [sys.executable, str(path), *map(str, args)]
+def call_script(path, *args, dry_run=False, python=None, timeout=None):
+    cmd = [python or sys.executable, str(path), *map(str, args)]
     print('RUN:', ' '.join(cmd), flush=True)
     if not dry_run:
-        subprocess.run(cmd, cwd=str(ROOT), check=True)
+        subprocess.run(cmd, cwd=str(ROOT), check=True, timeout=timeout)
 
 
 def read_odom(timeout=5.0):
@@ -181,6 +183,8 @@ def rotate_mark1(delta_yaw, speed=0.5, tolerance=math.radians(3)):
 
 def approach_side_view(command, inspection_joints):
     """Rotate first, recompute defect in the actual post-rotation base frame, then translate."""
+    from Mark1.motion_ctrl import mark1_ctrl
+
     try:
         before, after = rotate_mark1(float(command['base_yaw_delta_rad']))
     except Exception as exc:
@@ -215,15 +219,27 @@ def approach_side_view(command, inspection_joints):
     target_joints[0] = 0.0
     set_inspection_arm(target_joints)
 
-def set_inspection_arm(joints, dry_run=False):
+def set_inspection_arm(joints, dry_run=False, wait_for_target=False):
     if dry_run:
         return
+    from Piper.piper_ctrl import connect_right
+
     piper = connect_right(with_gripper=False)
     try:
         piper.enable()
         piper.set_speed(20)
-        piper.move_joint(*map(float, joints))
-        time.sleep(2)
+        target = np.asarray(joints, dtype=float)
+        piper.move_joint(*target.tolist())
+        if not wait_for_target:
+            time.sleep(2)
+            return
+        deadline = time.monotonic() + 12
+        while time.monotonic() < deadline:
+            actual = piper.get_joint()
+            if actual is not None and np.allclose(actual, target, rtol=0, atol=2):
+                return
+            time.sleep(0.1)
+        raise TimeoutError("Piper did not reach its continuous patrol inspection posture.")
     finally:
         piper.disconnect()
 
@@ -239,6 +255,8 @@ def capture_frame(out_dir, stem, save_config, dry_run=False):
     if dry_run:
         print('DRY CAPTURE:', out_dir / f'{stem}.png')
         return
+    import camera.camera_functions as camera_functions
+
     camera_functions.camera_syn_endpose_path = str(out_dir / f'{stem}.json')
     camera_functions.json = json
     camera_functions.capture(img_save_path=str(out_dir) + '/', save_file_name=stem, AUTO_SAVE_INTERVAL=2.0, MAX_SAVE_FRAMES=1, SAVE_CONFIG=int(save_config), post_process=1, SAVE_ENDPOSE=True)
@@ -262,6 +280,8 @@ def capture_first_three(coarse_dir, scanpose_path, dry_run=False):
     if dry_run:
         print('DRY CAPTURE coarse_scan_1..3')
         return
+    from Piper.piper_ctrl import connect_right
+
     records = json.loads(scanpose_path.read_text(encoding='utf-8'))
     records = [r for r in records if r.get('success', True)]
     if len(records) < 3:
@@ -306,6 +326,8 @@ def inspect_one(trial, inspection_joints, dry_run=False):
         if not dry_run and command.get('alignment_mode') == 'yaw_then_xy':
             approach_side_view(command, inspection_joints)
         elif not dry_run:
+            from Mark1.motion_ctrl import mark1_ctrl
+
             mark1_ctrl(vx=float(motion['vx']), vy=float(motion['vy']), wz=float(motion['wz']), duration=float(motion['duration']), rate_hz=int(motion['rate_hz']))
             time.sleep(5)
         capture_frame(rough_dir, 'front', False, dry_run)
@@ -327,7 +349,141 @@ def write_log(path, entries):
     path.write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding='utf-8')
 
 
-def run_patrol(waypoints, run_dir, inspection_joints, run_fine=False, printing=False, dry_run=False):
+def save_continuous_hit(trial, result):
+    source, hit, plan = result["capture_dir"], result["hit"], result["plan"]
+    rough = trial / "perception/rough_screening"
+    shutil.copy2(source / hit["rgb_path"], trial / "start.png")
+    shutil.copy2(source / hit["depth_path"], trial / "start.npy")
+    transform = np.asarray(plan["capture_armbase_t_flange_m"])
+    angles = Rotation.from_matrix(transform[:3, :3]).as_euler("xyz", degrees=True)
+    values = np.r_[transform[:3, 3] * 1_000_000, angles * 1000]
+    write_json(trial / "start.json", [
+        {key: float(value)} for key, value in zip(("x", "y", "z", "rx", "ry", "rz"), values)
+    ])
+    csv_path = rough / f"{trial.name}_RoughInspection.csv"
+    pd.DataFrame([{
+        "id": 1, "frame_id": hit["frame_id"], "object_name": hit["object_name"],
+        "description": hit["description"], "confidence": hit["confidence"],
+    }]).to_csv(csv_path, index=False)
+    return csv_path
+
+
+def capture_front_seed(trial, target_xyz_odom, hand_eye_path):
+    rough = trial / "perception/rough_screening"
+    before = np.asarray(read_odom())
+    capture_frame(rough, "front", True)
+    after = np.asarray(read_odom())
+    if not np.isfinite(np.r_[before, after]).all():
+        raise ValueError("Non-finite /odom during front capture.")
+    if np.linalg.norm(after[:2] - before[:2]) > .02 or abs(angle_diff(after[2], before[2])) > math.radians(2):
+        raise ValueError("Mark1 moved during the stationary front capture.")
+
+    config_path = rough / "camera_config.npy"
+    config = np.load(config_path, allow_pickle=True).item()
+    shutil.copy2(config_path, trial / "camera_config.npy")
+    hand_eye = np.load(hand_eye_path, allow_pickle=False)
+    front_pose = armbase_t_flange_from_capture(rough / "front.json")
+    k = config["color_intrinsic"]
+    (u, v), point = reproject_target(target_xyz_odom, after, front_pose, hand_eye, k)
+    depth = np.load(rough / "front.npy", allow_pickle=False) * float(config["depth_scale"])
+    if depth.shape != (k["height"], k["width"]):
+        raise ValueError("Front RGB and aligned depth dimensions differ.")
+    x0, y0 = max(0, u - 5), max(0, v - 5)
+    local = depth[y0:v+6, x0:u+6]
+    rows, cols = np.nonzero(
+        np.isfinite(local) & (local > .10) & (local < 1.50) & (abs(local - point[2]) <= .12)
+    )
+    if not rows.size:
+        raise ValueError(f"No depth-consistent SAM3 point near front pixel ({u}, {v}).")
+    idx = np.argmin((cols + x0 - u) ** 2 + (rows + y0 - v) ** 2)
+    seed = int(cols[idx] + x0), int(rows[idx] + y0)
+    write_json(rough / "front_seed.json", {
+        "reprojected_pixel": [u, v], "sam3_point": list(seed),
+        "target_odom_m": target_xyz_odom, "target_front_camera_m": point.tolist(),
+        "front_pose_odom": after.tolist(), "depth_at_seed_m": float(depth[seed[1], seed[0]]),
+    })
+    print(f"Front target projection ({u}, {v}); SAM3 positive point {seed}", flush=True)
+    return seed
+
+
+def confirmation_status(result):
+    yes_no = str(result.get("is_defect", "")).strip().lower()
+    defect_type = str(result.get("defect_type", "")).strip().lower()
+    if yes_no == "no":
+        return "not_confirmed"
+    if yes_no != "yes" or defect_type not in {"hole", "depression"}:
+        return "confirmation_invalid"
+    return "defect_confirmed" if defect_type == "depression" else "wrong_defect_type"
+
+
+def run_continuous_pipeline(args):
+    trial = create_inspection_dir(args.run_dir, "001")
+    log = args.run_dir / "patrol_log.json"
+    record = {"id": 1, "mode": "continuous", "inspection_dir": str(trial)}
+
+    def finish(status, reason=None):
+        record["status"] = status
+        record["success"] = status == "reconstruction_completed"
+        if reason is not None:
+            record["reason"] = reason
+        write_log(log, [record])
+        print(f"AAM continuous patrol: {status}" + (f": {reason}" if reason else ""), flush=True)
+        return status
+
+    stage = "patrol"
+    try:
+        set_inspection_arm(args.inspection_joints, args.dry_run, wait_for_target=True)
+        result = run_continuous_patrol(ROOT, trial, args)
+        if result["stop_reason"] not in {"defect_detected", "dry_run"}:
+            return finish(result["stop_reason"])
+
+        stage = "front_capture"
+        rough_csv = trial / "perception/rough_screening" / f"{trial.name}_RoughInspection.csv"
+        if args.dry_run:
+            print("DRY CAPTURE front and reproject target as SAM3 point", flush=True)
+            point = (320, 240)  # Printed placeholder for dry run.
+        else:
+            rough_csv = save_continuous_hit(trial, result)
+            point = capture_front_seed(trial, result["plan"]["target_xyz_odom_m"], args.hand_eye)
+            record["frame_id"] = result["hit"]["frame_id"]
+
+        stage = "coarse_views"
+        options = ["--sam3-checkpoint", args.sam3_checkpoint.resolve()] if args.sam3_checkpoint else []
+        call_script(SCRIPTS["coarse_center"], "--run-dir", trial, "--hand-eye", args.hand_eye,
+                    "--point-prompt", *point, *options, dry_run=args.dry_run, python=args.sam3_python)
+        call_script(SCRIPTS["coarse_plan"], "--run-dir", trial, "--hand-eye", args.hand_eye,
+                    dry_run=args.dry_run)
+        coarse = trial / "construction/coarse_scan"
+        capture_first_three(coarse, coarse / "coarse_scanpose.json", args.dry_run)
+
+        stage = "confirmation"
+        confirmation = trial / "perception/confirmation/multiview_confirmation.json"
+        call_script(SCRIPTS["confirm"], "--run-dir", trial, "--defect-id", 1,
+                    "--rough-csv", rough_csv, dry_run=args.dry_run, timeout=120)
+        if not args.dry_run:
+            verdict = read_json(confirmation)
+            status = confirmation_status(verdict)
+            record["confirmation"] = verdict
+            if status != "defect_confirmed":
+                return finish(status)
+
+        stage = "reconstruction"
+        options = [flag for enabled, flag in (
+            (args.run_fine, "--run-fine"), (args.printing, "--printing"),
+            (args.fix_model, "--fix-model"),
+        ) if enabled]
+        call_script(RECONSTRUCTION, "--run-dir", trial, *options, dry_run=args.dry_run)
+        return finish("reconstruction_preview" if args.dry_run else "reconstruction_completed")
+    except KeyboardInterrupt:
+        finish("interrupted", stage)
+        raise
+    except Exception as exc:
+        return finish(f"{stage}_failed", f"{type(exc).__name__}: {exc}")
+
+
+def run_patrol(
+    waypoints, run_dir, inspection_joints, run_fine=False, printing=False, dry_run=False, fix_model=False,
+):
     run_dir.mkdir(parents=True, exist_ok=True)
     poses = json.loads(waypoints.read_text(encoding='utf-8'))
     poses = poses['inspection_poses'] if isinstance(poses, dict) else poses
@@ -367,6 +523,8 @@ def run_patrol(waypoints, run_dir, inspection_joints, run_fine=False, printing=F
                 args.append('--run-fine')
             if printing:
                 args.append('--printing')
+            if fix_model:
+                args.append('--fix-model')
             try:
                 call_script(RECONSTRUCTION, *args, dry_run=dry_run)
             except Exception as exc:
@@ -403,16 +561,32 @@ def run_patrol(waypoints, run_dir, inspection_joints, run_fine=False, printing=F
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--waypoints', type=Path, required=True)
+    parser.add_argument('--patrol-mode', choices=('continuous', 'stepwise'), default='stepwise')
+    parser.add_argument('--waypoints', type=Path)
     parser.add_argument('--run-dir', type=Path, required=True)
     parser.add_argument('--inspection-joints', type=float, nargs=6, required=True, metavar=('J1', 'J2', 'J3', 'J4', 'J5', 'J6'))
     parser.add_argument('--run-fine', action='store_true')
     parser.add_argument('--printing', action='store_true')
+    parser.add_argument('--fix-model', action='store_true')
     parser.add_argument('--dry-run', action='store_true')
+    add_continuous_arguments(parser, ROOT)
     args = parser.parse_args()
-    status = run_patrol(args.waypoints, args.run_dir, args.inspection_joints, args.run_fine, args.printing, args.dry_run)
-
-    if status in ('reconstruction_failed', 'recovery_required'):
+    if args.fix_model and not (args.run_fine and args.printing):
+        parser.error("--fix-model requires --run-fine and --printing")
+    if args.patrol_mode == 'continuous':
+        validate_continuous_arguments(parser, args)
+        args.hand_eye = args.hand_eye.resolve()
+        args.run_dir = args.run_dir.resolve()
+        status = run_continuous_pipeline(args)
+    else:
+        if args.waypoints is None:
+            parser.error("--waypoints is required in stepwise mode.")
+        status = run_patrol(
+            args.waypoints, args.run_dir, args.inspection_joints,
+            run_fine=args.run_fine, printing=args.printing,
+            dry_run=args.dry_run, fix_model=args.fix_model,
+        )
+    if status.endswith('_failed') or status in ('recovery_required', 'confirmation_invalid'):
         sys.exit(1)
 
 

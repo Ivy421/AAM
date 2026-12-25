@@ -1,0 +1,98 @@
+{
+  "grab_joint_degrees": [
+    145.939,
+    89.457,
+    -61.543,
+    -0.0,
+    67.086,
+    86.423
+  ],
+  "fix_joint_degrees": [
+    3.454,
+    109.297,
+    -80.971,
+    -1.057,
+    67.255,
+    84.031
+  ],
+  "grab_endpose": [
+    -228.10187267913747,
+    154.20900943000603,
+    237.37553809571608,
+    180.0,
+    0.0,
+    -120.48339247071038
+  ],
+  "fix_endpose": [
+    367.12108049678073,
+    20.605313235962,
+    206.70735582083316,
+    -179.31866052396003,
+    0.9050409481464783,
+    99.84172922968673
+  ],
+  "leave_clearance_endpose": [
+    -227.1818102003266,
+    153.5878550523482,
+    242.37553814098246,
+    179.9999999999999,
+    0.0,
+    -120.4833924707104
+  ],
+  "leave_clearance_joint_degrees": [
+    145.939,
+    88.936,
+    -62.139,
+    -0.0,
+    68.203,
+    86.422
+  ],
+  "leave_clearance_status": {
+    "success": true,
+    "reason": "pre_grab_failed_leave_clearance_found",
+    "dz_mm": 5.000000045266378,
+    "xy_err_mm": 1.1101115825893857,
+    "tilt_err_deg": 8.537736462515939e-07,
+    "yaw_err_deg": 0.0
+  },
+  "pre_fix_joint_degrees": [
+    2.402,
+    105.88,
+    -75.799,
+    -1.083,
+    65.482,
+    83.02
+  ],
+  "delta_T_base": [
+    [
+      0.9982115115609523,
+      0.05978108553044522,
+      0.0,
+      0.021895364448068014
+    ],
+    [
+      -0.05978108553044522,
+      0.9982115115609523,
+      0.0,
+      0.014961589931925284
+    ],
+    [
+      0.0,
+      0.0,
+      0.9999999999999999,
+      -0.030724209150857645
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "data_chain": {
+    "orientation_meta": "/home/smmg/AAM/data/runs/20261224_132014/inspection_001/completion/orientation_meta.npz",
+    "fix_points": "/home/smmg/AAM/data/runs/20261224_132014/inspection_001/completion/fix_points_curve_motion.pcd",
+    "segments": "/home/smmg/AAM/data/runs/20261224_132014/inspection_001/completion/glue_brush_adaptive_segments.json",
+    "alignment": "/home/smmg/AAM/data/runs/20261224_132014/inspection_001/pickplace/iterative_correction.json"
+  }
+}

@@ -1,0 +1,587 @@
+[
+  {
+    "cube_name": "front_high",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": false,
+    "min_joint_limit_margin_deg": 28.813,
+    "raw_min_joint_limit_margin_deg": 28.813,
+    "look_angle_deg": 0.0,
+    "cube_outside_err_mm": 0.0,
+    "camera_position_base_m": [
+      0.31146,
+      0.03116,
+      0.31389
+    ],
+    "cube_center_base_m": [
+      0.38646,
+      0.00037,
+      0.38889
+    ],
+    "endpose": [
+      252.37,
+      8.24,
+      246.53,
+      -134.58,
+      70.69,
+      -131.29
+    ],
+    "joint_degrees": [
+      2.0,
+      72.61,
+      -29.81,
+      0.86,
+      -24.37,
+      -14.71
+    ],
+    "raw_joint_degrees": [
+      2.0,
+      72.61,
+      -29.81,
+      0.86,
+      -24.37,
+      -14.71
+    ],
+    "jointctrl_args": [
+      1997,
+      72605,
+      -29813,
+      856,
+      -24375,
+      -14706
+    ],
+    "score": 9999.889384548147,
+    "idx": 0,
+    "radius": 0.5108,
+    "object_center_base_m": [
+      0.74767,
+      -0.00125,
+      0.02768
+    ],
+    "cube_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ]
+  },
+  {
+    "cube_name": "left_high",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": false,
+    "min_joint_limit_margin_deg": 35.1858,
+    "raw_min_joint_limit_margin_deg": 35.1858,
+    "look_angle_deg": 0.0,
+    "cube_outside_err_mm": 0.0,
+    "camera_position_base_m": [
+      0.41612,
+      -0.18052,
+      0.31389
+    ],
+    "cube_center_base_m": [
+      0.49112,
+      -0.25552,
+      0.38889
+    ],
+    "endpose": [
+      369.39,
+      -101.83,
+      327.24,
+      126.92,
+      7.58,
+      98.38
+    ],
+    "joint_degrees": [
+      -19.57,
+      95.11,
+      -80.69,
+      33.2,
+      33.81,
+      38.31
+    ],
+    "raw_joint_degrees": [
+      -19.57,
+      95.11,
+      -80.69,
+      33.2,
+      33.81,
+      38.31
+    ],
+    "jointctrl_args": [
+      -19568,
+      95114,
+      -80691,
+      33196,
+      33814,
+      38306
+    ],
+    "score": 9999.870096185377,
+    "idx": 1,
+    "radius": 0.5108,
+    "object_center_base_m": [
+      0.74767,
+      -0.00125,
+      0.02768
+    ],
+    "cube_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ]
+  },
+  {
+    "cube_name": "right_high",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": false,
+    "min_joint_limit_margin_deg": 34.8613,
+    "raw_min_joint_limit_margin_deg": 34.8613,
+    "look_angle_deg": 0.0,
+    "cube_outside_err_mm": 0.0,
+    "camera_position_base_m": [
+      0.4184,
+      0.1803,
+      0.31389
+    ],
+    "cube_center_base_m": [
+      0.4934,
+      0.2553,
+      0.38889
+    ],
+    "endpose": [
+      371.65,
+      101.78,
+      328.09,
+      -126.81,
+      8.43,
+      -99.49
+    ],
+    "joint_degrees": [
+      19.54,
+      95.55,
+      -81.37,
+      -33.74,
+      34.14,
+      -36.61
+    ],
+    "raw_joint_degrees": [
+      19.54,
+      95.55,
+      -81.37,
+      -33.74,
+      34.14,
+      -36.61
+    ],
+    "jointctrl_args": [
+      19543,
+      95549,
+      -81375,
+      -33738,
+      34139,
+      -36609
+    ],
+    "score": 9999.870096164774,
+    "idx": 2,
+    "radius": 0.5108,
+    "object_center_base_m": [
+      0.74767,
+      -0.00125,
+      0.02768
+    ],
+    "cube_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ]
+  },
+  {
+    "cube_name": "right_mid",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": false,
+    "min_joint_limit_margin_deg": 8.311,
+    "raw_min_joint_limit_margin_deg": 8.311,
+    "look_angle_deg": 0.0,
+    "cube_outside_err_mm": 0.0,
+    "camera_position_base_m": [
+      0.3991,
+      0.31819,
+      0.22174
+    ],
+    "cube_center_base_m": [
+      0.4741,
+      0.39319,
+      0.20239
+    ],
+    "endpose": [
+      340.0,
+      253.43,
+      251.18,
+      -116.81,
+      -6.42,
+      -107.22
+    ],
+    "joint_degrees": [
+      46.9,
+      113.05,
+      -85.52,
+      -71.13,
+      60.69,
+      4.95
+    ],
+    "raw_joint_degrees": [
+      46.9,
+      113.05,
+      -85.52,
+      -71.13,
+      60.69,
+      4.95
+    ],
+    "jointctrl_args": [
+      46904,
+      113053,
+      -85516,
+      -71127,
+      60689,
+      4948
+    ],
+    "score": 9999.892183065334,
+    "idx": 3,
+    "radius": 0.5108,
+    "object_center_base_m": [
+      0.74767,
+      -0.00125,
+      0.02768
+    ],
+    "cube_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ]
+  },
+  {
+    "cube_name": "right_grazing",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": true,
+    "min_joint_limit_margin_deg": 2.0,
+    "raw_min_joint_limit_margin_deg": 0.0,
+    "look_angle_deg": 8.1359,
+    "cube_outside_err_mm": 20.3123,
+    "camera_position_base_m": [
+      0.49506,
+      0.37104,
+      0.15724
+    ],
+    "cube_center_base_m": [
+      0.58098,
+      0.46317,
+      0.15989
+    ],
+    "endpose": [
+      424.92,
+      314.03,
+      176.84,
+      -110.65,
+      -2.35,
+      -115.16
+    ],
+    "joint_degrees": [
+      45.25,
+      143.05,
+      -120.88,
+      -74.37,
+      67.0,
+      8.04
+    ],
+    "raw_joint_degrees": [
+      45.25,
+      143.05,
+      -120.88,
+      -74.37,
+      69.0,
+      8.04
+    ],
+    "jointctrl_args": [
+      45252,
+      143050,
+      -120876,
+      -74372,
+      67000,
+      8037
+    ],
+    "score": 7962.531728953341,
+    "idx": 4,
+    "radius": 0.5108,
+    "object_center_base_m": [
+      0.74767,
+      -0.00125,
+      0.02768
+    ],
+    "cube_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ]
+  },
+  {
+    "cube_name": "top_front",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": false,
+    "min_joint_limit_margin_deg": 22.5259,
+    "raw_min_joint_limit_margin_deg": 22.5259,
+    "look_angle_deg": 0.0,
+    "cube_outside_err_mm": 0.0,
+    "camera_position_base_m": [
+      0.49796,
+      -0.00882,
+      0.4327
+    ],
+    "cube_center_base_m": [
+      0.57296,
+      -0.00047,
+      0.5077
+    ],
+    "endpose": [
+      414.03,
+      -9.89,
+      393.87,
+      178.39,
+      52.14,
+      178.98
+    ],
+    "joint_degrees": [
+      -1.87,
+      102.27,
+      -105.82,
+      3.15,
+      46.47,
+      -2.69
+    ],
+    "raw_joint_degrees": [
+      -1.87,
+      102.27,
+      -105.82,
+      3.15,
+      46.47,
+      -2.69
+    ],
+    "jointctrl_args": [
+      -1870,
+      102270,
+      -105819,
+      3145,
+      46474,
+      -2689
+    ],
+    "score": 9999.89343446688,
+    "idx": 5,
+    "radius": 0.5108,
+    "object_center_base_m": [
+      0.74767,
+      -0.00125,
+      0.02768
+    ],
+    "cube_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ]
+  },
+  {
+    "cube_name": "front_mid",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": true,
+    "min_joint_limit_margin_deg": 2.0,
+    "raw_min_joint_limit_margin_deg": 0.9777,
+    "look_angle_deg": 0.8541,
+    "cube_outside_err_mm": 1.2788,
+    "camera_position_base_m": [
+      0.16057,
+      0.05231,
+      0.10189
+    ],
+    "cube_center_base_m": [
+      0.23685,
+      0.00103,
+      0.02768
+    ],
+    "endpose": [
+      162.59,
+      57.2,
+      194.23,
+      175.18,
+      -61.63,
+      -1.32
+    ],
+    "joint_degrees": [
+      38.82,
+      63.56,
+      -15.31,
+      -97.0,
+      39.36,
+      -57.77
+    ],
+    "raw_joint_degrees": [
+      38.82,
+      63.56,
+      -15.31,
+      -98.02,
+      39.36,
+      -57.77
+    ],
+    "jointctrl_args": [
+      38816,
+      63555,
+      -15312,
+      -97000,
+      39356,
+      -57766
+    ],
+    "score": 9506.640450148381,
+    "idx": 6,
+    "radius": 0.5108,
+    "object_center_base_m": [
+      0.74767,
+      -0.00125,
+      0.02768
+    ],
+    "cube_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ]
+  },
+  {
+    "cube_name": "left_mid",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": false,
+    "min_joint_limit_margin_deg": 8.8385,
+    "raw_min_joint_limit_margin_deg": 8.8385,
+    "look_angle_deg": 0.0,
+    "cube_outside_err_mm": 0.0,
+    "camera_position_base_m": [
+      0.39559,
+      -0.31822,
+      0.19998
+    ],
+    "cube_center_base_m": [
+      0.47059,
+      -0.39322,
+      0.20239
+    ],
+    "endpose": [
+      337.21,
+      -253.77,
+      231.47,
+      115.88,
+      -10.14,
+      105.67
+    ],
+    "joint_degrees": [
+      -47.36,
+      114.18,
+      -82.18,
+      74.71,
+      60.16,
+      -6.62
+    ],
+    "raw_joint_degrees": [
+      -47.36,
+      114.18,
+      -82.18,
+      74.71,
+      60.16,
+      -6.62
+    ],
+    "jointctrl_args": [
+      -47363,
+      114184,
+      -82181,
+      74711,
+      60162,
+      -6617
+    ],
+    "score": 9999.893906533876,
+    "idx": 7,
+    "radius": 0.5108,
+    "object_center_base_m": [
+      0.74767,
+      -0.00125,
+      0.02768
+    ],
+    "cube_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ]
+  },
+  {
+    "cube_name": "left_grazing",
+    "success": true,
+    "least_squares_success": true,
+    "joint_limit_adjusted": true,
+    "min_joint_limit_margin_deg": 2.0,
+    "raw_min_joint_limit_margin_deg": 0.0,
+    "look_angle_deg": 7.9415,
+    "cube_outside_err_mm": 19.3433,
+    "camera_position_base_m": [
+      0.49154,
+      -0.37278,
+      0.15832
+    ],
+    "cube_center_base_m": [
+      0.57684,
+      -0.46415,
+      0.15989
+    ],
+    "endpose": [
+      421.23,
+      -315.62,
+      176.8,
+      110.96,
+      -3.21,
+      114.6
+    ],
+    "joint_degrees": [
+      -45.66,
+      142.52,
+      -119.91,
+      74.2,
+      67.0,
+      -7.5
+    ],
+    "raw_joint_degrees": [
+      -45.66,
+      142.52,
+      -119.91,
+      74.2,
+      69.0,
+      -7.5
+    ],
+    "jointctrl_args": [
+      -45656,
+      142521,
+      -119905,
+      74202,
+      67000,
+      -7498
+    ],
+    "score": 8001.907470491068,
+    "idx": 8,
+    "radius": 0.5108,
+    "object_center_base_m": [
+      0.74767,
+      -0.00125,
+      0.02768
+    ],
+    "cube_size_m": [
+      0.15,
+      0.15,
+      0.15
+    ]
+  }
+]

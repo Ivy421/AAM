@@ -1,8 +1,6 @@
 import argparse
 import json
-import os
 import sys
-import time
 from pathlib import Path
 
 import cv2
@@ -13,26 +11,19 @@ from PIL import Image
 from scipy.spatial import Delaunay
 from scipy.optimize import minimize
 
-from sam3.model_builder import build_sam3_image_model
-from sam3.model.sam3_image_processor import Sam3Processor
-
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-import camera.camera_functions as camera_functions
-from Piper.piper_ctrl import connect_right
 
 
 # =========================
 # Parameters
 # =========================
 def parse_args():
-    parser = argparse.ArgumentParser(description="Capture and align fine_fuse.pcd.")
+    parser = argparse.ArgumentParser(description="Align Fine Fuse using saved RGB-D data and robot pose (offline).")
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--fuse-pcd", type=Path)
-    parser.add_argument("--viewpoint-json", type=Path)
     parser.add_argument("--camera-config", type=Path)
     parser.add_argument("--hand-eye", type=Path)
     return parser.parse_args()
@@ -41,20 +32,15 @@ def parse_args():
 ARGS = parse_args()
 RUN_DIR = ARGS.run_dir.expanduser().resolve()
 DATA_DIR = RUN_DIR / "pickplace"
-DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 FUSE_PCD_PATH = ARGS.fuse_pcd or RUN_DIR / "completion" / "fine_fuse_motion.pcd"
-VIEWPOINT_JSON_PATH = ARGS.viewpoint_json or DATA_DIR / "fuse_alignment_viewpoint.json"
 IMAGE_PATH = DATA_DIR / "fuse_align.png"
 POSE_PATH = DATA_DIR / "fuse_align.json"
 
 CAMERA_CONFIG_PATH = ARGS.camera_config or DATA_DIR / "camera_config.npy"
 ECT_PATH = ARGS.hand_eye or PROJECT_ROOT / "config" / "calibration" / "right_camera" / "ecT.npy"
 
-CORRECTED_REPROJECT_PATH = DATA_DIR /'after_alignment.png'
-
-MREAL_PATH = DATA_DIR / "Mreal.png"
-MFUSE_PATH = DATA_DIR / "Mfuse.png"
+BEFORE_REPROJECT_PATH = DATA_DIR / "before_alignment.png"
 
 CLUSTER_EPS = 0.01
 CLUSTER_MIN_POINTS = 50
@@ -68,7 +54,7 @@ ALPHA_RADIUS_PX = 8.0
 SAM3_CONFIDENCE_THRESHOLD = 0.30
 
 # =========================
-# DeepIM-inspired refinement
+# Base XY + yaw refinement
 # =========================
 
 OUTER_REFINEMENT_ITERS = 5
@@ -78,9 +64,7 @@ OUTER_REFINEMENT_ITERS = 5
 OPT_POINT_STEP = 8
 
 # Each refinement predicts only a SMALL delta pose
-VX_BOUND_PX = 8.0
-VY_BOUND_PX = 8.0
-VZ_BOUND = 0.04
+XY_BOUND_MM = 10.0
 YAW_BOUND_DEG = 3.0
 
 # Loss
@@ -98,43 +82,13 @@ DEPTH_PATH = DATA_DIR / "fuse_align.npy"
 
 CORRECTED_PCD_PATH = DATA_DIR / "fine_fuse_corrected.pcd"
 CORRECTION_PATH = DATA_DIR / "iterative_correction.json"
-FINAL_MFUSE_PATH = DATA_DIR / "Mfuse_final.png"
 
 CORRECTED_REPROJECT_PATH = DATA_DIR / "after_alignment.png"
 
 
-def capture_alignment_frame():
-    with open(VIEWPOINT_JSON_PATH, "r", encoding="utf-8") as f:
-        viewpoint_result = json.load(f)
-    joint_degrees = viewpoint_result["joint degrees"]
-    print("Alignment viewpoint exists:", viewpoint_result["best viewpoint exist"])
-    print("Alignment joint degrees:", joint_degrees)
-
-    piper = connect_right()
-    piper.enable()
-    piper.set_speed(15)
-
-
-    #piper.move_joint(*[0.236, 3.458, -23.454, 4.425, 46.638, -19.95])
-
-    piper.move_joint(*joint_degrees)
-    time.sleep(7.0)
-
-    camera_functions.camera_syn_endpose_path = str(POSE_PATH)
-    camera_functions.json = json
-    camera_functions.capture(
-        img_save_path=str(DATA_DIR) + os.sep,
-        save_file_name="fuse_align",
-        AUTO_SAVE_INTERVAL=2.0,
-        MAX_SAVE_FRAMES=1,
-        SAVE_CONFIG=1,
-        post_process=1,
-        SAVE_ENDPOSE=True,
-    )
-    piper.disconnect()
-
-
-capture_alignment_frame()
+for input_path in (IMAGE_PATH, DEPTH_PATH, POSE_PATH, CAMERA_CONFIG_PATH, FUSE_PCD_PATH, ECT_PATH):
+    if not input_path.is_file():
+        raise FileNotFoundError(f"Missing offline alignment input: {input_path}")
 
 
 def projected_points_to_alpha_mask(u, v, h, w, alpha_radius_px):
@@ -205,7 +159,7 @@ def projected_points_to_alpha_mask(u, v, h, w, alpha_radius_px):
 
 
 # ============================================================
-# DeepIM-inspired helper functions
+# Base XY + yaw helper functions
 # ============================================================
 
 def transform_points(points, T):
@@ -422,18 +376,12 @@ def calculate_pose_loss(
     # ========================================================
     # 4. Small-pose regularization
     # ========================================================
-    vx, vy, vz, yaw = theta
-
+    dx_mm, dy_mm, yaw = theta
     L_reg = (
-        (vx / VX_BOUND_PX) ** 2
-        +
-        (vy / VY_BOUND_PX) ** 2
-        +
-        (vz / VZ_BOUND) ** 2
-        +
-        (yaw / YAW_BOUND_DEG) ** 2
+        (dx_mm / XY_BOUND_MM) ** 2
+        + (dy_mm / XY_BOUND_MM) ** 2
+        + (yaw / YAW_BOUND_DEG) ** 2
     )
-
 
     # ========================================================
     # Final loss
@@ -451,125 +399,24 @@ def calculate_pose_loss(
     return L
 
 
-def deepim_delta_to_base_T(
-    theta,
-    center_base_current
-):
-    """
-    theta = [vx, vy, vz, yaw_base_z]
+def planar_delta_to_base_T(theta, center_base_current):
+    """Translate in Base XY and rotate about Base Z through the current centroid."""
+    dx_mm, dy_mm, yaw_deg = theta
+    shift = np.array([dx_mm, dy_mm, 0.0]) / 1000.0
+    rotation_xy = R.from_euler("z", yaw_deg, degrees=True).as_matrix()[:2, :2]
+    center_xy = center_base_current[:2]
+    delta = np.eye(4)
+    delta[:2, :2] = rotation_xy
+    delta[:2, 3] = center_xy + shift[:2] - rotation_xy @ center_xy
+    return delta, shift
 
-    DeepIM-inspired translation parameterization:
-
-        z_t = z_s * exp(-vz)
-
-        x_t = z_t * (x_s/z_s + vx/fx)
-
-        y_t = z_t * (y_s/z_s + vy/fy)
-
-    Rotation:
-        only around BASE Z
-
-    Rotation center:
-        current fuse center
-    """
-
-    vx, vy, vz, yaw_deg = theta
-
-    # --------------------------------------------------------
-    # Current object center:
-    # base -> camera
-    # --------------------------------------------------------
-    center_base_h = np.r_[
-        center_base_current,
-        1.0
-    ]
-
-    center_cam = (
-        camera_T_base
-        @ center_base_h
-    )[:3]
-
-    xs, ys, zs = center_cam
-
-
-    # ========================================================
-    # DeepIM translation parameterization
-    # ========================================================
-    zt = zs * np.exp(-vz)
-
-    xt = zt * (
-        xs / zs
-        +
-        vx / fx
-    )
-
-    yt = zt * (
-        ys / zs
-        +
-        vy / fy
-    )
-
-    center_target_cam = np.array([
-        xt,
-        yt,
-        zt
-    ])
-
-    delta_center_cam = (
-        center_target_cam
-        -
-        center_cam
-    )
-
-
-    # --------------------------------------------------------
-    # camera translation vector -> base vector
-    # --------------------------------------------------------
-    delta_center_base = (
-        base_T_camera[:3, :3]
-        @ delta_center_cam
-    )
-
-
-    # ========================================================
-    # Rotation only around BASE Z
-    # ========================================================
-    Rz = R.from_euler(
-        "z",
-        yaw_deg,
-        degrees=True
-    ).as_matrix()
-
-
-    # ========================================================
-    # Rotate around current object center + translation
-    #
-    # p_new =
-    # Rz @ (p - center)
-    # + center
-    # + delta_center_base
-    # ========================================================
-    delta_T_base = np.eye(4)
-
-    delta_T_base[:3, :3] = Rz
-
-    delta_T_base[:3, 3] = (
-        center_base_current
-        +
-        delta_center_base
-        -
-        Rz @ center_base_current
-    )
-
-    return (
-        delta_T_base,
-        delta_center_base
-    )
 
 # =========================
 # Load image / camera / ecT
 # =========================
 img = cv2.imread(str(IMAGE_PATH))
+if img is None:
+    raise ValueError(f"Unreadable alignment image: {IMAGE_PATH}")
 h, w = img.shape[:2]
 
 config = np.load(
@@ -775,6 +622,10 @@ if not (
 # ============================================================
 print("\n========== Load SAM3 ==========")
 
+from sam3.model_builder import build_sam3_image_model
+from sam3.model.sam3_image_processor import Sam3Processor
+
+
 try:
     sam3_model = build_sam3_image_model(
         enable_inst_interactivity=True
@@ -872,8 +723,6 @@ Mreal = (
     Mreal > 0
 ).astype(np.uint8) * 255
 
-cv2.imwrite(str(MREAL_PATH), Mreal)
-
 if Mreal.shape != (h, w):
     raise RuntimeError(
         f"Mreal shape {Mreal.shape} "
@@ -964,42 +813,21 @@ Mfuse = projected_points_to_alpha_mask(
     ALPHA_RADIUS_PX
 )
 
-cv2.imwrite(str(MFUSE_PATH), Mfuse)
-
-print(
-    "Mfuse pixels:",
-    np.count_nonzero(Mfuse)
-)
-
-
-print(
-    "Mfuse pixels:",
-    np.count_nonzero(Mfuse)
-)
-
-
+# Overlay the uncorrected Fine Fuse projection on the original BGR frame.
+before_overlay = img.copy()
+before_overlay[Mfuse > 0] = (0, 0, 255)
+before_alignment = cv2.addWeighted(img, 0.5, before_overlay, 0.5, 0)
+if not cv2.imwrite(str(BEFORE_REPROJECT_PATH), before_alignment):
+    raise RuntimeError(f"Could not save {BEFORE_REPROJECT_PATH}")
+print(f"Saved: {BEFORE_REPROJECT_PATH}")
 
 
 # ============================================================
-# 9. Display Mreal / Mfuse
-# ============================================================
-# Draw point prompt only for display
-Mreal_vis = cv2.cvtColor(
-    Mreal,
-    cv2.COLOR_GRAY2BGR
-)
-
-cv2.circle(Mreal_vis,
-    (int(round(prompt_u)),int(round(prompt_v))),6,
-    (0, 0, 255),-1)
-
-
-# ============================================================
-# >>> START: DEEPIM-INSPIRED ITERATIVE 4-DOF REFINEMENT <<<
+# >>> START: PLANAR ITERATIVE 3-DOF REFINEMENT <<<
 #
 # Optimization variables:
 #
-# theta = [vx, vy, vz, yaw_base_z]
+# theta = [dx_base_mm, dy_base_mm, yaw_base_z_deg]
 #
 # Each iteration:
 #
@@ -1071,7 +899,7 @@ iteration_records = []
 
 
 # ============================================================
-# STEP 4. DeepIM-style iterative pose refinement
+# STEP 4. planar iterative pose refinement
 # ============================================================
 
 for iteration in range(
@@ -1108,124 +936,8 @@ for iteration in range(
 
 
     # ========================================================
-    # Render current pose
-    # ========================================================
-    M_current, D_current, _, _ = (
-        render_fuse(
-            points_opt
-        )
-    )
-
-
-    # ========================================================
-    # DeepIM-inspired initial delta
-    #
-    # vx, vy:
-    # current rendered center -> real mask center
-    #
-    # vz:
-    # current depth -> real depth
-    # ========================================================
-    m_real = cv2.moments(
-        Mreal,
-        binaryImage=True
-    )
-
-    u_real = (
-        m_real["m10"]
-        /
-        m_real["m00"]
-    )
-
-    v_real = (
-        m_real["m01"]
-        /
-        m_real["m00"]
-    )
-
-
-    m_current = cv2.moments(
-        M_current,
-        binaryImage=True
-    )
-
-    u_current = (
-        m_current["m10"]
-        /
-        m_current["m00"]
-    )
-
-    v_current = (
-        m_current["m01"]
-        /
-        m_current["m00"]
-    )
-
-
-    vx0 = (
-        u_real
-        -
-        u_current
-    )
-
-    vy0 = (
-        v_real
-        -
-        v_current
-    )
-
-
-    z_current_values = (
-        D_current[
-            D_current > 0
-        ]
-    )
-
-    Z_current = np.median(
-        z_current_values
-    )
-
-    # DeepIM:
-    # vz = log(z_source / z_target)
-    vz0 = np.log(
-        Z_current
-        /
-        Z_real
-    )
-
-
-    # --------------------------------------------------------
-    # Every iteration only searches a SMALL relative pose
-    # --------------------------------------------------------
-    theta0 = np.array([
-        np.clip(
-            vx0,
-            -VX_BOUND_PX,
-            VX_BOUND_PX
-        ),
-
-        np.clip(
-            vy0,
-            -VY_BOUND_PX,
-            VY_BOUND_PX
-        ),
-
-        np.clip(
-            vz0,
-            -VZ_BOUND,
-            VZ_BOUND
-        ),
-
-        0.0
-    ])
-
-
-    print(
-        "initial theta "
-        "[vx px, vy px, vz, yaw deg]:"
-    )
-    print(theta0)
-
+    # Start from the current pose. Camera depth remains a loss term only.
+    theta0 = np.zeros(3)
 
     # ========================================================
     # Objective:
@@ -1234,7 +946,7 @@ for iteration in range(
     def objective(theta):
 
         delta_T, _ = (
-            deepim_delta_to_base_T(
+            planar_delta_to_base_T(
                 theta,
                 center_base_current
             )
@@ -1263,9 +975,7 @@ for iteration in range(
     # ========================================================
     # Current loss
     # ========================================================
-    initial_loss = objective(
-        np.zeros(4)
-    )
+    initial_loss = objective(theta0)
 
     print(
         f"loss before iteration = "
@@ -1290,22 +1000,9 @@ for iteration in range(
         method="Powell",
 
         bounds=[
-            (
-                -VX_BOUND_PX,
-                VX_BOUND_PX
-            ),
-            (
-                -VY_BOUND_PX,
-                VY_BOUND_PX
-            ),
-            (
-                -VZ_BOUND,
-                VZ_BOUND
-            ),
-            (
-                -YAW_BOUND_DEG,
-                YAW_BOUND_DEG
-            )
+            (-XY_BOUND_MM, XY_BOUND_MM),
+            (-XY_BOUND_MM, XY_BOUND_MM),
+            (-YAW_BOUND_DEG, YAW_BOUND_DEG),
         ],
 
         options={
@@ -1316,14 +1013,19 @@ for iteration in range(
     )
 
 
-    theta_best = optimization.x
+    if not np.isfinite(initial_loss):
+        raise RuntimeError("Invalid alignment loss at the current pose.")
+    if np.isfinite(optimization.fun) and optimization.fun < initial_loss:
+        theta_best, best_loss = optimization.x, optimization.fun
+    else:
+        theta_best, best_loss = np.zeros(3), initial_loss
 
 
     # ========================================================
     # Convert this iteration's result -> BASE delta T
     # ========================================================
     delta_T_j, delta_center_base = (
-        deepim_delta_to_base_T(
+        planar_delta_to_base_T(
             theta_best,
             center_base_current
         )
@@ -1360,7 +1062,7 @@ for iteration in range(
 
     print(
         "best theta "
-        "[vx px, vy px, vz, yaw deg]:"
+        "[Base dx mm, Base dy mm, yaw deg]:"
     )
     print(theta_best)
 
@@ -1375,7 +1077,7 @@ for iteration in range(
 
     print(
         f"loss after iteration = "
-        f"{optimization.fun:.6f}"
+        f"{best_loss:.6f}"
     )
 
 
@@ -1384,7 +1086,7 @@ for iteration in range(
         "iteration":
             iteration + 1,
 
-        "theta_vx_vy_vz_yaw":
+        "theta_dx_base_mm_dy_base_mm_yaw_deg":
             theta_best.tolist(),
 
         "center_translation_base_mm":
@@ -1397,9 +1099,7 @@ for iteration in range(
             float(initial_loss),
 
         "loss_after":
-            float(
-                optimization.fun
-            ),
+            float(best_loss),
 
         "delta_T_base":
             delta_T_j.tolist()
@@ -1409,6 +1109,10 @@ for iteration in range(
 # ============================================================
 # STEP 5. Final correction
 # ============================================================
+
+if (not np.array_equal(T_total_base[2], [0., 0., 1., 0.])
+        or not np.array_equal(points_current_base[:, 2], points_base[:, 2])):
+    raise RuntimeError("Planar alignment changed Base Z.")
 
 points_base_corrected = (
     points_current_base
@@ -1511,12 +1215,6 @@ Mfuse_final, Dfuse_final, u_final, v_final = (
     )
 )
 
-cv2.imwrite(
-    str(FINAL_MFUSE_PATH),
-    Mfuse_final
-)
-
-
 # ============================================================
 # STEP 8. Final mask metrics
 # ============================================================
@@ -1556,6 +1254,7 @@ print(
 
 result = {
 
+    "alignment_dof": ["base_x_mm", "base_y_mm", "base_yaw_deg"],
     "outer_iterations":
         OUTER_REFINEMENT_ITERS,
 

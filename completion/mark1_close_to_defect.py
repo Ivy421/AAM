@@ -288,14 +288,22 @@ def main():
     for source, _ in viewpoint_clouds:
         load_point_cloud(source)
 
-    source_cloud, source_points = load_point_cloud(fix_points_curve)
-    initial_max_x = float(source_points[:, 0].max())
+    # Use the raw defect ROI center from the original Raycast result,
+    # not the maximum X of the Step 5 glue-contact curve.
+    load_point_cloud(fix_points_curve)  # Validate the Step 5 input before moving.
 
-    # The workspace decision is made once from the Step 5 contact surface.
-    should_move = initial_max_x > CONTACT_X_TARGET_M
+    with np.load(raycast_result, allow_pickle=True) as raycast_data:
+        raw_defect_center = np.asarray(
+            raycast_data["roi_center_world"], dtype=float
+        ).reshape(3)
+
+    raw_defect_center_x = float(raw_defect_center[0])
+
+    # The workspace decision is made once from the raw defect center.
+    should_move = raw_defect_center_x > CONTACT_X_TARGET_M
 
     if should_move:
-        planned_dx = initial_max_x - CONTACT_X_TARGET_M
+        planned_dx = raw_defect_center_x - CONTACT_X_TARGET_M
         final_delta, execution = execute_mark1(planned_dx)
     else:
         planned_dx = 0.0
@@ -350,7 +358,8 @@ def main():
         "coordinate_frame_after": "robot_base_after_mark1",
         "position_unit": "m",
         "contact_x_target_m": CONTACT_X_TARGET_M,
-        "initial_fix_curve_max_x_m": initial_max_x,
+        "raw_defect_center_base_m": raw_defect_center.tolist(),
+        "raw_defect_center_x_m": raw_defect_center_x,
         "planned_delta_base_m": [planned_dx, 0.0],
         "final_delta_base_m": final_delta.tolist(),
         "final_delta_yaw_rad": execution["delta_yaw_rad"],
@@ -371,7 +380,7 @@ def main():
         encoding="utf-8",
     )
 
-    print(f"Initial fix curve max X : {initial_max_x:.6f} m")
+    print(f"Raw defect center X     : {raw_defect_center_x:.6f} m")
     print(f"Move Mark1              : {should_move}")
     if execution["odom_before"] is not None:
         print(f"Odom before [x, y, yaw] : {execution['odom_before']}")

@@ -1,9 +1,14 @@
+import sys
+from pathlib import Path
 import argparse
 import os
 import numpy as np
 import open3d as o3d
 import pymeshlab
 from scipy.spatial import cKDTree
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from timed_visualization import show_point_cloud_for_three_seconds
 
 
 # ============================================================
@@ -247,7 +252,7 @@ def show_mesh(name, source_pcd, mesh):
     mesh_vis.paint_uniform_color([0.72, 0.76, 0.82])
     mesh_vis.compute_vertex_normals()
 
-    o3d.visualization.draw_geometries(
+    show_point_cloud_for_three_seconds(
         [mesh_vis, ], #cloud_vis
         window_name=name,
         mesh_show_back_face=True,

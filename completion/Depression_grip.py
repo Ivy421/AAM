@@ -46,6 +46,8 @@ Important unit setting:
     If current STL/PCD/meta are already in millimeters, set MM = 1.0.
 """
 
+import sys
+from pathlib import Path
 import argparse
 import os
 import numpy as np
@@ -54,6 +56,9 @@ import trimesh
 from scipy.ndimage import distance_transform_edt, maximum_filter, minimum_filter
 from scipy.optimize import linprog
 from scipy.spatial import ConvexHull, QhullError
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from timed_visualization import show_point_cloud_for_three_seconds
 
 
 # Mesh post-processing helpers (kept local to avoid external module dependencies).
@@ -578,7 +583,7 @@ def main():
         gripper_show.paint_uniform_color([0.65, 0.65, 0.65])
 
         frame = o3d.geometry.TriangleMesh.create_coordinate_frame(size=0.06)
-        o3d.visualization.draw_geometries(
+        show_point_cloud_for_three_seconds(
             [model_show, gripper_show, frame]
         )
 

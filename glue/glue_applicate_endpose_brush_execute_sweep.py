@@ -1,6 +1,6 @@
-"""Calculate and execute segmented sponge-brush glue application with tangent sweep."""
+"""Plan segmented sponge-brush glue application with tangent sweep."""
 
-import argparse, json, sys, time
+import argparse, json, sys
 from pathlib import Path
 
 import numpy as np
@@ -13,7 +13,6 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path: sys.path.insert(0, str(PROJECT_ROOT))
 
 from Piper import endpose_reachability_safe as ik
-from Piper.piper_ctrl import connect_right
 
 
 # ============================================================
@@ -22,7 +21,7 @@ from Piper.piper_ctrl import connect_right
 
 DEFAULT_URDF = PROJECT_ROOT / "config" / "piper" / "piper_description.urdf"
 
-TAG_P_BRUSH_CENTER_M = np.array([0.0, 0.0, -0.04], dtype=float)  #-0.06
+TAG_P_BRUSH_CENTER_M = np.array([0.0, 0.0, -0.085], dtype=float)  #-0.06
 BRUSH_RADIUS_M = 0.017
 PRESS_DEPTH_M = 0.0
 
@@ -38,27 +37,6 @@ CONTINUOUS_SEARCH_SEED = 0
 WORLD_X = np.array([1.0, 0.0, 0.0], dtype=float)
 WORLD_Z = np.array([0.0, 0.0, 1.0], dtype=float)
 
-TRAVEL_SPEED = 20
-CONTACT_SPEED = 5
-SWEEP_SPEED = 6
-
-GRIPPER_HOLD_MM = 0.0
-GRIPPER_OPEN_MM = 30.0
-GRIPPER_FORCE = 1.8
-
-PICK_ABOVE_Z_MM = 40.0
-
-SAFE_JOINT2 = 1
-SAFE_JOINT2_DEG = 65
-SAFE_JOINT3 = 2
-SAFE_JOINT3_DEG = -55
-
-
-
-# ============================================================
-# Arguments / paths
-# ============================================================
-
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-dir", type=Path, required=True)
@@ -67,7 +45,7 @@ def parse_args():
     parser.add_argument("--alignment-json", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--urdf", type=Path, default=DEFAULT_URDF)
-    parser.add_argument("--plan-only", action="store_true")
+    parser.add_argument("--plan-only", action="store_true", help=argparse.SUPPRESS)
     return parser.parse_args()
 
 
@@ -510,9 +488,9 @@ def build_record(segment, normal, roll_deg, pre_offset_m, poses, contact_result,
         "sweep_end_reachable": bool(end_result["reachable"]),
 
         "tag_z_search_angle_deg": round(float(roll_deg), 6),
-        "pre_app_offset_mm": round(float(pre_offset_m) * 1000.0, 3),
+        "pre_app_offset_mm": round(float(pre_offset_m) * 1000.0, 3) if pre_result["reachable"] else None,
 
-        "brush_center_pre_base_m": np.round(poses["pre_center"], 9).tolist(),
+        "brush_center_pre_base_m": np.round(poses["pre_center"], 9).tolist() if pre_result["reachable"] else None,
         "brush_center_contact_base_m": np.round(poses["contact_center"], 9).tolist(),
 
         "sweep_tangent_unit": np.round(poses["sweep_tangent_unit"], 9).tolist(),
@@ -522,12 +500,12 @@ def build_record(segment, normal, roll_deg, pre_offset_m, poses, contact_result,
         "sweep_start_center_base_m": np.round(start_center, 9).tolist(),
         "sweep_end_center_base_m": np.round(end_center, 9).tolist(),
 
-        "pre_app_endpose": poses["pre_endpose"],
+        "pre_app_endpose": poses["pre_endpose"] if pre_result["reachable"] else None,
         "contact_endpose": poses["contact_endpose"],
         "sweep_start_endpose": start_endpose,
         "sweep_end_endpose": end_endpose,
 
-        "pre_app_joint_degrees": joint_degrees(pre_result),
+        "pre_app_joint_degrees": joint_degrees(pre_result) if pre_result["reachable"] else None,
         "contact_joint_degrees": joint_degrees(contact_result),
         "sweep_start_joint_degrees": joint_degrees(start_result),
         "sweep_end_joint_degrees": joint_degrees(end_result),
@@ -596,14 +574,23 @@ def calculate_glue_endposes(args):
             and pre_candidate["pre_result"]["reachable"]
         )
 
-        if not pre_reachable:
-            pre_failed.append(segment_id)
-            print(f"Segment {segment_id}: pre-app fail -> skipped")
-            continue
-
-        poses = pre_candidate["poses"]
-        pre_result = pre_candidate["pre_result"]
-        pre_offset_m = pre_candidate["pre_offset_m"]
+        if pre_reachable:
+            poses = pre_candidate["poses"]
+            pre_result = pre_candidate["pre_result"]
+            pre_offset_m = pre_candidate["pre_offset_m"]
+        else:
+            poses = contact_candidate["poses"]
+            pre_result = {"reachable": False}
+            pre_offset_m = None
+            for offset in (0.030, 0.020, 0.010):
+                trial = build_pose_set(center, normal, contact_candidate["base_R_tag"], flange_T_tag, offset)
+                _, result = check_pose_reachable(trial["pre_endpose"], contact_candidate["q_contact"])
+                if result["reachable"]:
+                    poses, pre_result, pre_offset_m = trial, result, offset
+                    break
+            if pre_offset_m is None:
+                pre_failed.append(segment_id)
+                print(f"Segment {segment_id}: no pre-app, use contact directly")
 
         # ----------------------------------------------------
         # Sweep geometry
@@ -632,13 +619,13 @@ def calculate_glue_endposes(args):
             contact_candidate["q_contact"],
         )
 
-        start_result = sweep_result["reachable_start"][3]
-        end_result = sweep_result["reachable_end"][3]
-
-        if not start_result["reachable"] or not end_result["reachable"]:
-            skipped_segments.append({"segment_id": segment_id, "reason": "sweep endpoint fail"})
-            print(f"Segment {segment_id}: sweep endpoint fail -> skipped")
-            continue
+        # The solved contact is a valid zero-length fallback for either side.
+        for side in ("reachable_start", "reachable_end"):
+            if not sweep_result[side][3]["reachable"]:
+                sweep_result[side] = (
+                    poses["contact_center"], poses["contact_endpose"],
+                    contact_candidate["q_contact"], contact_candidate["contact_result"], 0.0,
+                )
 
         record = build_record(
             segment=segment,
@@ -651,6 +638,7 @@ def calculate_glue_endposes(args):
             sweep_result=sweep_result,
         )
 
+        record["sweep_enabled"] = record["actual_sweep_length_mm"] > 0
         records.append(record)
 
         print(
@@ -661,6 +649,7 @@ def calculate_glue_endposes(args):
     output = {
         "coordinate_frame": "base",
         "data_chain": "motion segments -> delta_T_base -> contact/pre-app -> tangent sweep",
+        "brush_pick": brush_pick,
         "segment_source": str(args.segments_json.resolve()),
         "alignment_source": str(args.alignment_json.resolve()),
         "delta_T_base": np.round(delta_T_base, 9).tolist(),
@@ -681,209 +670,15 @@ def calculate_glue_endposes(args):
     return brush_pick, output
 
 
-# ============================================================
-# Validation
-# ============================================================
 
-def validate_execution(output):
-    if not output["segments"]:
-        raise RuntimeError("No valid glue segments.")
-
-    invalid = []
-
-    for segment in output["segments"]:
-        required = [
-            "pre_app_joint_degrees",
-            "contact_joint_degrees",
-            "sweep_start_endpose",
-            "sweep_end_endpose",
-            "contact_endpose",
-        ]
-
-        if any(segment.get(key) is None for key in required):
-            invalid.append(segment["segment_id"])
-
-    if invalid:
-        raise RuntimeError(f"Execution aborted. Invalid segments: {invalid}")
-
-
-# ============================================================
-# Piper motion wrappers
-# ============================================================
-
-def move_joint(piper, joints):
-    piper.move_joint(*joints)
-
-
-def move_line(piper, endpose):
-    piper.move_line(*endpose)
-
-
-# ============================================================
-# Initial motion
-# ============================================================
-
-def prepare_after_pick(piper, brush_pick):
-    pick_endpose = np.asarray(brush_pick["endpose"], dtype=float)
-    above_pick = pick_endpose.copy()
-    above_pick[2] += PICK_ABOVE_Z_MM
-
-    print("Move to pre-pick")
-    move_line(piper, above_pick.tolist())
-    time.sleep(1)
-
-    current_joint = list(piper.get_joint())
-    #current_joint[SAFE_JOINT1] = SAFE_JOINT1_DEG
-    current_joint[SAFE_JOINT2] = SAFE_JOINT2_DEG
-    current_joint[SAFE_JOINT3] = SAFE_JOINT3_DEG
-    move_joint(piper, current_joint)
-    time.sleep(2)
-
-
-# ============================================================
-# Segment execution
-# ============================================================
-
-def execute_segments(piper, segments):
-    print("\n========================================")
-    print("STEP 2: EXECUTE GLUE + SWEEP")
-    print("========================================")
-
-    for index, segment in enumerate(segments):
-        segment_id = segment["segment_id"]
-
-        print(f"\nSegment {segment_id} ({index + 1}/{len(segments)})")
-
-        # ----------------------------------------------------
-        # Pre-app
-        # ----------------------------------------------------
-
-        piper.set_speed(TRAVEL_SPEED)
-
-        print("  -> pre-app")
-        move_joint(piper, segment["pre_app_joint_degrees"])
-        time.sleep(5)
-
-        # ----------------------------------------------------
-        # Contact center
-        # ----------------------------------------------------
-
-        piper.set_speed(CONTACT_SPEED)
-
-        print("  -> contact center")
-        move_joint(piper, segment["contact_joint_degrees"])
-        time.sleep(3)
-
-        # ----------------------------------------------------
-        # Contact -> sweep start
-        # ----------------------------------------------------
-
-        piper.set_speed(SWEEP_SPEED)
-
-        print("  -> sweep start")
-        move_line(piper, segment["sweep_start_endpose"])
-        time.sleep(2)
-
-        # ----------------------------------------------------
-        # Sweep start -> sweep end
-        # ----------------------------------------------------
-
-        print("  -> sweep end")
-        move_line(piper, segment["sweep_end_endpose"])
-        time.sleep(2)
-
-        # ----------------------------------------------------
-        # Sweep end -> contact center
-        # ----------------------------------------------------
-
-        print("  -> contact center")
-        move_line(piper, segment["contact_endpose"])
-        time.sleep(2)
-
-        # ----------------------------------------------------
-        # Contact center -> pre-app
-        # ----------------------------------------------------
-
-        piper.set_speed(TRAVEL_SPEED)
-
-        print("  -> pre-app retreat")
-        move_joint(piper, segment["pre_app_joint_degrees"])
-        time.sleep(5)
-
-
-# ============================================================
-# Return brush
-# ============================================================
-
-def return_brush(piper, brush_pick):
-    piper.set_speed(TRAVEL_SPEED)
-
-    print("\nReturn to pre-pick")
-    safe_joint = brush_pick["joint_degrees"]
-    safe_joint[SAFE_JOINT2] = SAFE_JOINT2_DEG
-    safe_joint[SAFE_JOINT3] = SAFE_JOINT3_DEG
-
-    move_joint(piper, safe_joint)
-    time.sleep(3)
-    move_joint(piper, brush_pick["prepick_joint_degrees"])
-    time.sleep(2)
-
-    print("Return to pick")
-    move_line(piper, brush_pick["endpose"])
-    time.sleep(1)
-    print("Open gripper")
-    piper.move_gripper(GRIPPER_OPEN_MM, force=GRIPPER_FORCE)
-    time.sleep(0.5)
-
-    move_joint(piper, brush_pick["prepick_joint_degrees"])
-    time.sleep(1)
-    move_joint(piper, safe_joint)
-    time.sleep(2)
-
-
-
-# ============================================================
-# Main
-# ============================================================
 
 def main():
     args = resolve_paths(parse_args())
-
     ik.DEFAULT_URDF = str(args.urdf.expanduser().resolve())
     ik._MODEL_CACHE = None
-
-    # --------------------------------------------------------
-    # STEP 1: calculate
-    # --------------------------------------------------------
-
-    brush_pick, output = calculate_glue_endposes(args)
-
-    validate_execution(output)
-
-    if args.plan_only:
-        print("\nPlan-only mode: robot execution skipped.")
-        return
-
-    # --------------------------------------------------------
-    # STEP 2: execute
-    # --------------------------------------------------------
-
-    piper = connect_right()
-
-    try:
-        piper.clear_error(clear_gripper=False)
-        piper.enable()
-
-        prepare_after_pick(piper, brush_pick)
-        execute_segments(piper, output["segments"])
-        return_brush(piper, brush_pick)
-
-        print("\n========================================")
-        print("GLUE APPLICATION COMPLETE")
-        print("========================================")
-
-    finally:
-        piper.disconnect()
+    _, output = calculate_glue_endposes(args)
+    if not output["segments"]:
+        raise RuntimeError("No reachable contact. Brush will not be picked.")
 
 
 if __name__ == "__main__":

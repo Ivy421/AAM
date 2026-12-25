@@ -1,0 +1,71 @@
+{
+  "coordinate_frame": "base",
+  "position_unit": "m",
+  "source_fix_points": "/home/smmg/AAM/data/runs/20261225_101805/inspection_001/completion/fix_points_curve_motion.pcd",
+  "normal_definition": "PCA inward normal is oriented to have dot(normal, world_x) > 0; outward_normal_unit is its opposite.",
+  "runtime_seconds": 30.025332,
+  "parameters": {
+    "voxel_size_m": 0.0008,
+    "normal_radii_m": [
+      0.008,
+      0.012,
+      0.016,
+      0.02,
+      0.024,
+      0.028,
+      0.032,
+      0.036000000000000004,
+      0.04
+    ],
+    "min_normal_neighbors": 10,
+    "point_connect_radius_m": 0.005,
+    "region_neighbor_angle_deg": 20.0,
+    "region_curvature_jump": 0.03,
+    "max_region_normal_span_deg": 25.0,
+    "max_region_plane_residual_m": 0.003,
+    "merge_distance_m": 0.008,
+    "merge_normal_angle_deg": 20.0,
+    "merge_curvature_jump": 0.025,
+    "min_segment_points": 20,
+    "dot_spacing_m": 0.025
+  },
+  "segment_count": 1,
+  "segments": [
+    {
+      "id": 0,
+      "coordinate_frame": "base",
+      "point_count": 1867,
+      "center_point_base_m": [
+        0.352607756,
+        0.01333877,
+        0.058166025
+      ],
+      "center_point_base_mm": [
+        352.608,
+        13.339,
+        58.166
+      ],
+      "inward_normal_unit": [
+        0.938983621,
+        0.300713723,
+        -0.166976092
+      ],
+      "outward_normal_unit": [
+        -0.938983621,
+        -0.300713723,
+        0.166976092
+      ],
+      "xoy_length": 0.035385914,
+      "tangent_unit": [
+        0.33302107,
+        -0.942919385,
+        0.0
+      ],
+      "quality": {
+        "curvature": 0.003565709,
+        "normal_span_deg": 13.632328,
+        "plane_residual_p95_m": 0.001293492
+      }
+    }
+  ]
+}

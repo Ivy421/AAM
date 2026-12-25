@@ -172,9 +172,19 @@ def main():
         time.sleep(3)
 
 
-        print("Move to fix clearance")
+        print("Move to fix clearance 1")
         move_joint(piper, fix_clearance1, TRAVEL_SPEED)
-        time.sleep(2)
+        time.sleep(5)
+
+        #print("Move to brush avoidance clearance")
+        #measured = piper.get_joint()
+        #if measured is None or len(measured) != 6 or not np.isfinite(measured[5]):
+        #    raise RuntimeError("Cannot read current J6 for brush clearance.")
+        #brush_avoidance = [90.0, 70.0, -70.0, 0.0, 60.0, float(measured[5])]
+        #move_joint(piper, brush_avoidance, TRAVEL_SPEED)
+        #time.sleep(2)
+
+        print("Move to fix clearance")
         move_joint(piper, fix_clearance, TRAVEL_SPEED)
         time.sleep(3)
 
@@ -190,7 +200,10 @@ def main():
         print("Save installation odom, actual joint degrees, and endpose")
         save_installation_reference(pickplace_dir, piper)
 
-        print("Repair pick-and-fix complete")
+        print("PHYSICAL INSTALLATION COMPLETE, waiting for repair block curing....")
+        for i in range (20):
+            time.sleep(2)
+            print(".")
 
     finally:
         piper.disconnect()

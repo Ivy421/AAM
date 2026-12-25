@@ -482,7 +482,7 @@ def main():
     messages = build_defect_region_prompt(
         str(rgb_path), str(labeled_path), object_prompt, candidate_ids
     )
-    raw_response = qwen3_inference(messages, model_name="qwen3.7-plus")
+    raw_response = qwen3_inference(messages, model_name="qwen4-max")
     selected_region = parse_region_label(raw_response, candidate_ids)
     selected_data = mapping[selected_region]
 

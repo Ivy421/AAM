@@ -81,6 +81,8 @@ def build_messages(args):
     messages = load_json(args.prompt_path)
     run_paths = paths_from_run_dir(args.run_dir) if args.run_dir else {}
     image_paths = args.image_paths or run_paths.get("image_paths") or [COARSE_SCAN_DIR / name for name in CONFIRMATION_IMAGE_NAMES]
+    if len(image_paths) != 3:
+        raise ValueError("Multiview confirmation requires exactly three coarse images.")
 
     for idx, image_path in enumerate(image_paths):
         messages[1]["content"][idx]["image"] = str(image_path)
@@ -119,6 +121,13 @@ def main():
     )
 
     result = parse_json_object(output[0]) if output else {}
+    if not isinstance(result, dict):
+        raise ValueError("Confirmation response must be a JSON object.")
+    verdict = str(result.get("is_defect", "")).strip().lower()
+    defect_type = str(result.get("defect_type", "")).strip().lower()
+    if verdict not in {"yes", "no"} or (verdict == "yes" and defect_type not in {"hole", "depression"}):
+        raise ValueError("Invalid confirmation verdict or defect type.")
+    result["is_defect"], result["defect_type"] = verdict, defect_type
     output_json.write_text(
         json.dumps(result, ensure_ascii=False, indent=4),
         encoding="utf-8",

@@ -13,6 +13,9 @@ from PIL import Image
 from sam3.model.sam3_image_processor import Sam3Processor
 from sam3.model_builder import build_sam3_image_model
 
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from timed_visualization import show_plots_for_three_seconds
+
 sys.path.append('/home/smmg/AAM')
 from AI_models.qwen import load_json, qwen3_inference
 
@@ -112,7 +115,7 @@ def mask_visualization(image_path, depth_path, mask, box, score):
     plt.imshow(depth_out)
     plt.axis("off")
     plt.tight_layout()
-    plt.show()
+    show_plots_for_three_seconds()
 
 
 def parse_json_array(text):

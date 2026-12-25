@@ -185,10 +185,13 @@ def _squeeze_masks(masks):
     return masks
 
 
-def init_sam3_model():
+def init_sam3_model(checkpoint=None):
     torch.cuda.empty_cache()
     gc.collect()
-    model = build_sam3_image_model(enable_inst_interactivity=True)
+    options = {"enable_inst_interactivity": True}
+    if checkpoint is not None:
+        options.update(checkpoint_path=str(checkpoint), load_from_HF=False)
+    model = build_sam3_image_model(**options)
     model.eval()
     processor = Sam3Processor(model, confidence_threshold=CONFIDENCE_THRESHOLD)
     return model, processor
@@ -199,22 +202,38 @@ def mask_to_box(mask):
     return [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())]
 
 
-def segment_by_point(model, processor, image_path):
+def segment_by_point(model, processor, image_path, point_prompt=None):
     image = Image.open(str(image_path)).convert("RGB")
+    x, y = (320, 240) if point_prompt is None else point_prompt
+    if not (0 <= x < image.width and 0 <= y < image.height):
+        raise ValueError("SAM3 point prompt is outside the front image.")
 
     with torch.inference_mode():
         state = processor.set_image(image)
         masks, scores, _ = model.predict_inst(
             state,
-            point_coords=np.asarray([[320, 240]], dtype=np.float32),
+            point_coords=np.asarray([[x, y]], dtype=np.float32),
             point_labels=np.asarray([1], dtype=np.int32),
-            multimask_output=False,
+            multimask_output=point_prompt is not None,
         )
 
     masks = _squeeze_masks(masks)
     scores_arr = np.asarray(_to_numpy(scores)).reshape(-1)
-    best_idx = int(np.argmax(scores_arr))
+    valid = []
+    for i, score in enumerate(scores_arr):
+        mask = np.squeeze(masks[i]).astype(bool)
+        if not np.isfinite(score) or not mask.any():
+            continue
+        if point_prompt is not None and (score < CONFIDENCE_THRESHOLD or not mask[y, x]):
+            continue
+        valid.append(i)
+    if not valid:
+        raise RuntimeError("SAM3 returned no valid mask for the front point.")
+    best_idx = max(valid, key=lambda i: scores_arr[i])
     best_mask = np.squeeze(masks[best_idx]).astype(bool)
+    if point_prompt is not None:
+        _, labels = cv2.connectedComponents(best_mask.astype(np.uint8))
+        best_mask = labels == labels[y, x]
     best_box = mask_to_box(best_mask)
     best_score = float(scores_arr[best_idx])
 
@@ -301,6 +320,8 @@ def main():
     parser.add_argument("--camera-config", type=Path, default=None)
     parser.add_argument("--hand-eye", type=Path, default=None)
     parser.add_argument("--text-prompt", default=None)
+    parser.add_argument("--point-prompt", type=int, nargs=2, metavar=("X", "Y"))
+    parser.add_argument("--sam3-checkpoint", type=Path)
     args = parser.parse_args()
     configure_paths(args)
 
@@ -309,8 +330,8 @@ def main():
     T_base_ee = parse_endpose_json(ENDPOSE_PATH)
     T_base_cam = T_base_ee @ T_ee_cam
 
-    model, processor = init_sam3_model()
-    mask, box, score = segment_by_point(model, processor, IMAGE_PATH)
+    model, processor = init_sam3_model(args.sam3_checkpoint)
+    mask, box, score = segment_by_point(model, processor, IMAGE_PATH, args.point_prompt)
 
     points_base_h, points__num = mask_to_points_base(
         image_path=IMAGE_PATH,

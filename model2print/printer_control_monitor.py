@@ -4,6 +4,7 @@ import json
 import os
 import time
 import zipfile
+from uuid import uuid4
 
 # 建议用环境变量保存，避免把 access code 写死在代码里
 IP = "10.41.3.121"
@@ -20,6 +21,7 @@ RESULT_JSON_PATH = None
 WAIT_SUFFER_SEC = 30.0
 PRINT_START_GRACE_SEC = 90
 FAILED_STATE_CONFIRM_COUNT = 3
+ERROR_RECOVERY_WAIT_SEC = 120
 
 
 def make_print_result(
@@ -101,54 +103,57 @@ def is_failed_state(state) -> bool:
 
 def monitor_print(printer):
     print("Start monitoring print status...")
-    monitor_start = time.time()
+    monitor_start = time.monotonic()
     failed_state_count = 0
+    recovery_reason = None
+    error_status_unavailable = object()
 
     while True:
-        elapsed = time.time() - monitor_start
+        elapsed = time.monotonic() - monitor_start
         state = safe_call(printer, "get_state", "unknown")
+        state_name = str(state).strip().lower()
         percent = safe_call(printer, "get_percentage", 0)
         current_layer = safe_call(printer, "current_layer_num", "?")
         total_layer = safe_call(printer, "total_layer_num", "?")
         remain_time = safe_call(printer, "get_time", "?")
-        error_code = safe_call(printer, "print_error_code", 0)
+        error_code = safe_call(printer, "print_error_code", error_status_unavailable)
+        error_readable = error_code is not error_status_unavailable
+        reported_error = error_code if error_readable else "unavailable"
 
         print(
             f"state={state}, progress={percent}%, "
             f"layer={current_layer}/{total_layer}, "
-            f"remain={remain_time} min, error={error_code}"
+            f"remain={remain_time} min, error={reported_error}"
         )
 
+        if recovery_reason is not None:
+            resumed = state_name in {"running", "printing", "resuming"}
+            if not (error_readable and not is_error_code(error_code)
+                    and (resumed or is_finished_state(state))):
+                result = make_print_result(
+                    success=False, finished=False, stopped=False,
+                    error=reported_error if not error_readable or is_error_code(error_code) else recovery_reason,
+                    state=state, percentage=percent,
+                    message=f"Print did not recover after panel intervention: {recovery_reason}.",
+                )
+                result["task_kept"] = True
+                return result
+
+            print(f"Printer recovered after panel intervention: state={state}.")
+            recovery_reason = None
+            failed_state_count = 0
+            if resumed:
+                time.sleep(POLL_INTERVAL)
+                continue
+
+        if not error_readable:
+            time.sleep(POLL_INTERVAL)
+            continue
+
         if is_error_code(error_code):
-            message = f"Printer error detected: {error_code}"
-            print(message)
-            print('!!ERROR, keep task on printer!!')
-
-            # Important: do not stop or pause here. The printer has already entered
-            # its own error-waiting state. Returning only ends this monitoring script;
-            # it does not cancel the print task stored on the printer.
-            result = make_print_result(
-                success=False,
-                finished=False,
-                stopped=False,
-                error=error_code,
-                state=state,
-                percentage=percent,
-                message=message,
-            )
-            result["task_kept"] = True
-            return result
-
-        if is_failed_state(state):
-            percent_value = to_float(percent, default=0.0)
-            in_start_grace = elapsed < PRINT_START_GRACE_SEC
-            likely_stale_failed = (
-                in_start_grace
-                and not is_error_code(error_code)
-                and percent_value == 0.0
-            )
-
-            if likely_stale_failed:
+            recovery_reason = f"printer error {error_code}"
+        elif is_failed_state(state):
+            if elapsed < PRINT_START_GRACE_SEC and to_float(percent, default=0.0) == 0.0:
                 failed_state_count = 0
                 print(
                     "Ignoring transient FAILED state during print-start grace "
@@ -166,21 +171,23 @@ def monitor_print(printer):
                 time.sleep(POLL_INTERVAL)
                 continue
 
-            message = f"Printer entered failed state: {state}"
-            print(message)
-            print("Stopping print...")
-            printer.stop_print()
-            return make_print_result(
-                success=False,
-                finished=False,
-                stopped=True,
-                error=state,
-                state=state,
-                percentage=percent,
-                message=message,
-            )
+            if state_name in {"cancel", "cancelled", "canceled", "abort", "aborted"}:
+                return make_print_result(
+                    success=False, finished=False, stopped=False, error=state,
+                    state=state, percentage=percent,
+                    message=f"Printer job was cancelled or aborted: {state}.",
+                )
+            recovery_reason = f"confirmed printer state {state}"
         else:
             failed_state_count = 0
+
+        if recovery_reason is not None:
+            print(
+                f"{recovery_reason}. Resolve or resume the job on the printer panel. "
+                f"Checking printer status again in {ERROR_RECOVERY_WAIT_SEC}s."
+            )
+            time.sleep(ERROR_RECOVERY_WAIT_SEC)
+            continue
 
         if is_finished_state(state):
             if elapsed < PRINT_START_GRACE_SEC:
@@ -299,6 +306,7 @@ def parse_args():
     parser.add_argument("--poll-interval", type=int, default=POLL_INTERVAL, help="Polling interval in seconds.")
     parser.add_argument("--cooldown-bed-temp", type=float, default=COOLDOWN_BED_TEMP_C, help="Cooldown bed temperature threshold.")
     parser.add_argument("--cooldown-timeout-sec", type=int, default=COOLDOWN_TIMEOUT_SEC, help="Cooldown timeout in seconds.")
+    parser.add_argument("--job-id", help="Pipeline job ID included in the print result.")
     parser.add_argument("--result-json", type=str, default=RESULT_JSON_PATH, help="Write final print result to JSON.")
     parser.add_argument("--wait-suffer", type=float, default=WAIT_SUFFER_SEC, help="Seconds to wait after start_print before reading state, progress, or error information.")
     parser.add_argument("--start-grace-sec", type=int, default=PRINT_START_GRACE_SEC, help="Seconds to ignore stale FAILED state after start_print when error=0 and progress=0.")
@@ -327,7 +335,8 @@ def configure_from_args(args):
     FAILED_STATE_CONFIRM_COUNT = args.failed_confirm_count
 
 
-def main():
+def main(job_id=None):
+    job_id = job_id or uuid4().hex
     import bambulabs_api as bl
 
     if ACCESS_CODE == "PASTE_ACCESS_CODE_HERE":
@@ -395,6 +404,7 @@ def main():
                 "cooldown_reason": "print_failed",
             })
 
+        result["job_id"] = job_id
         print(f"Print result: {result}")
         write_result_json(result, RESULT_JSON_PATH)
         return result
@@ -408,7 +418,8 @@ def main():
 
 
 if __name__ == "__main__":
-    configure_from_args(parse_args())
-    print_result = main()
+    args = parse_args()
+    configure_from_args(args)
+    print_result = main(job_id=args.job_id)
     if not print_result or not print_result.get("success"):
         raise SystemExit(1)

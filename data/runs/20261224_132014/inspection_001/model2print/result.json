@@ -1,0 +1,66 @@
+{
+    "error_string": "Success.",
+    "export_time": 188,
+    "layer_height": 0.1599999964237213,
+    "plate_index": 0,
+    "prepare_time": 27,
+    "return_code": 0,
+    "sliced_plates": [
+        {
+            "feature_type_times": {
+                "Bottom surface": 9.781728744506836,
+                "Bridge": 11.624343872070313,
+                "Brim": 13.31155776977539,
+                "Custom": 377.4742736816406,
+                "Flush": 28.0,
+                "Gap infill": 19.815853118896484,
+                "Inner wall": 547.6051635742188,
+                "Internal solid infill": 101.65235900878906,
+                "Outer wall": 459.5527038574219,
+                "Overhang wall": 0.05872321128845215,
+                "Sparse infill": 316.1866760253906,
+                "Top surface": 9.576744079589844,
+                "Travel": 466.907470703125,
+                "Undefined": 448.4992980957031
+            },
+            "filament_change_times": 0,
+            "filaments": [
+                {
+                    "filament_id": "GFA00",
+                    "id": 1,
+                    "main_used_g": 5.0083537101745605,
+                    "total_used_g": 5.0083537101745605
+                }
+            ],
+            "generate_support_material_time": 0,
+            "id": 1,
+            "infill_time": 44,
+            "layer_filament_change": 0,
+            "main_predication": 1928.13037109375,
+            "make_perimeters_time": 67,
+            "obj_cached_cnt": 0,
+            "objects": [
+                {
+                    "bbox": {
+                        "depth": 22.35374641418457,
+                        "height": 44.075538635253906,
+                        "width": 33.39201736450195,
+                        "x": 73.30399322509766,
+                        "y": 78.82312774658203,
+                        "z": 5.811452865600586e-07
+                    },
+                    "id": 15,
+                    "name": "print_model_1",
+                    "triangle_count": 22145
+                }
+            ],
+            "sliced_time": 367,
+            "sliced_time_with_cache": 240,
+            "total_predication": 2343.166259765625,
+            "triangle_count": 22145,
+            "warning_message": ""
+        }
+    ],
+    "sparse_infill_density": 12.0,
+    "wall_loops": 3
+}

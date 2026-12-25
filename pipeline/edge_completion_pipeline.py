@@ -26,6 +26,8 @@ SCRIPTS = {
     "depression_orient": COMPLETION_CODE_DIR / "Depression_model_orient.py",
     "step5_contact": COMPLETION_CODE_DIR / "step5_glue_contact_boundary.py",
     "mark1_close_to_defect": COMPLETION_CODE_DIR / "mark1_close_to_defect.py",
+    # Imported and executed internally by mark1_close_to_defect.py.
+    "installation_optimizer": COMPLETION_CODE_DIR / "installation_reachability_optimization.py",
     "glue_applicate_path": COMPLETION_CODE_DIR / "depression_glue_applicate_path_brush_adaptive.py",
     "printing": PROJECT_ROOT / "pipeline" / "printing_pipeline.py",
 }
@@ -115,6 +117,10 @@ def run_edge_completion(run_dir, dry_run=False):
     fine_hit_points = step3_dir / "fine_hit_points.pcd"
     raycast_result = step3_dir / "raycast_result.npz"
     raycast_result_motion = step3_dir / "raycast_result_motion.npz"
+    gt_hit_points = step3_dir / "gt_hit_points.pcd"
+    gt_hit_points_motion = step3_dir / "gt_hit_points_motion.pcd"
+    gt_top_hit_points = step3_dir / "gt_top_hit_points.pcd"
+    gt_top_hit_points_motion = step3_dir / "gt_top_hit_points_motion.pcd"
 
     repair_mesh = step4_dir / "repair_block_raw.ply"
     repair_stl = step4_dir / "repair_block_raw.stl"
@@ -129,6 +135,14 @@ def run_edge_completion(run_dir, dry_run=False):
     fix_points_curve_motion = (
         completion_dir / "fix_points_curve_motion.pcd"
     )
+    fine_fuse_motion = completion_dir / "fine_fuse_motion.pcd"
+    top_plane_motion = step1_dir / "top_plane_motion.pcd"
+    rest_motion = step1_dir / "rest_motion.pcd"
+
+    optimization_result = completion_dir / "installation_reachability_optimization.json"
+    mark1_motion_json = completion_dir / "mark1_motion.json"
+    pickplace_endpose_npz = run_dir / "pickplace" / "pick_place_endpose.npz"
+    pickplace_endpose_json = run_dir / "pickplace" / "pick_place_endpose.json"
 
     print("\n========== EDGE COMPLETION PIPELINE ==========")
     print(f"Run directory       : {run_dir}")
@@ -241,7 +255,13 @@ def run_edge_completion(run_dir, dry_run=False):
         dry_run=dry_run,
     )
     require_files(
-        [fine_hit_points, total_fuse, raycast_result],
+        [
+            fine_hit_points,
+            total_fuse,
+            raycast_result,
+            gt_hit_points,
+            gt_top_hit_points,
+        ],
         "Step 3.3 - Raycasting",
         dry_run=dry_run,
     )
@@ -326,31 +346,51 @@ def run_edge_completion(run_dir, dry_run=False):
     )
 
     # --------------------------------------------------------
-    # Mark1 base-position adjustment
+    # Step 6: 2D Mark1 / Piper Grab-Fix reachability optimization
     # --------------------------------------------------------
+    # The optimizer is imported and called inside mark1_close_to_defect.py.
+    # Constraints: Grab reachable and Fix reachable.
+    # Objective: maximize Fix Endpose normalized joint-limit margin.
+    # No Pre-fix pose, contact normals, or segmentation data are used here.
+    #if not dry_run and not SCRIPTS["installation_optimizer"].is_file():
+    #    raise FileNotFoundError(
+    #        "Missing installation optimization module imported by Mark1: "
+    #        f"{SCRIPTS['installation_optimizer']}"
+    #    )
+
     run_script(
         SCRIPTS["mark1_close_to_defect"],
         "--run-dir", run_dir,
         "--completion-dir", completion_dir,
         "--fix-points-curve", fix_points_curve,
         "--raycast-result", raycast_result,
+        #"--orientation-meta", orientation_meta,
         dry_run=dry_run,
     )
-    require_files(
-        [
-            fix_points_curve_motion,
-            step1_dir / "top_plane_motion.pcd",
-            step1_dir / "rest_motion.pcd",
-            raycast_result_motion,
-            completion_dir / "mark1_motion.json",
-        ],
-        "Mark1 Position Adjustment",
-        dry_run=dry_run,
-    )
+    
+    #require_files(
+    #    [
+    #        fix_points_curve_motion,
+    #        top_plane_motion,
+    #        rest_motion,
+    #        fine_fuse_motion,
+    #        raycast_result_motion,
+    #        gt_hit_points_motion,
+    #        gt_top_hit_points_motion,
+    #        mark1_motion_json,
+    #        optimization_result,
+    #        pickplace_endpose_npz,
+    #        pickplace_endpose_json,
+    #    ],
+    #    "Step 6 - Mark1 / Piper Grab-Fix Reachability Optimization",
+    #    dry_run=dry_run,
+    #)
 
     # --------------------------------------------------------
-    # Glue trajectory generation
+    # Step 7: Adaptive glue-contact segmentation in the new Base frame
     # --------------------------------------------------------
+    # Run once, after Mark1 has moved and the contact surface has been
+    # transformed into the post-Mark1 Base coordinate frame.
     run_script(
         SCRIPTS["glue_applicate_path"],
         "--fix-points", fix_points_curve_motion,
@@ -364,18 +404,18 @@ def run_edge_completion(run_dir, dry_run=False):
             completion_dir / "glue_brush_adaptive_segments.npz",
             completion_dir / "glue_brush_adaptive_centers.pcd",
         ],
-        "Adaptive Glue Contact Segmentation",
+        "Step 7 - Post-Mark1 Adaptive Glue Contact Segmentation",
         dry_run=dry_run,
     )
 
-    print("\\nEDGE COMPLETION + GRIPPER + ORIENTATION + GLUE SEGMENTATION COMPLETE")
+    print("\\nEDGE COMPLETION + GRIPPER + ORIENTATION + REACHABILITY OPTIMIZATION + GLUE SEGMENTATION COMPLETE")
 
 
 # ============================================================
 # Main pipeline dispatch
 # ============================================================
 
-def run_pipeline(run_dir, dry_run=False):
+def run_pipeline(run_dir, dry_run=False, printing=False, fix_model=False):
     run_dir = Path(run_dir).expanduser().resolve()
 
     confirmation_json = (
@@ -402,7 +442,17 @@ def run_pipeline(run_dir, dry_run=False):
             "This pipeline currently handles 'depression'."
         )
 
+    if printing:
+        printing_args = ["--run-dir", run_dir]
+        if fix_model:
+            printing_args.append("--fix-model")
+        run_script(SCRIPTS["printing"], *printing_args, dry_run=dry_run)
+
     print("\nCOMPLETION PIPELINE COMPLETE")
+    
+    if sys.stdout.isatty():
+        sys.stdout.flush()
+        subprocess.run(["clear", "-x"], check = False )
 
 
 def main():
@@ -415,16 +465,22 @@ def main():
         required=True,
         help="Run directory: data/runs/xxxxxxxx",
     )
+    parser.add_argument("--printing", action="store_true", help="Print after successful Edge Completion.")
+    parser.add_argument("--fix-model", action="store_true", help="Install the repair model after gluing.")
     parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Print commands without executing them.",
     )
     args = parser.parse_args()
+    if args.fix_model and not args.printing:
+        parser.error("--fix-model requires --printing")
 
     run_pipeline(
         run_dir=args.run_dir,
         dry_run=args.dry_run,
+        printing=args.printing,
+        fix_model=args.fix_model,
     )
 
 

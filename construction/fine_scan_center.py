@@ -1,3 +1,4 @@
+import sys
 import argparse
 import json
 import os
@@ -7,6 +8,12 @@ import cv2
 import numpy as np
 import open3d as o3d
 import matplotlib.pyplot as plt
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from timed_visualization import (
+    show_image_for_three_seconds,
+    show_point_cloud_for_three_seconds,
+)
 
 
 # =========================
@@ -389,9 +396,7 @@ def nearest_object_points_to_corner(points_base, T_base_cam, image_path, corner_
         )
 
     if VISUALIZE:
-        cv2.imshow("target frame nearest_uv visualization", vis)
-        cv2.waitKey(0)
-        cv2.destroyAllWindows()
+        show_image_for_three_seconds("target frame nearest_uv visualization", vis)
     else:
         vis_path = DATA_DIR / "defect_roi_projection_vis.png"
         cv2.imwrite(str(vis_path), vis)
@@ -512,7 +517,7 @@ def main():
         geoms.append(make_points_pcd(nearest_points, color=(0.0, 0.0, 1.0)))
         geoms.append(make_points_pcd(roi_center.reshape(1, 3), color=(1.0, 0.0, 0.0)))
 
-        o3d.visualization.draw_geometries(
+        show_point_cloud_for_three_seconds(
             geoms,
             window_name="Defect ROI cube from corner pixel",
         )

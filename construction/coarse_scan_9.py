@@ -439,7 +439,7 @@ def main():
     # dc = camera working distance
     dc = CAMERA_WORK_DISTANCE
     db = 0.5 * bbox_diag
-    radius = dc + db
+    radius = (dc + db) * 1.2
 
     # 2. Load first-frame camera pose. Used only to define front direction.
     T_base_ee0 = parse_endpose_json(ENDPOSE_PATH)

@@ -1,0 +1,35 @@
+{
+  "run_dir": "/home/smmg/AAM/data/runs/20261223_121836/inspection_002",
+  "mode": "execute",
+  "started_at": "2026-12-23T14:52:37",
+  "status": "completed",
+  "current_stage": null,
+  "stages": {
+    "alignment": {
+      "status": "completed",
+      "started_at": "2026-12-23T14:52:37",
+      "finished_at": "2026-12-23T14:56:29"
+    },
+    "brush_capture": {
+      "status": "completed",
+      "started_at": "2026-12-23T14:56:29",
+      "finished_at": "2026-12-23T14:56:37"
+    },
+    "brush_pick": {
+      "status": "completed",
+      "started_at": "2026-12-23T14:56:37",
+      "finished_at": "2026-12-23T14:56:39"
+    },
+    "glue_plan": {
+      "status": "completed",
+      "started_at": "2026-12-23T14:56:39",
+      "finished_at": "2026-12-23T14:56:41"
+    },
+    "glue_execute": {
+      "status": "completed",
+      "started_at": "2026-12-23T14:56:41",
+      "finished_at": "2026-12-23T14:57:21"
+    }
+  },
+  "finished_at": "2026-12-23T14:57:21"
+}

@@ -20,12 +20,16 @@ one-dimensional perimeter polyline. This matches the input expected by the
 existing adaptive sponge-brush glue path planner.
 """
 
+import sys
 import argparse
 from pathlib import Path
 
 import numpy as np
 import open3d as o3d
 from scipy.spatial import cKDTree
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from timed_visualization import show_point_cloud_for_three_seconds
 
 
 # ============================================================
@@ -201,7 +205,7 @@ def visualize_result(
     print("  Grey  : repair-block mesh")
     print("  Blue  : defect-object boundary points")
     print("  Red   : extracted contact-surface points")
-    o3d.visualization.draw_geometries(
+    show_point_cloud_for_three_seconds(
         geometries,
         window_name="Repair Block Contact Surface for Glue Planning",
         width=1500,

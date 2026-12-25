@@ -1,8 +1,16 @@
+import sys
+from pathlib import Path
 import argparse
 import os
 import cv2
 import numpy as np
 import open3d as o3d
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from timed_visualization import (
+    show_plots_for_three_seconds,
+    show_point_cloud_for_three_seconds,
+)
 
 
 # ============================================================
@@ -387,7 +395,7 @@ def visualize_2d(mask, uv_min, defect_uv, contour_uv):
     plt.title("Top-plane binary footprint and projected defect center")
     plt.legend()
     plt.tight_layout()
-    plt.show()
+    show_plots_for_three_seconds()
 
 
 def visualize_3d(
@@ -455,7 +463,7 @@ def visualize_3d(
     print("  Orange: projected defect center")
     print("  Green : top-plane normal")
 
-    o3d.visualization.draw_geometries(
+    show_point_cloud_for_three_seconds(
         geometries,
         window_name="Part 2 - Top Plane / Contour / Defect Center",
         width=1400,

@@ -1,0 +1,3 @@
+[
+    "{\n  \"is_defect\": \"yes\",\n  \"defect_type\": \"depression\",\n  \"defect_object\": \"rectangular wooden block\",\n  \"defect_region\": \"chipped and irregular front-left corner with missing volume and jagged boundary\",\n  \"segmentation_text_prompt\": {\n    \"long_defect_prompt\": \"wooden block with a chipped and jagged front-left corner showing missing material volume\",\n    \"short_object_prompt\": \"rectangular wooden block\",\n    \"balanced_prompt\": \"wooden block with damaged front-left corner\"\n  }\n}"
+]

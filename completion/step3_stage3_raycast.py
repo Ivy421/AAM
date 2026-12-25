@@ -1,8 +1,13 @@
+import sys
+from pathlib import Path
 import argparse
 import os
 import numpy as np
 import open3d as o3d
 from scipy.spatial import cKDTree
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from timed_visualization import show_point_cloud_for_three_seconds
 
 
 # ============================================================
@@ -585,7 +590,7 @@ def visualize_roi(gt_roi, fine_roi, ray_origin, roi_center, n_axis, roi_height):
     print("  Yellow : cylindrical ROI boundary")
     print("  Red    : ray origin")
 
-    o3d.visualization.draw_geometries(
+    show_point_cloud_for_three_seconds(
         geometries,
         window_name="Stage 2 Raycast - ROI and Ray Origin",
         width=1500,
@@ -622,7 +627,7 @@ def visualize_rays_and_hits(gt_roi, fine_roi, ray_origin, directions,
         ))
 
 
-    o3d.visualization.draw_geometries(
+    show_point_cloud_for_three_seconds(
         geometries,
         window_name="Stage 2 Raycast - Six Rays and OBS Ray Tubes",
         width=1500,
@@ -639,7 +644,7 @@ def visualize_final_boundary(gt_hits, fine_tube_points):
     print("  Green : Synthetic GT boundary hits")
     print("  Blue  : Fine Fuse ray-tube surface points")
 
-    o3d.visualization.draw_geometries(
+    show_point_cloud_for_three_seconds(
         geometries,
         window_name="Stage 2 Raycast - Final Boundary Hit Points",
         width=1500,
@@ -908,7 +913,7 @@ def compare_origins(initial, centroid, selected, directions, distances, sources,
     if np.linalg.norm(selected - centroid) > 1e-8:
         print("Cyan: original Stage 2 origin after clearance adjustment")
         objects.append(make_sphere(selected, size, [0., 1., 1.]))
-    o3d.visualization.draw_geometries(
+    show_point_cloud_for_three_seconds(
         objects, window_name="Blue OBS | Green GT | Purple initial | Orange centroid | Red sphere center",
         width=1280, height=900,
     )

@@ -315,6 +315,10 @@ def transform_to_endpose_mm(transform):
     return np.concatenate((xyz_mm, rpy_deg))
 
 
+class UnreachablePose(RuntimeError):
+    """IK found no solution for the requested pose."""
+
+
 def solve_joint_degrees(endpose, urdf):
     if urdf is None:
         raise ValueError("--urdf is required unless --no-ik is used.")
@@ -328,7 +332,7 @@ def solve_joint_degrees(endpose, urdf):
 
     result = ik.reachability_test(endpose)
     if not result["reachable"]:
-        raise RuntimeError(
+        raise UnreachablePose(
             "Final grasp pose is unreachable: "
             f"position error={result['pos_err_mm']:.3f} mm, "
             f"rotation error={result['rot_err_deg']:.3f} deg"
@@ -425,7 +429,7 @@ def define_prepick_endpose(endpose, base_T_tag, urdf):
             }
 
     if best is None or not best["feasible"]:
-        raise RuntimeError("No reachable prepick endpose found on the AprilTag +Z ray.")
+        raise UnreachablePose("No reachable prepick endpose found on the AprilTag +Z ray.")
 
     prepick_endpose = np.concatenate([
         best["position"] * 1000.0,
@@ -449,8 +453,8 @@ def validate_input_files(args):
             raise FileNotFoundError(path)
 
 
-def main():
-    args = resolve_data_paths(parse_args())
+def main(args=None, grasp_point_tag_mm=GRASP_POINT_TAG_MM, *, optional_prepick=False):
+    args = resolve_data_paths(parse_args() if args is None else args)
     validate_input_files(args)
 
     image = cv2.imread(str(args.image), cv2.IMREAD_COLOR)
@@ -504,7 +508,7 @@ def main():
     base_T_tool[:3, :3] = vertical_pick_tool_rotation(base_T_tag[:3, :3])
     base_T_tool[:3, 3] = (
         base_T_tag[:3, 3]
-        + base_T_tag[:3, :3] @ (GRASP_POINT_TAG_MM / 1000.0)
+        + base_T_tag[:3, :3] @ (grasp_point_tag_mm / 1000.0)
     )
 
     endpose = [
@@ -518,11 +522,23 @@ def main():
     prepick_joint_degrees = None
     if not args.no_ik:
         joint_degrees = solve_joint_degrees(endpose, args.urdf)
-        prepick_endpose, prepick_joint_degrees = define_prepick_endpose(
-            endpose=endpose,
-            base_T_tag=base_T_tag,
-            urdf=args.urdf,
-        )
+        try:
+            prepick_endpose, prepick_joint_degrees = define_prepick_endpose(endpose, base_T_tag, args.urdf)
+        except UnreachablePose:
+            if not optional_prepick:
+                raise
+            # Try smaller vertical clearances before falling back to direct pick.
+            for offset_mm in (30, 20, 10):
+                candidate = list(endpose)
+                candidate[2] += offset_mm
+                try:
+                    prepick_joint_degrees = solve_joint_degrees(candidate, args.urdf)
+                except UnreachablePose:
+                    continue
+                prepick_endpose = candidate
+                break
+            if prepick_joint_degrees is None:
+                print("No pre-pick IK. Planned direct pick from the capture pose.")
 
     output = {
         "tag_id": int(tag_id),
@@ -530,7 +546,7 @@ def main():
         "base_T_tag": np.round(base_T_tag, 9).tolist(),
         "base_R_tag": np.round(base_T_tag[:3, :3], 9).tolist(),
         "tag_origin_base_m": np.round(base_T_tag[:3, 3], 9).tolist(),
-        "grasp_point_tag_mm": GRASP_POINT_TAG_MM.tolist(),
+        "grasp_point_tag_mm": grasp_point_tag_mm.tolist(),
         "prepick_endpose": prepick_endpose,
         "prepick_joint_degrees": prepick_joint_degrees,
         "endpose": endpose,

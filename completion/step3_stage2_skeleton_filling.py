@@ -1,3 +1,5 @@
+import sys
+from pathlib import Path
 import argparse
 import os
 import numpy as np
@@ -7,6 +9,9 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
 from scipy.interpolate import splprep, splev
 from scipy.spatial import cKDTree
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from timed_visualization import show_point_cloud_for_three_seconds
 
 # ============================================================
 # Configuration
@@ -867,7 +872,7 @@ def main():
             center_marker,
         ]
 
-        o3d.visualization.draw_geometries(   geometries, window_name="Stage 2 - skeleton extraction and point filling", )
+        show_point_cloud_for_three_seconds(   geometries, window_name="Stage 2 - skeleton extraction and point filling", )
                 # ========================================================
         # Visualization 2: Original Rest + New Filling Points
         # ========================================================
@@ -878,7 +883,7 @@ def main():
 
         #o3d.visualization.draw_geometries( rest_filling_geometries, window_name="Original Rest + New Defect Filling Points"   )
 
-        o3d.visualization.draw_geometries([merged_pcd])
+        show_point_cloud_for_three_seconds([merged_pcd])
 
 
 

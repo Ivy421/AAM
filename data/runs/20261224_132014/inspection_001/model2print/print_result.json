@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "finished": true,
+  "stopped": false,
+  "error": null,
+  "state": "FINISH",
+  "percentage": 100,
+  "message": "Bed temperature reached target: 34.38 <= 40.00 C.",
+  "cooldown_ready": true,
+  "bed_temperature": 34.375,
+  "cooldown_elapsed_sec": 9.5367431640625e-07,
+  "cooldown_reason": "target_temperature_reached",
+  "job_id": "9ac8a116b72944509a5c9235ee13c17f"
+}

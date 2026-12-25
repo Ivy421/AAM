@@ -153,7 +153,7 @@ def run_fine_reconstruction(dry_run=False):
     run_script(SCRIPTS["defect_center_estimation"], "--run-dir", RUN_DIR, dry_run=dry_run)
 
 
-def run_pipeline(run_fine=False, printing=False, dry_run=False, run_dir=None):
+def run_pipeline(run_fine=False, printing=False, dry_run=False, run_dir=None, fix_model=False):
     if run_dir is None:
         raise ValueError("Reconstruction requires --run-dir from patrol_inspection_pipeline.py")
     configure_run_paths(run_dir)
@@ -165,10 +165,16 @@ def run_pipeline(run_fine=False, printing=False, dry_run=False, run_dir=None):
         completion_args = ["--run-dir", RUN_DIR]
         if printing:
             completion_args.append("--printing")
+        if fix_model:
+            completion_args.append("--fix-model")
         run_script(SCRIPTS["completion"], *completion_args, dry_run=dry_run)
     else:
         print("\nSKIP completion: run_fine is False, fine_fuse.pcd is not available.")
     print("\n ------- \n RECONSTRUCTION PIPELINE COMPLETEd \n ------- \n")
+    
+    if sys.stdout.isatty():
+        sys.stdout.flush()
+        subprocess.run(["clear", "-x"], check = False )
 
 
 def main():
@@ -176,9 +182,15 @@ def main():
     parser.add_argument("--run-dir", type=Path, required=True, help="Confirmed inspection directory created by patrol_inspection_pipeline.py")
     parser.add_argument("--run-fine", action="store_true")
     parser.add_argument("--printing", action="store_true")
+    parser.add_argument("--fix-model", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    run_pipeline(run_fine=args.run_fine, printing=args.printing, dry_run=args.dry_run, run_dir=args.run_dir)
+    if args.fix_model and not (args.run_fine and args.printing):
+        parser.error("--fix-model requires --run-fine and --printing")
+    run_pipeline(
+        run_fine=args.run_fine, printing=args.printing, dry_run=args.dry_run,
+        run_dir=args.run_dir, fix_model=args.fix_model,
+    )
 
 
 if __name__ == "__main__":

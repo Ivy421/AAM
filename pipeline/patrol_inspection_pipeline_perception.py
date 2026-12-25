@@ -196,7 +196,9 @@ def write_log(path, entries):
     path.write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding='utf-8')
 
 
-def run_patrol(waypoints, run_dir, inspection_joints, run_fine=False, printing=False, dry_run=False):
+def run_patrol(
+    waypoints, run_dir, inspection_joints, run_fine=False, printing=False, dry_run=False, fix_model=False,
+):
     run_dir.mkdir(parents=True, exist_ok=True)
     poses = json.loads(waypoints.read_text(encoding='utf-8'))
     poses = poses['inspection_poses'] if isinstance(poses, dict) else poses
@@ -228,6 +230,8 @@ def run_patrol(waypoints, run_dir, inspection_joints, run_fine=False, printing=F
                 args.append('--run-fine')
             if printing:
                 args.append('--printing')
+            if fix_model:
+                args.append('--fix-model')
             try:
                 call_script(RECONSTRUCTION, *args, dry_run=dry_run)
             except Exception as exc:
@@ -268,9 +272,16 @@ def main():
     parser.add_argument('--inspection-joints', type=float, nargs=6, required=True, metavar=('J1', 'J2', 'J3', 'J4', 'J5', 'J6'))
     parser.add_argument('--run-fine', action='store_true')
     parser.add_argument('--printing', action='store_true')
+    parser.add_argument('--fix-model', action='store_true', help='Install the repair model after gluing.')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
-    status = run_patrol(args.waypoints, args.run_dir, args.inspection_joints, args.run_fine, args.printing, args.dry_run)
+    if args.fix_model and not (args.run_fine and args.printing):
+        parser.error("--fix-model requires --run-fine and --printing")
+    status = run_patrol(
+        args.waypoints, args.run_dir, args.inspection_joints,
+        run_fine=args.run_fine, printing=args.printing,
+        dry_run=args.dry_run, fix_model=args.fix_model,
+    )
     print('PATROL RESULT:', status, flush=True)
     if status in ('reconstruction_failed', 'recovery_required'):
         sys.exit(1)

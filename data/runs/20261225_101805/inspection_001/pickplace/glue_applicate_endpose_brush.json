@@ -1,0 +1,262 @@
+{
+  "coordinate_frame": "base",
+  "data_chain": "motion segments -> delta_T_base -> contact/pre-app -> tangent sweep",
+  "brush_pick": {
+    "tag_id": 0,
+    "needle_axis_in_detected_tag": "+y",
+    "base_T_tag": [
+      [
+        -0.022063404,
+        -0.999756573,
+        0.0,
+        0.011087759
+      ],
+      [
+        0.999756573,
+        -0.022063404,
+        0.0,
+        0.281481896
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.083831519
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "base_R_tag": [
+      [
+        -0.022063404,
+        -0.999756573,
+        0.0
+      ],
+      [
+        0.999756573,
+        -0.022063404,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "tag_origin_base_m": [
+      0.011087759,
+      0.281481896,
+      0.083831519
+    ],
+    "grasp_point_tag_mm": [
+      -50.0,
+      0.0,
+      -35.0
+    ],
+    "prepick_endpose": [
+      12.191,
+      231.494,
+      223.332,
+      -180.0,
+      0.0,
+      -88.736
+    ],
+    "prepick_joint_degrees": [
+      86.985,
+      81.874,
+      -50.012,
+      -0.0,
+      63.138,
+      -4.279
+    ],
+    "endpose": [
+      12.191,
+      231.494,
+      193.332,
+      -180.0,
+      0.0,
+      -88.736
+    ],
+    "joint_degrees": [
+      86.985,
+      84.739,
+      -45.367,
+      -0.0,
+      55.628,
+      -4.279
+    ]
+  },
+  "segment_source": "/home/smmg/AAM/data/runs/20261225_101805/inspection_001/completion/glue_brush_adaptive_segments.json",
+  "alignment_source": "/home/smmg/AAM/data/runs/20261225_101805/inspection_001/pickplace/iterative_correction.json",
+  "delta_T_base": [
+    [
+      0.998029917,
+      0.062739823,
+      0.0,
+      0.014739451
+    ],
+    [
+      -0.062739823,
+      0.998029917,
+      0.0,
+      0.029740463
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -0.008092472
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "brush_radius_mm": 17.0,
+  "press_depth_mm": 0.0,
+  "input_segment_count": 1,
+  "generated_segment_count": 1,
+  "skipped_segments": [],
+  "pre_app_failed_segment_ids": [],
+  "segments": [
+    {
+      "segment_id": 0,
+      "segment_center_base_m": [
+        0.3674894124237899,
+        0.020930406219848048,
+        0.050073552557532576
+      ],
+      "segment_tangent_unit": [
+        0.2732063951753189,
+        -0.9619554384873072,
+        0.0
+      ],
+      "outward_normal_unit": [
+        -0.969612921,
+        -0.244644199,
+        0.0
+      ],
+      "contact_reachable": true,
+      "pre_app_reachable": true,
+      "sweep_start_reachable": true,
+      "sweep_end_reachable": true,
+      "tag_z_search_angle_deg": 166.553602,
+      "pre_app_offset_mm": 90.308,
+      "brush_center_pre_base_m": [
+        0.263442112,
+        -0.005321893,
+        0.050073553
+      ],
+      "brush_center_contact_base_m": [
+        0.351005993,
+        0.016771455,
+        0.050073553
+      ],
+      "sweep_tangent_unit": [
+        0.273206395,
+        -0.961955438,
+        0.0
+      ],
+      "requested_sweep_length_mm": 35.386,
+      "actual_sweep_length_mm": 35.386,
+      "sweep_start_center_base_m": [
+        0.346172164,
+        0.033791291,
+        0.050073553
+      ],
+      "sweep_end_center_base_m": [
+        0.355839822,
+        -0.000248381,
+        0.050073553
+      ],
+      "pre_app_endpose": [
+        213.445931,
+        -5.945387,
+        244.574034,
+        -180.0,
+        0.0,
+        -179.285832
+      ],
+      "contact_endpose": [
+        301.009811,
+        16.14796,
+        244.574034,
+        -180.0,
+        0.0,
+        -179.285832
+      ],
+      "sweep_start_endpose": [
+        296.175982,
+        33.167797,
+        244.574034,
+        -180.0,
+        0.0,
+        -179.285832
+      ],
+      "sweep_end_endpose": [
+        305.84364,
+        -0.871876,
+        244.574034,
+        -180.0,
+        0.0,
+        -179.285832
+      ],
+      "pre_app_joint_degrees": [
+        -1.596,
+        76.613,
+        -50.198,
+        -0.0,
+        68.585,
+        -2.31
+      ],
+      "contact_joint_degrees": [
+        3.071,
+        93.933,
+        -68.518,
+        -0.0,
+        69.0,
+        2.355
+      ],
+      "sweep_start_joint_degrees": [
+        6.39,
+        93.308,
+        -67.766,
+        -0.0,
+        69.0,
+        5.676
+      ],
+      "sweep_end_joint_degrees": [
+        -0.163,
+        94.734,
+        -69.494,
+        -0.0,
+        69.0,
+        -0.877
+      ],
+      "base_R_tag": [
+        [
+          0.999922265,
+          -0.012468484,
+          0.0
+        ],
+        [
+          0.012468484,
+          0.999922265,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "sweep_enabled": true
+    }
+  ]
+}

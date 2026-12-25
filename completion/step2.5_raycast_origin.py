@@ -1,9 +1,16 @@
 """Estimate a 3D ray origin from Step 1 and Step 2 geometry."""
+import sys
 import argparse
 from pathlib import Path
 
 import cv2
 import numpy as np
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from timed_visualization import (
+    show_plots_for_three_seconds,
+    show_point_cloud_for_three_seconds,
+)
 
 DEPTH_M = 0.005
 SHOW_VISUALIZATION = False
@@ -93,7 +100,7 @@ def plot(data, path, show):
     axes[2].legend(fontsize=8)
     fig.savefig(path, dpi=170)
     if show:
-        plt.show()
+        show_plots_for_three_seconds()
     plt.close(fig)
 
 
@@ -128,7 +135,7 @@ def show_3d(step1, data):
         lines.lines = o3d.utility.Vector2iVector([[i, i+1] for i in range(len(points)-1)])
         objects.append(lines.paint_uniform_color(color))
     front = axes[0] - 1.5 * data["n_axis"]
-    o3d.visualization.draw_geometries(
+    show_point_cloud_for_three_seconds(
         objects, window_name="Magenta: projected defect | Orange: circle center | Red: ray origin (5 mm)",
         lookat=ray, front=front / np.linalg.norm(front), up=axes[1], zoom=0.45)
 

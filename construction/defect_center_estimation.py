@@ -131,7 +131,7 @@ def select_region(args, raw, points, intrinsic, cbT, idx, rgb_path, pcd_path):
     messages = contour_ops.build_defect_region_prompt(
         str(rgb_path), str(labeled_path), contour_ops.TEXT_PROMPT, candidate_ids
     )
-    response = contour_ops.qwen3_inference(messages, model_name="qwen3.7-plus")
+    response = contour_ops.qwen3_inference(messages, model_name="qwen4-max")
     label = contour_ops.parse_region_label(response, candidate_ids)
     selection = dict(mapping[label], label=label, raw_response=str(response),
                      corner_mode=label, target_index=idx, rgb_path=str(rgb_path))

@@ -1,5 +1,6 @@
 """Adaptive sponge-brush segmentation from the post-Mark1 glue-contact surface."""
 
+import sys
 import argparse
 import colorsys
 import json
@@ -9,6 +10,9 @@ from pathlib import Path
 import numpy as np
 import open3d as o3d
 from scipy.spatial import cKDTree
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from timed_visualization import show_point_cloud_for_three_seconds
 
 
 WORLD_X = np.array([1.0, 0.0, 0.0], dtype=float)
@@ -394,7 +398,7 @@ def show_segments(points, labels, segments):
         geometries.append(marker)
 
     cloud.colors = o3d.utility.Vector3dVector(colors)
-    o3d.visualization.draw_geometries(
+    show_point_cloud_for_three_seconds(
         geometries, window_name=f"Defect boundary | {len(segments)} segments"
     )
 

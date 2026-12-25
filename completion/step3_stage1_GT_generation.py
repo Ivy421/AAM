@@ -1,8 +1,13 @@
+import sys
+from pathlib import Path
 import argparse
 import os
 import numpy as np
 import open3d as o3d
 from matplotlib.path import Path as PolygonPath
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from timed_visualization import show_point_cloud_for_three_seconds
 
 
 # ============================================================
@@ -381,7 +386,7 @@ def visualize_comparison(
     print("Red/purple : synthetic GT side surfaces")
     print("Black      : primitive boundary and extrusion edges")
 
-    o3d.visualization.draw_geometries(
+    show_point_cloud_for_three_seconds(
         geometries,
         window_name="Step 3 Stage D - Synthetic GT vs fine_fuse",
         width=1500,

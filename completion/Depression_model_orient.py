@@ -1,8 +1,13 @@
+import sys
+from pathlib import Path
 import argparse
 import os
 import glob
 import numpy as np
 import open3d as o3d
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from timed_visualization import show_point_cloud_for_three_seconds
 
 """
 model_orientation.py
@@ -520,7 +525,7 @@ def orient_stl(
         mesh_show.paint_uniform_color([0.7, 0.7, 0.7])
         #frame_size = max(10.0, 0.2 * np.linalg.norm(vertices_out.max(axis=0) - vertices_out.min(axis=0)))
         frame = o3d.geometry.TriangleMesh.create_coordinate_frame(size=0.03)
-        o3d.visualization.draw_geometries([mesh_show, frame])
+        show_point_cloud_for_three_seconds([mesh_show, frame])
 
     orientation_info = {
         "R": R,
