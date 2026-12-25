@@ -1,3 +1,0 @@
-[
-    "[\n  {\n    \"id\": 1,\n    \"object_name\": \"red plastic component\",\n    \"segmentation_text_prompt\": {\n      \"long_defect_prompt\": \"broken red plastic object with jagged edges and missing fragments lying on the white desk near the silver box\",\n      \"short_object_prompt\": \"red plastic part\",\n      \"balanced_prompt\": \"damaged red plastic component on desk\"\n    },\n    \"description\": \"A red plastic object, likely a broken handle or casing part, exhibiting irregular fractured edges and missing volume suitable for 3D printing repair.\",\n    \"confidence\": 9\n  }\n]"
-]

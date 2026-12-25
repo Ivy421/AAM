@@ -1,3 +1,0 @@
-[
-    "[\n  {\n    \"id\": 1,\n    \"object_name\": \"wooden board corner\",\n    \"segmentation_text_prompt\": {\n      \"long_defect_prompt\": \"light colored wooden board on the left with a chipped and irregular broken corner edge\",\n      \"short_object_prompt\": \"wooden board\",\n      \"balanced_prompt\": \"damaged corner of the light wooden board\"\n    },\n    \"description\": \"The corner of the light-colored wooden board on the left side appears broken or chipped, presenting an irregular geometry suitable for repair via a 3D printed filler block.\",\n    \"confidence\": 8\n  }\n]"
-]

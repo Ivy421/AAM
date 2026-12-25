@@ -1,3 +1,0 @@
-[
-    "{\n  \"is_defect\": \"yes\",\n  \"defect_type\": \"depression\",\n  \"defect_object\": \"light-colored wooden board\",\n  \"defect_region\": \"irregularly chipped and jagged lower corner with missing material volume\",\n  \"segmentation_text_prompt\": {\n    \"long_defect_prompt\": \"wooden board with a chipped and jagged lower corner showing missing material volume\",\n    \"short_object_prompt\": \"light wooden board\",\n    \"balanced_prompt\": \"wooden board with damaged chipped corner\"\n  }\n}"
-]
